@@ -4,15 +4,16 @@
 # 브라우저: http://localhost:8000  (frontend/ 를 같이 서빙)
 #
 # 지금은 화면 흐름 확인용 골격이다. ODsay(#2)·역 검색(#7)·역산(#4)·상태 판정(#6)이
-# 붙기 전까지 아래 STUB 표시 부분이 더미 값을 돌려준다.
+# 붙기 전까지 아래 STUB 표시 부분이 더미 값을 돌려준다. (#4 역산은 reverse_calc 사용)
 
 from datetime import datetime
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
+from logic.reverse_calc import reverse_calc
 from logic.time_utils import to_hhmm, to_minutes
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
@@ -49,8 +50,8 @@ class CalcRequest(BaseModel):
     departure: str
     arrival: str
     dayType: str = "WEEKDAY"  # WEEKDAY | SATURDAY | HOLIDAY
-    walkMinutes: int = 7
-    bufferMinutes: int = 5
+    walkMinutes: int = Field(default=7, ge=0)
+    bufferMinutes: int = Field(default=5, ge=0)
     now: str | None = None  # 시연 모드: "HH:MM"으로 현재 시각 지정
     simulateFailure: bool = False  # 시연 모드: API 실패 경로(AC-5) 확인용
 
@@ -68,13 +69,8 @@ def calculate(req: CalcRequest):
     if req.simulateFailure:
         raise HTTPException(status_code=502, detail="ROUTE_FAILED")
 
-    segments = DUMMY_ROUTE["segments"]
-    train_depart = to_minutes(segments[0]["depart"])
-    final_arrive = to_minutes(segments[-1]["arrive"])
-
-    # STUB(#4): reverse_calc 완성 후 교체
-    wake_up = train_depart - req.walkMinutes - req.bufferMinutes
-    total = req.walkMinutes + req.bufferMinutes + (final_arrive - train_depart)
+    result = reverse_calc(DUMMY_ROUTE["segments"], req.walkMinutes, req.bufferMinutes)
+    wake_up = result.wake_up_minutes
 
     # STUB(#6): status_judge 완성 후 교체
     now = to_minutes(req.now or datetime.now().strftime("%H:%M"))
@@ -92,7 +88,7 @@ def calculate(req: CalcRequest):
         "status": status,
         "wakeUpTime": to_hhmm(wake_up),
         "wakeUpMinutes": wake_up,
-        "totalMinutes": total,
+        "totalMinutes": result.total_minutes,
         "now": to_hhmm(now),
         "selectedRoute": DUMMY_ROUTE,
         "excludedTrains": DUMMY_EXCLUDED,

@@ -1,1 +1,56 @@
-[]
+[
+  {
+    "id": "AC4",
+    "issue": 4,
+    "description": "#4 완료 조건: 23:08 막차, 도보 7분·여유 5분, 승차+환승 50분",
+    "input": {
+      "segments": [
+        {"line": "경의중앙선", "from": "홍대입구", "to": "대곡", "depart": "23:08", "arrive": "23:30"},
+        {"line": "3호선", "from": "대곡", "to": "대화", "depart": "23:36", "arrive": "23:58"}
+      ],
+      "walkMinutes": 7,
+      "bufferMinutes": 5
+    },
+    "expected": {"wakeUpTime": "22:56", "wakeUpMinutes": 1376, "totalMinutes": 62}
+  },
+  {
+    "id": "hongik-daehwa-skeleton",
+    "issue": 4,
+    "description": "홍대입구→대화 walking skeleton 더미 경로 (week-05 ④)",
+    "input": {
+      "segments": [
+        {"line": "경의중앙선", "from": "홍대입구", "to": "대곡", "depart": "23:08", "arrive": "23:30"},
+        {"line": "3호선", "from": "대곡", "to": "대화", "depart": "23:36", "arrive": "23:50"}
+      ],
+      "walkMinutes": 7,
+      "bufferMinutes": 5
+    },
+    "expected": {"wakeUpTime": "22:56", "wakeUpMinutes": 1376, "totalMinutes": 54}
+  },
+  {
+    "id": "arrive-after-midnight",
+    "issue": 4,
+    "description": "자정을 넘겨 도착하는 경로",
+    "input": {
+      "segments": [
+        {"line": "2호선", "from": "강남", "to": "홍대입구", "depart": "23:55", "arrive": "00:25"}
+      ],
+      "walkMinutes": 7,
+      "bufferMinutes": 5
+    },
+    "expected": {"wakeUpTime": "23:43", "wakeUpMinutes": 1423, "totalMinutes": 42}
+  },
+  {
+    "id": "depart-after-midnight",
+    "issue": 4,
+    "description": "막차가 자정 이후 출발하면 일어날 시각은 전날 밤으로 넘어간다",
+    "input": {
+      "segments": [
+        {"line": "2호선", "from": "신촌", "to": "강남", "depart": "00:05", "arrive": "00:35"}
+      ],
+      "walkMinutes": 7,
+      "bufferMinutes": 5
+    },
+    "expected": {"wakeUpTime": "23:53", "wakeUpMinutes": 1433, "totalMinutes": 42}
+  }
+]
