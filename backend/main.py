@@ -4,7 +4,8 @@
 # 브라우저: http://localhost:8000  (frontend/ 를 같이 서빙)
 #
 # 지금은 화면 흐름 확인용 골격이다. ODsay(#2)·역 검색(#7)·역산(#4)·상태 판정(#6)이
-# 붙기 전까지 아래 STUB 표시 부분이 더미 값을 돌려준다. (#4 역산은 reverse_calc 사용)
+# 붙기 전까지 아래 STUB 표시 부분이 더미 값을 돌려준다.
+# 더미 시간표도 실제와 같은 흐름(train_filter → find_last_train_chain → reverse_calc)을 거친다.
 
 from datetime import datetime
 from pathlib import Path
@@ -13,7 +14,8 @@ from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from logic.reverse_calc import reverse_calc
+from logic.reverse_calc import find_last_train_chain, reverse_calc
+from logic.train_filter import filter_trains
 from logic.time_utils import to_hhmm, to_minutes
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
@@ -33,17 +35,30 @@ SAMPLE_STATIONS = [
     {"name": "구파발", "lines": ["3호선"]},
 ]
 
-# STUB(#2, #5): ODsay 연동 전까지 쓰는 더미 막차 경로 (week-05 ④ walking skeleton 값)
-DUMMY_ROUTE = {
-    "segments": [
-        {"line": "경의중앙선", "from": "홍대입구", "to": "대곡", "depart": "23:08", "arrive": "23:30"},
-        {"line": "3호선", "from": "대곡", "to": "대화", "depart": "23:36", "arrive": "23:50"},
-    ],
-    "transfers": ["대곡"],
-}
-DUMMY_EXCLUDED = [
-    {"line": "3호선", "depart": "23:45", "destination": "구파발", "reason": "목적지 미도달"},
+# STUB(#2, #3): ODsay·시간표 연동 전까지 쓰는 더미 구간·시간표 (홍대입구→대화, week-05 ④ walking skeleton 값)
+# stops는 탑승역 → 하차역 순서 (경의중앙선은 중간역 일부 생략).
+# 3호선 23:45 주엽행은 #5 제외 확인용 가상 열차: 남지 않으면 막차가 23:36 → 23:45로 바뀐다.
+DUMMY_SEGMENTS = [
+    {
+        "line": "경의중앙선", "from": "홍대입구", "to": "대곡", "rideMinutes": 22,
+        "stops": ["홍대입구", "가좌", "디지털미디어시티", "수색", "능곡", "대곡"],
+        "trains": [
+            {"depart": "22:48", "destination": "문산"},
+            {"depart": "23:08", "destination": "일산"},
+            {"depart": "23:28", "destination": "문산"},
+        ],
+    },
+    {
+        "line": "3호선", "from": "대곡", "to": "대화", "rideMinutes": 14,
+        "stops": ["대곡", "백석", "마두", "정발산", "주엽", "대화"],
+        "trains": [
+            {"depart": "23:10", "destination": "대화"},
+            {"depart": "23:36", "destination": "대화"},
+            {"depart": "23:45", "destination": "주엽"},
+        ],
+    },
 ]
+DUMMY_TRANSFER_WALK_MINUTES = [3]  # 대곡 환승 도보
 
 
 class CalcRequest(BaseModel):
@@ -69,7 +84,11 @@ def calculate(req: CalcRequest):
     if req.simulateFailure:
         raise HTTPException(status_code=502, detail="ROUTE_FAILED")
 
-    result = reverse_calc(DUMMY_ROUTE["segments"], req.walkMinutes, req.bufferMinutes)
+    route, excluded = _find_dummy_last_route()
+    if route is None:
+        raise HTTPException(status_code=502, detail="NO_CONNECTING_TRAIN")
+
+    result = reverse_calc(route["segments"], req.walkMinutes, req.bufferMinutes)
     wake_up = result.wake_up_minutes
 
     # STUB(#6): status_judge 완성 후 교체
@@ -90,10 +109,27 @@ def calculate(req: CalcRequest):
         "wakeUpMinutes": wake_up,
         "totalMinutes": result.total_minutes,
         "now": to_hhmm(now),
-        "selectedRoute": DUMMY_ROUTE,
-        "excludedTrains": DUMMY_EXCLUDED,
+        "selectedRoute": route,
+        "excludedTrains": excluded,
         "isDummy": True,
     }
+
+
+def _find_dummy_last_route() -> tuple[dict | None, list[dict]]:
+    """더미 구간마다 못 타는 열차를 거르고(#5) 이어지는 막차 조합을 고른다."""
+    segments, excluded = [], []
+    for seg in DUMMY_SEGMENTS:
+        filtered = filter_trains(seg["trains"], seg["stops"], line=seg["line"])
+        excluded.extend(filtered.excluded)
+        segments.append({
+            "line": seg["line"], "from": seg["from"], "to": seg["to"], "rideMinutes": seg["rideMinutes"],
+            "departures": [t["depart"] for t in filtered.kept],
+        })
+
+    chain = find_last_train_chain(segments, DUMMY_TRANSFER_WALK_MINUTES)
+    if chain is None:
+        return None, excluded
+    return {"segments": chain, "transfers": [s["to"] for s in chain[:-1]]}, excluded
 
 
 # API 라우트 뒤에 마운트해야 /api/* 가 가려지지 않는다

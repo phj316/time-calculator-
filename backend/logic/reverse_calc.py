@@ -8,7 +8,7 @@
 
 from typing import NamedTuple
 
-from logic.time_utils import to_minutes
+from logic.time_utils import to_hhmm, to_minutes
 
 
 class ReverseCalcResult(NamedTuple):
@@ -50,6 +50,49 @@ def reverse_calc(segments: list[dict], walk_minutes: int, buffer_minutes: int) -
     total = calc_total_minutes(segments, walk_minutes, buffer_minutes)
     wake_up = calc_wake_up_minutes(to_minutes(segments[0]["depart"]), walk_minutes, buffer_minutes)
     return ReverseCalcResult(wake_up_minutes=wake_up, total_minutes=total)
+
+
+def find_last_train_chain(segments: list[dict], transfer_walk_minutes: list[int] | None = None) -> list[dict] | None:
+    """구간별 시간표로 '목적지까지 이어지는 가장 늦은 열차 조합'을 뒤에서부터 고른다.
+
+    segments: [{"line", "from", "to", "rideMinutes", "departures": ["HH:MM", ...]}, ...]
+              departures는 그 구간 끝까지 가는 열차만 남긴 목록이어야 한다 (#5 train_filter)
+    transfer_walk_minutes: 구간 i → i+1 환승 도보 시간(분). 없으면 0분
+
+    마지막 구간의 막차를 고른 뒤, 앞 구간은 '도착 + 환승 도보 ≤ 다음 구간 출발'을 만족하는
+    가장 늦은 열차를 고른다. 이어지는 조합이 없으면 None.
+    반환 구간에는 depart/arrive("HH:MM")와 환승 연결 시간(transferMinutes = 도보 + 대기)이 붙어
+    reverse_calc()에 그대로 넘길 수 있다.
+    """
+    if not segments:
+        raise ValueError("구간이 비어 있음")
+    walks = transfer_walk_minutes or [0] * (len(segments) - 1)
+    if len(walks) != len(segments) - 1:
+        raise ValueError(f"환승 도보 시간 개수가 맞지 않음: 구간 {len(segments)}개, 환승 {len(walks)}개")
+
+    chain = []
+    next_depart = None  # 다음 구간 열차 출발(분)
+    for i in reversed(range(len(segments))):
+        seg = segments[i]
+        ride = seg["rideMinutes"]
+        candidates = [to_minutes(d) for d in seg["departures"]]
+        if next_depart is not None:
+            candidates = [d for d in candidates if d + ride + walks[i] <= next_depart]
+        if not candidates:
+            return None
+
+        depart = max(candidates)
+        chain.append({
+            **{k: v for k, v in seg.items() if k != "departures"},
+            "depart": to_hhmm(depart),
+            "arrive": to_hhmm(depart + ride),
+        })
+        next_depart = depart
+
+    chain.reverse()
+    for cur, nxt in zip(chain, chain[1:]):
+        cur["transferMinutes"] = to_minutes(nxt["depart"]) - to_minutes(cur["arrive"])
+    return chain
 
 
 def _check_non_negative(walk_minutes: int, buffer_minutes: int) -> None:

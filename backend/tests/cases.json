@@ -52,5 +52,23 @@
       "bufferMinutes": 5
     },
     "expected": {"wakeUpTime": "23:53", "wakeUpMinutes": 1433, "totalMinutes": 42}
+  },
+  {
+    "id": "AC5-gupabal",
+    "issue": 5,
+    "description": "#5 완료 조건: 대화가 목적지일 때 3호선 23:45 구파발행은 목적지 미도달로 제외",
+    "input": {
+      "line": "3호선",
+      "stops": ["연신내", "구파발", "지축", "삼송", "원흥", "원당", "화정", "대곡", "백석", "마두", "정발산", "주엽", "대화"],
+      "trains": [
+        {"depart": "23:20", "destination": "대화"},
+        {"depart": "23:30", "destination": "대화"},
+        {"depart": "23:45", "destination": "구파발"}
+      ]
+    },
+    "expected": {
+      "keptDepartures": ["23:20", "23:30"],
+      "excluded": [["23:45", "목적지 미도달"]]
+    }
   }
 ]

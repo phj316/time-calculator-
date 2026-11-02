@@ -8,6 +8,7 @@ from logic.reverse_calc import (
     calc_ride_minutes,
     calc_total_minutes,
     calc_wake_up_minutes,
+    find_last_train_chain,
     reverse_calc,
 )
 from logic.time_utils import to_hhmm, to_minutes
@@ -68,3 +69,51 @@ def test_negative_walk_or_buffer_raises(walk, buffer):
 def test_out_of_order_segments_raise(segments):
     with pytest.raises(ValueError):
         calc_ride_minutes(segments)
+
+
+# --- find_last_train_chain: 구간별 시간표 → 막차 조합 ---
+
+HONGIK_DAEHWA = [
+    {"line": "경의중앙선", "from": "홍대입구", "to": "대곡", "rideMinutes": 22,
+     "departures": ["22:48", "23:08", "23:28"]},
+    {"line": "3호선", "from": "대곡", "to": "대화", "rideMinutes": 14,
+     "departures": ["23:10", "23:36", "23:52"]},
+]
+
+
+def test_last_train_chain_picks_latest_connecting_trains():
+    # 3호선 막차 23:52 → 경의중앙선은 도착 + 도보 3분 ≤ 23:52 인 23:08 (23:28은 23:53 도착이라 탈락)
+    chain = find_last_train_chain(HONGIK_DAEHWA, [3])
+    assert [(s["depart"], s["arrive"]) for s in chain] == [("23:08", "23:30"), ("23:52", "00:06")]
+    assert chain[0]["transferMinutes"] == 22
+    assert "departures" not in chain[0]
+
+
+def test_last_train_chain_feeds_reverse_calc():
+    chain = find_last_train_chain(HONGIK_DAEHWA, [3])
+    result = reverse_calc(chain, 7, 5)
+    assert to_hhmm(result.wake_up_minutes) == "22:56"
+    assert result.total_minutes == 7 + 5 + (to_minutes("00:06") - to_minutes("23:08"))
+
+
+def test_last_train_chain_across_midnight():
+    segments = [
+        {"line": "2호선", "rideMinutes": 10, "departures": ["05:30", "23:40", "23:55"]},
+        {"line": "3호선", "rideMinutes": 10, "departures": ["05:40", "00:05"]},
+    ]
+    # 첫차(05:xx)는 운행일 기준 가장 이른 열차라 막차로 뽑히지 않는다
+    chain = find_last_train_chain(segments, [2])
+    assert [s["depart"] for s in chain] == ["23:40", "00:05"]
+
+
+def test_last_train_chain_none_when_no_connection():
+    segments = [
+        {"line": "A", "rideMinutes": 30, "departures": ["23:40"]},
+        {"line": "B", "rideMinutes": 10, "departures": ["23:50"]},
+    ]
+    assert find_last_train_chain(segments) is None
+
+
+def test_last_train_chain_walk_count_mismatch_raises():
+    with pytest.raises(ValueError):
+        find_last_train_chain(HONGIK_DAEHWA, [3, 3])
