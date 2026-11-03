@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<!-- 입력 화면: 출발역, 도착역 입력 -->
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <title>막차연산 - 입력</title>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <a class="back" href="index.html">← 뒤로</a>
+      <div class="brand">막차<span>연산</span></div>
+    </header>
+
+    <h2 class="sec">어디서 어디로 가나요?</h2>
+
+    <form id="route-form" class="panel">
+      <label class="lbl" for="from">출발역</label>
+      <input id="from" type="text" placeholder="예: 홍대입구" autocomplete="off">
+
+      <label class="lbl" for="to">도착역</label>
+      <input id="to" type="text" placeholder="예: 잠실" autocomplete="off">
+
+      <button id="calc-btn" class="btn primary" type="submit" disabled>계산하기</button>
+    </form>
+  </main>
+  <script src="input.js"></script>
+</body>
+</html>
