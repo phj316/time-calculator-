@@ -1,0 +1,49 @@
+{
+  "result": {
+    "totalCityList": {
+      "includeCity": [
+        {
+          "cityName": "서울",
+          "CID": 1000
+        }
+      ]
+    },
+    "totalCount": 2,
+    "station": [
+      {
+        "stationClass": 2,
+        "stationName": "사당",
+        "stationID": 226,
+        "x": 126.981363,
+        "y": 37.476575,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "226",
+        "do": "서울특별시",
+        "gu": "동작구",
+        "dong": "사당동",
+        "type": 2,
+        "laneName": "수도권 2호선",
+        "laneCity": "수도권",
+        "ebid": "226"
+      },
+      {
+        "stationClass": 2,
+        "stationName": "사당",
+        "stationID": 433,
+        "x": 126.981668,
+        "y": 37.476798,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "433",
+        "do": "서울특별시",
+        "gu": "동작구",
+        "dong": "사당동",
+        "type": 4,
+        "laneName": "수도권 4호선",
+        "laneCity": "수도권",
+        "ebid": "433"
+      }
+    ]
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "result": {
+    "totalCityList": {
+      "includeCity": [
+        {
+          "cityName": "서울",
+          "CID": 1000
+        }
+      ]
+    },
+    "totalCount": 5,
+    "station": [
+      {
+        "stationClass": 2,
+        "stationName": "서울역",
+        "stationID": 133,
+        "x": 126.972317,
+        "y": 37.555946,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "133",
+        "do": "서울특별시",
+        "gu": "중구",
+        "dong": "봉래동2가",
+        "type": 1,
+        "laneName": "수도권 1호선",
+        "laneCity": "수도권",
+        "ebid": "133"
+      },
+      {
+        "stationClass": 2,
+        "stationName": "서울역",
+        "stationID": 426,
+        "x": 126.972713,
+        "y": 37.553514,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "426",
+        "do": "서울특별시",
+        "gu": "용산구",
+        "dong": "남영동",
+        "type": 4,
+        "laneName": "수도권 4호선",
+        "laneCity": "수도권",
+        "ebid": "426"
+      },
+      {
+        "stationClass": 2,
+        "stationName": "서울역",
+        "stationID": 1610,
+        "x": 126.971333,
+        "y": 37.556407,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "P313",
+        "do": "서울특별시",
+        "gu": "중구",
+        "dong": "봉래동2가",
+        "type": 104,
+        "laneName": "경의중앙선",
+        "laneCity": "수도권",
+        "ebid": "P313"
+      },
+      {
+        "stationClass": 2,
+        "stationName": "서울역",
+        "stationID": 4001,
+        "x": 126.969775,
+        "y": 37.553744,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "A01",
+        "do": "서울특별시",
+        "gu": "용산구",
+        "dong": "동자동",
+        "type": 101,
+        "laneName": "수도권 공항철도",
+        "laneCity": "수도권",
+        "ebid": "A01"
+      },
+      {
+        "stationClass": 2,
+        "stationName": "서울역",
+        "stationID": 9116,
+        "x": 126.972616,
+        "y": 37.555474,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "X106",
+        "do": "서울특별시",
+        "gu": "중구",
+        "dong": "봉래동2가",
+        "type": 91,
+        "laneName": "수도권 GTX-A",
+        "laneCity": "수도권",
+        "ebid": "X106"
+      }
+    ]
+  }
+}

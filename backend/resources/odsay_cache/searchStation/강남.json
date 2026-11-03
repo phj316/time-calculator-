@@ -1,0 +1,100 @@
+{
+  "result": {
+    "totalCityList": {
+      "includeCity": [
+        {
+          "cityName": "서울",
+          "CID": 1000
+        }
+      ]
+    },
+    "totalCount": 5,
+    "station": [
+      {
+        "stationClass": 2,
+        "stationName": "강남",
+        "stationID": 222,
+        "x": 127.027619,
+        "y": 37.497952,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "222",
+        "do": "서울특별시",
+        "gu": "강남구",
+        "dong": "역삼동",
+        "type": 2,
+        "laneName": "수도권 2호선",
+        "laneCity": "수도권",
+        "ebid": "222"
+      },
+      {
+        "stationClass": 2,
+        "stationName": "강남",
+        "stationID": 1910,
+        "x": 127.028358,
+        "y": 37.496373,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "D07",
+        "do": "서울특별시",
+        "gu": "강남구",
+        "dong": "역삼동",
+        "type": 109,
+        "laneName": "수도권 신분당선",
+        "laneCity": "수도권",
+        "ebid": "D07"
+      },
+      {
+        "stationClass": 2,
+        "stationName": "강남구청",
+        "stationID": 730,
+        "x": 127.041289,
+        "y": 37.517188,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "730",
+        "do": "서울특별시",
+        "gu": "강남구",
+        "dong": "논현2동",
+        "type": 7,
+        "laneName": "수도권 7호선",
+        "laneCity": "수도권",
+        "ebid": "730"
+      },
+      {
+        "stationClass": 2,
+        "stationName": "강남구청",
+        "stationID": 1513,
+        "x": 127.041404,
+        "y": 37.516848,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "K213",
+        "do": "서울특별시",
+        "gu": "강남구",
+        "dong": "논현2동",
+        "type": 116,
+        "laneName": "수도권 수인.분당선",
+        "laneCity": "수도권",
+        "ebid": "K213"
+      },
+      {
+        "stationClass": 2,
+        "stationName": "강남대",
+        "stationID": 1702,
+        "x": 127.126007,
+        "y": 37.270197,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "Y111",
+        "do": "경기도",
+        "gu": "용인시 기흥구",
+        "dong": "구갈동",
+        "type": 107,
+        "laneName": "수도권 에버라인",
+        "laneCity": "수도권",
+        "ebid": "Y111"
+      }
+    ]
+  }
+}

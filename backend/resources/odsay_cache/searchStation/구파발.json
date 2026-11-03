@@ -1,0 +1,32 @@
+{
+  "result": {
+    "totalCityList": {
+      "includeCity": [
+        {
+          "cityName": "서울",
+          "CID": 1000
+        }
+      ]
+    },
+    "totalCount": 1,
+    "station": [
+      {
+        "stationClass": 2,
+        "stationName": "구파발",
+        "stationID": 320,
+        "x": 126.918849,
+        "y": 37.63659,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "320",
+        "do": "서울특별시",
+        "gu": "은평구",
+        "dong": "진관동",
+        "type": 3,
+        "laneName": "수도권 3호선",
+        "laneCity": "수도권",
+        "ebid": "320"
+      }
+    ]
+  }
+}

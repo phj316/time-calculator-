@@ -1,0 +1,83 @@
+{
+  "result": {
+    "totalCityList": {
+      "includeCity": [
+        {
+          "cityName": "서울",
+          "CID": 1000
+        }
+      ]
+    },
+    "totalCount": 4,
+    "station": [
+      {
+        "stationClass": 2,
+        "stationName": "대곡",
+        "stationID": 315,
+        "x": 126.811044,
+        "y": 37.63164,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "314",
+        "do": "경기도",
+        "gu": "고양시 덕양구",
+        "dong": "능곡동",
+        "type": 3,
+        "laneName": "수도권 3호선",
+        "laneCity": "수도권",
+        "ebid": "314"
+      },
+      {
+        "stationClass": 2,
+        "stationName": "대곡",
+        "stationID": 1618,
+        "x": 126.80997,
+        "y": 37.631937,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "K322",
+        "do": "경기도",
+        "gu": "고양시 덕양구",
+        "dong": "대장동",
+        "type": 104,
+        "laneName": "경의중앙선",
+        "laneCity": "수도권",
+        "ebid": "K322"
+      },
+      {
+        "stationClass": 2,
+        "stationName": "대곡",
+        "stationID": 9113,
+        "x": 126.810466,
+        "y": 37.632442,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "X103",
+        "do": "경기도",
+        "gu": "고양시 덕양구",
+        "dong": "대장동",
+        "type": 91,
+        "laneName": "수도권 GTX-A",
+        "laneCity": "수도권",
+        "ebid": "X103"
+      },
+      {
+        "stationClass": 2,
+        "stationName": "대곡",
+        "stationID": 11416,
+        "x": 126.809799,
+        "y": 37.631891,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "S11",
+        "do": "경기도",
+        "gu": "고양시 덕양구",
+        "dong": "대장동",
+        "type": 114,
+        "laneName": "수도권 서해선",
+        "laneCity": "수도권",
+        "ebid": "S11"
+      }
+    ]
+  }
+}

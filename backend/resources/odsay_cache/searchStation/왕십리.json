@@ -1,0 +1,83 @@
+{
+  "result": {
+    "totalCityList": {
+      "includeCity": [
+        {
+          "cityName": "서울",
+          "CID": 1000
+        }
+      ]
+    },
+    "totalCount": 4,
+    "station": [
+      {
+        "stationClass": 2,
+        "stationName": "왕십리",
+        "stationID": 192,
+        "x": 127.038527,
+        "y": 37.561507,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "K116",
+        "do": "서울특별시",
+        "gu": "성동구",
+        "dong": "행당동",
+        "type": 104,
+        "laneName": "경의중앙선",
+        "laneCity": "수도권",
+        "ebid": "K116"
+      },
+      {
+        "stationClass": 2,
+        "stationName": "왕십리",
+        "stationID": 208,
+        "x": 127.037254,
+        "y": 37.561228,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "208",
+        "do": "서울특별시",
+        "gu": "성동구",
+        "dong": "행당1동",
+        "type": 2,
+        "laneName": "수도권 2호선",
+        "laneCity": "수도권",
+        "ebid": "208"
+      },
+      {
+        "stationClass": 2,
+        "stationName": "왕십리",
+        "stationID": 540,
+        "x": 127.037234,
+        "y": 37.561845,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "540",
+        "do": "서울특별시",
+        "gu": "성동구",
+        "dong": "행당1동",
+        "type": 5,
+        "laneName": "수도권 5호선",
+        "laneCity": "수도권",
+        "ebid": "540"
+      },
+      {
+        "stationClass": 2,
+        "stationName": "왕십리",
+        "stationID": 1510,
+        "x": 127.038712,
+        "y": 37.561506,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "K210",
+        "do": "서울특별시",
+        "gu": "성동구",
+        "dong": "행당동",
+        "type": 116,
+        "laneName": "수도권 수인.분당선",
+        "laneCity": "수도권",
+        "ebid": "K210"
+      }
+    ]
+  }
+}
