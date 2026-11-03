@@ -1,0 +1,66 @@
+{
+  "result": {
+    "totalCityList": {
+      "includeCity": [
+        {
+          "cityName": "서울",
+          "CID": 1000
+        }
+      ]
+    },
+    "totalCount": 3,
+    "station": [
+      {
+        "stationClass": 2,
+        "stationName": "종로3가",
+        "stationID": 130,
+        "x": 126.992148,
+        "y": 37.570436,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "130",
+        "do": "서울특별시",
+        "gu": "종로구",
+        "dong": "종로3가",
+        "type": 1,
+        "laneName": "수도권 1호선",
+        "laneCity": "수도권",
+        "ebid": "130"
+      },
+      {
+        "stationClass": 2,
+        "stationName": "종로3가",
+        "stationID": 329,
+        "x": 126.991842,
+        "y": 37.571657,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "329",
+        "do": "서울특별시",
+        "gu": "종로구",
+        "dong": "묘동",
+        "type": 3,
+        "laneName": "수도권 3호선",
+        "laneCity": "수도권",
+        "ebid": "329"
+      },
+      {
+        "stationClass": 2,
+        "stationName": "종로3가",
+        "stationID": 534,
+        "x": 126.990315,
+        "y": 37.572581,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "534",
+        "do": "서울특별시",
+        "gu": "종로구",
+        "dong": "돈의동",
+        "type": 5,
+        "laneName": "수도권 5호선",
+        "laneCity": "수도권",
+        "ebid": "534"
+      }
+    ]
+  }
+}

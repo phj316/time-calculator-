@@ -1,0 +1,66 @@
+{
+  "result": {
+    "totalCityList": {
+      "includeCity": [
+        {
+          "cityName": "서울",
+          "CID": 1000
+        }
+      ]
+    },
+    "totalCount": 3,
+    "station": [
+      {
+        "stationClass": 2,
+        "stationName": "고속터미널",
+        "stationID": 339,
+        "x": 127.004975,
+        "y": 37.504906,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "339",
+        "do": "서울특별시",
+        "gu": "서초구",
+        "dong": "반포동",
+        "type": 3,
+        "laneName": "수도권 3호선",
+        "laneCity": "수도권",
+        "ebid": "339"
+      },
+      {
+        "stationClass": 2,
+        "stationName": "고속터미널",
+        "stationID": 734,
+        "x": 127.004524,
+        "y": 37.503471,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "734",
+        "do": "서울특별시",
+        "gu": "서초구",
+        "dong": "반포동",
+        "type": 7,
+        "laneName": "수도권 7호선",
+        "laneCity": "수도권",
+        "ebid": "734"
+      },
+      {
+        "stationClass": 2,
+        "stationName": "고속터미널",
+        "stationID": 923,
+        "x": 127.004318,
+        "y": 37.506003,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "923",
+        "do": "서울특별시",
+        "gu": "서초구",
+        "dong": "잠원동",
+        "type": 9,
+        "laneName": "수도권 9호선",
+        "laneCity": "수도권",
+        "ebid": "923"
+      }
+    ]
+  }
+}

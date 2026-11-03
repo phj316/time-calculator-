@@ -1,0 +1,49 @@
+{
+  "result": {
+    "totalCityList": {
+      "includeCity": [
+        {
+          "cityName": "서울",
+          "CID": 1000
+        }
+      ]
+    },
+    "totalCount": 2,
+    "station": [
+      {
+        "stationClass": 2,
+        "stationName": "신도림",
+        "stationID": 140,
+        "x": 126.891562,
+        "y": 37.509011,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "140",
+        "do": "서울특별시",
+        "gu": "구로구",
+        "dong": "신도림동",
+        "type": 1,
+        "laneName": "수도권 1호선",
+        "laneCity": "수도권",
+        "ebid": "140"
+      },
+      {
+        "stationClass": 2,
+        "stationName": "신도림",
+        "stationID": 234,
+        "x": 126.891114,
+        "y": 37.508656,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "234",
+        "do": "서울특별시",
+        "gu": "구로구",
+        "dong": "구로5동",
+        "type": 2,
+        "laneName": "수도권 2호선",
+        "laneCity": "수도권",
+        "ebid": "234"
+      }
+    ]
+  }
+}

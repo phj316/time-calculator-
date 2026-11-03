@@ -1,0 +1,49 @@
+{
+  "result": {
+    "totalCityList": {
+      "includeCity": [
+        {
+          "cityName": "서울",
+          "CID": 1000
+        }
+      ]
+    },
+    "totalCount": 2,
+    "station": [
+      {
+        "stationClass": 2,
+        "stationName": "충무로",
+        "stationID": 331,
+        "x": 126.994728,
+        "y": 37.560997,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "331",
+        "do": "서울특별시",
+        "gu": "중구",
+        "dong": "필동2가",
+        "type": 3,
+        "laneName": "수도권 3호선",
+        "laneCity": "수도권",
+        "ebid": "331"
+      },
+      {
+        "stationClass": 2,
+        "stationName": "충무로",
+        "stationID": 423,
+        "x": 126.994207,
+        "y": 37.561269,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "423",
+        "do": "서울특별시",
+        "gu": "중구",
+        "dong": "필동2가",
+        "type": 4,
+        "laneName": "수도권 4호선",
+        "laneCity": "수도권",
+        "ebid": "423"
+      }
+    ]
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "result": {
+    "totalCityList": {
+      "includeCity": [
+        {
+          "cityName": "서울",
+          "CID": 1000
+        }
+      ]
+    },
+    "totalCount": 2,
+    "station": [
+      {
+        "stationClass": 2,
+        "stationName": "신촌",
+        "stationID": 240,
+        "x": 126.936849,
+        "y": 37.555183,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "240",
+        "do": "서울특별시",
+        "gu": "마포구",
+        "dong": "대흥동",
+        "type": 2,
+        "laneName": "수도권 2호선",
+        "laneCity": "수도권",
+        "ebid": "240"
+      },
+      {
+        "stationClass": 2,
+        "stationName": "신촌",
+        "stationID": 1611,
+        "x": 126.942367,
+        "y": 37.559771,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "P314",
+        "do": "서울특별시",
+        "gu": "서대문구",
+        "dong": "신촌동",
+        "type": 104,
+        "laneName": "경의중앙선",
+        "laneCity": "수도권",
+        "ebid": "P314"
+      }
+    ]
+  }
+}
