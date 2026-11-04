@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<!-- 결과 화면 - 귀여운 버전 -->
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111A2E">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <title>막차시계 - 결과</title>
+</head>
+<body>
+  <main class="wrap">
+    <div class="topbar">
+      <a class="back" href="input.html" aria-label="뒤로" onclick="if (history.length > 1) { history.back(); return false; }">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+      </a>
+      <div class="brand">막차<span>시계</span></div>
+    </div>
+
+    <p class="route" id="route">출발역 → 도착역</p>
+
+    <section class="card" aria-live="polite">
+      <div class="result-main">
+        <div class="result-label">이때 일어나면 막차 OK!</div>
+        <div class="result-time" id="standup">--:--</div>
+        <div class="result-meta">막차 <b id="train">--:--</b> 기준 · <b id="total">0분</b> 전</div>
+      </div>
+      <!-- 남은 시간만큼 달려가는 열차 -->
+      <div class="track" aria-hidden="true">
+        <div class="rail"></div>
+        <div class="rail-fill" id="rail-fill"></div>
+        <div class="goal"></div>
+        <div class="mover" id="mover">
+          <svg viewBox="0 0 60 32" width="60" height="32">
+            <rect x="2" y="5" width="52" height="21" rx="9" fill="#3D6CE0"/>
+            <rect x="8" y="9" width="8" height="7" rx="2" fill="#FFF3C4"/>
+            <rect x="20" y="9" width="8" height="7" rx="2" fill="#FFF3C4"/>
+            <rect x="32" y="9" width="8" height="7" rx="2" fill="#FFF3C4"/>
+            <rect x="43" y="8" width="9" height="10" rx="3" fill="#FFF3C4"/>
+            <circle cx="48.5" cy="12" r="1.6" fill="#1F2A44"/>
+            <ellipse cx="46" cy="15.5" rx="1.8" ry="1.1" fill="#FFB6C6"/>
+            <rect x="2" y="19" width="52" height="2.5" fill="#1E3A8A"/>
+            <circle cx="55" cy="22" r="2" fill="#FFD45C"/>
+            <circle cx="14" cy="27" r="3.5" fill="#0A1120" stroke="#8FB0FF" stroke-width="1.5"/>
+            <circle cx="42" cy="27" r="3.5" fill="#0A1120" stroke="#8FB0FF" stroke-width="1.5"/>
+          </svg>
+        </div>
+      </div>
+      <div class="track-labels" aria-hidden="true">
+        <span id="start-label">처음 확인</span>
+        <span id="goal-label">일어날 시각</span>
+      </div>
+      <div class="countdown" id="countdown">
+        <span>남은 시간</span>
+        <b id="remain">계산 중</b>
+      </div>
+    </section>
+
+    <section class="card">
+      <ol class="timeline">
+        <li class="first"><div><b>자리에서 일어나기</b><small>준비 <span id="prep-min">0</span>분</small></div><span class="t" id="t-standup">--:--</span></li>
+        <li><div><b id="leave-label">역으로 출발</b><small>이동 <span id="walk-min">0</span>분</small></div><span class="t" id="t-leave">--:--</span></li>
+        <li class="last"><div><b id="board-label">막차 탑승</b></div><span class="t" id="t-train">--:--</span></li>
+      </ol>
+    </section>
+
+    <p class="notice">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="M8 1 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="#E0A800"/></svg>
+      <span>지금은 예시 막차 시각으로 계산해요. 공공 API를 연결하면 실제 시각으로 바뀌어요.</span>
+    </p>
+
+    <div class="spacer"></div>
+
+    <div class="actions">
+      <a class="btn line" href="input.html">다시 입력</a>
+      <button class="btn primary" type="button" id="share">공유하기</button>
+    </div>
+  </main>
+
+  <script>
+    // 1. 입력 화면에서 넘어온 값 읽기 (주소창 ?from=...&to=... 부분)
+    const params = new URLSearchParams(location.search);
+    const from = params.get('from') || '출발역';
+    const to = params.get('to') || '도착역';
+    const walk = parseInt(params.get('walk'), 10) || 0;
+    const prep = parseInt(params.get('prep'), 10) || 0;
+
+    // 2. 막차 시각 가져오기
+    // TODO: 공공 API 승인되면 여기서 from, to로 실제 막차 시각을 받아오기
+    function getLastTrainTime(fromStation, toStation) {
+      return '23:45'; // 예시 값
+    }
+
+    // 막차 시각("23:45")을 실제 날짜로 바꾸기. 자정 넘긴 막차는 다음 날로 잡음
+    function toDate(hhmm) {
+      const [h, m] = hhmm.split(':').map(Number);
+      const now = new Date();
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0);
+      if (d.getTime() < now.getTime() - 6 * 60 * 60 * 1000) d.setDate(d.getDate() + 1);
+      return d;
+    }
+    function fmt(d) {
+      return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    }
+
+    // 3. 거꾸로 계산
+    const trainHHMM = getLastTrainTime(from, to);
+    const train = toDate(trainHHMM);
+    const total = walk + prep;
+    const standUp = new Date(train.getTime() - total * 60000);
+    const leave = new Date(train.getTime() - walk * 60000);
+
+    // 4. 화면에 표시
+    const $ = id => document.getElementById(id);
+    $('route').textContent = from + ' → ' + to;
+    $('standup').textContent = fmt(standUp);
+    $('train').textContent = trainHHMM;
+    $('total').textContent = total + '분';
+    $('prep-min').textContent = prep;
+    $('walk-min').textContent = walk;
+    $('t-standup').textContent = fmt(standUp);
+    $('t-leave').textContent = fmt(leave);
+    $('t-train').textContent = trainHHMM;
+    $('leave-label').textContent = from + '역으로 출발';
+    $('board-label').textContent = from + '역 막차 탑승';
+
+    // 5. 남은 시간 카운트다운 + 열차 위치
+    const remainEl = $('remain'), boxEl = $('countdown');
+    $('goal-label').textContent = fmt(standUp) + ' 일어나기';
+
+    // 이 결과를 처음 연 시각을 기억해 두고, 그때부터 일어날 시각까지를 선로 전체 길이로 봄
+    const startKey = 'makcha-start:' + location.search;
+    let startAt = Date.now();
+    try {
+      const saved = parseInt(sessionStorage.getItem(startKey), 10);
+      if (saved && saved <= Date.now() && saved < standUp.getTime()) startAt = saved;
+      else sessionStorage.setItem(startKey, String(startAt));
+    } catch (e) { /* 저장이 안 되는 브라우저면 매번 처음부터 */ }
+
+    $('start-label').textContent = fmt(new Date(startAt)) + ' 확인';
+
+    function moveTrain() {
+      const span = standUp.getTime() - startAt;
+      const p = span > 0 ? Math.min(1, Math.max(0, (Date.now() - startAt) / span)) : 1;
+      $('mover').style.left = 'calc(' + (p * 100) + '% - ' + (p * 60) + 'px)';
+      $('rail-fill').style.width = (p * 100) + '%';
+    }
+
+    function tick() {
+      moveTrain();
+      const diff = standUp.getTime() - Date.now();
+      if (diff <= 0) {
+        remainEl.textContent = '지금 일어나!';
+        boxEl.classList.add('urgent');
+        clearInterval(timer);
+        return;
+      }
+      const h = Math.floor(diff / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      remainEl.textContent = (h > 0 ? h + '시간 ' : '') + m + '분 ' + String(s).padStart(2, '0') + '초';
+      boxEl.classList.toggle('urgent', diff < 10 * 60000);
+    }
+    const timer = setInterval(tick, 1000);
+    tick();
+
+    // 6. 공유하기: 폰에서는 공유 창, 안 되면 복사
+    $('share').addEventListener('click', async () => {
+      const text = '[막차시계] ' + from + ' → ' + to +
+        '\n막차 ' + trainHHMM + ' / ' + fmt(standUp) + '에 일어나기';
+      if (navigator.share) {
+        try { await navigator.share({ title: '막차시계', text }); return; }
+        catch (e) { if (e.name === 'AbortError') return; }
+      }
+      try { await navigator.clipboard.writeText(text); alert('결과를 복사했어요'); }
+      catch (e) { alert(text); }
+    });
+  </script>
+</body>
+</html>
