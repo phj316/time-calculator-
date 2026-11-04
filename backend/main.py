@@ -56,6 +56,7 @@ class CalcRequest(BaseModel):
     dayType: str = "WEEKDAY"  # WEEKDAY | SATURDAY | HOLIDAY
     walkMinutes: int = Field(default=7, ge=0)
     bufferMinutes: int = Field(default=5, ge=0)
+    transferBufferMinutes: int = Field(default=1, ge=0)  # 환승마다 도보 외에 더 두는 여유 (팀 결정 전 임시 기본값)
     now: str | None = None  # 시연 모드: "HH:MM"으로 현재 시각 지정
     simulateFailure: bool = False  # 시연 모드: API 실패 경로(AC-5) 확인용
 
@@ -70,7 +71,7 @@ def calculate(req: CalcRequest):
     if req.simulateFailure:
         raise HTTPException(status_code=502, detail="ROUTE_FAILED")
 
-    route, excluded = _find_dummy_last_route()
+    route, excluded = _find_dummy_last_route(req.transferBufferMinutes)
     if route is None:
         raise HTTPException(status_code=502, detail="NO_CONNECTING_TRAIN")
 
@@ -101,7 +102,7 @@ def calculate(req: CalcRequest):
     }
 
 
-def _find_dummy_last_route() -> tuple[dict | None, list[dict]]:
+def _find_dummy_last_route(transfer_buffer_minutes: int = 0) -> tuple[dict | None, list[dict]]:
     """더미 구간마다 못 타는 열차를 거르고(#5) 이어지는 막차 조합을 고른다."""
     segments, excluded = [], []
     for seg in DUMMY_SEGMENTS:
@@ -112,7 +113,7 @@ def _find_dummy_last_route() -> tuple[dict | None, list[dict]]:
             "departures": [t["depart"] for t in filtered.kept],
         })
 
-    chain = find_last_train_chain(segments, DUMMY_TRANSFER_WALK_MINUTES)
+    chain = find_last_train_chain(segments, DUMMY_TRANSFER_WALK_MINUTES, transfer_buffer_minutes)
     if chain is None:
         return None, excluded
     return {"segments": chain, "transfers": [s["to"] for s in chain[:-1]]}, excluded

@@ -15,7 +15,8 @@ import urllib.parse
 import urllib.request
 
 # 활용신청 상세 페이지의 End Point와 다르면 여기만 고친다
-SUBWAY_BASE_URL = "https://apis.data.go.kr/1613000/SubwayInfoService"
+# 2026-11-04 확인: End Point는 SubwayInfo, 오퍼레이션 이름은 대문자 G로 시작 (소문자 get은 "서비스 없음" 코드 12)
+SUBWAY_BASE_URL = "https://apis.data.go.kr/1613000/SubwayInfo"
 TIMEOUT_SECONDS = 5
 
 DAY_TYPE_CODES = {"WEEKDAY": "01", "SATURDAY": "02", "HOLIDAY": "03"}
@@ -34,7 +35,7 @@ def get_departures(station_name: str, line: str, day_type: str, direction: str) 
 
     station_id = _find_station_id(station_name, line)
     items = _call(
-        "getSubwaySttnAcctoSchdulList",
+        "GetSubwaySttnAcctoSchdulList",
         subwayStationId=station_id,
         dailyTypeCode=DAY_TYPE_CODES[day_type],
         upDownTypeCode=direction,
@@ -49,7 +50,7 @@ def get_departures(station_name: str, line: str, day_type: str, direction: str) 
 
 def _find_station_id(station_name: str, line: str) -> str:
     """역 이름 + 노선 → TAGO 지하철역 ID (ODsay 역 ID와 다른 체계). 환승역은 노선마다 ID가 다르다."""
-    items = _call("getKwrdFndSubwaySttnList", subwayStationName=station_name, numOfRows=50)
+    items = _call("GetKwrdFndSubwaySttnList", subwayStationName=station_name, numOfRows=50)
     for item in items:
         if item["subwayStationName"] == station_name and _same_line(item.get("subwayRouteName", ""), line):
             return item["subwayStationId"]
@@ -80,8 +81,9 @@ def _call(operation: str, **params) -> list[dict]:
 
 
 def _same_line(route_name: str, line: str) -> bool:
-    """'서울 3호선' / '3호선', '경의중앙선' / '경의중앙선'처럼 표기 차이를 무시하고 비교"""
-    strip = lambda s: re.sub(r"^(수도권|서울)\s*|\s", "", s)
+    """'서울 3호선' / '3호선', '경의중앙' / '경의중앙선'처럼 표기 차이를 무시하고 비교
+    (시간표 API는 '경의중앙', ODsay는 '경의중앙선'으로 준다)"""
+    strip = lambda s: re.sub(r"선$", "", re.sub(r"^(수도권|서울)\s*|\s", "", s))
     return strip(route_name) == strip(line)
 
 

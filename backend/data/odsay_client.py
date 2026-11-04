@@ -14,6 +14,7 @@
 import json
 import os
 import re
+import statistics
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -91,10 +92,9 @@ def _to_route(result: dict) -> dict:
     exchanges = result.get("exChangeInfoSet", {}).get("exChangeInfo", [])
     stations = result["stationSet"]["stations"]
 
-    # 역별 누적 소요 시간(분). 구간 승차 시간 = 구간 끝 누적 - 구간 시작 누적
-    elapsed = {result["globalStartName"]: 0}
-    for st in stations:
-        elapsed[st["endName"]] = st["travelTime"]
+    # 경로 순서대로 역 이름과 출발역부터의 누적 소요 시간(분)
+    names = [result["globalStartName"]] + [st["endName"] for st in stations]
+    elapsed = [0] + [st["travelTime"] for st in stations]
 
     segments = []
     for i, drive in enumerate(drives):
@@ -107,7 +107,8 @@ def _to_route(result: dict) -> dict:
             "direction": WAY_CODE_TO_DIRECTION.get(drive["wayCode"]),
             "wayName": drive["wayName"],
             "stationCount": drive["stationCount"],
-            "rideMinutes": elapsed.get(end, 0) - elapsed.get(start, 0),
+            "rideMinutes": _ride_minutes(names, elapsed, start, end, after_transfer=i > 0,
+                                         transfer_walk_seconds=exchanges[i - 1].get("exWalkTime", 0) if i > 0 else 0),
         })
 
     transfers = [
@@ -128,6 +129,25 @@ def _to_route(result: dict) -> dict:
         "segments": segments,
         "transfers": transfers,
     }
+
+
+def _ride_minutes(names: list[str], elapsed: list[int], start: str, end: str,
+                  after_transfer: bool, transfer_walk_seconds: int) -> int:
+    """구간 승차 시간(분). 환승 도보·대기는 빼고 열차에 타 있는 시간만 센다.
+
+    ODsay 누적 시간은 환승 직후 첫 역 사이에 환승 도보·대기가 섞여 있다
+    (예: 대곡→백석 20→28분, 실제 승차는 2분 남짓). 환승 연결은 logic의
+    find_last_train_chain이 실제 시간표와 환승 도보로 따로 계산하므로, 여기서 빼지 않으면 두 번 센다.
+    그래서 환승 뒤 구간의 첫 역 사이 시간은 같은 구간 나머지 역 사이 시간의 중앙값으로 바꾼다.
+    """
+    s, e = names.index(start), names.index(end, names.index(start))
+    hops = [b - a for a, b in zip(elapsed[s:e], elapsed[s + 1:e + 1])]
+    if after_transfer and hops:
+        if len(hops) > 1:
+            hops[0] = max(1, round(statistics.median(hops[1:])))
+        else:  # 역 사이가 하나뿐이면 비교할 값이 없어 환승 도보만 뺀다
+            hops[0] = max(1, hops[0] - -(-int(transfer_walk_seconds) // 60))
+    return sum(hops)
 
 
 def _short_line_name(lane_name: str) -> str:
