@@ -8,11 +8,12 @@
 # TODO(#3): 오늘이 공휴일이면 HOLIDAY를 기본 선택 (HOLIDAY_API_KEY, 특일 정보 API)
 
 import json
-import os
 import re
 import urllib.error
 import urllib.parse
 import urllib.request
+
+from data.env import get_key
 
 # 활용신청 상세 페이지의 End Point와 다르면 여기만 고친다
 # 2026-11-04 확인: End Point는 SubwayInfo, 오퍼레이션 이름은 대문자 G로 시작 (소문자 get은 "서비스 없음" 코드 12)
@@ -58,9 +59,9 @@ def _find_station_id(station_name: str, line: str) -> str:
 
 
 def _call(operation: str, **params) -> list[dict]:
-    service_key = os.environ.get("DATA_GO_KR_API_KEY")
+    service_key = get_key("DATA_GO_KR_API_KEY")
     if not service_key:
-        raise TimetableError("DATA_GO_KR_API_KEY가 설정되지 않음")
+        raise TimetableError("DATA_GO_KR_API_KEY가 설정되지 않음 (backend/.env 확인)")
     # 디코딩된 일반 인증키를 넣어야 한다 (urlencode가 한 번 인코딩함)
     query = urllib.parse.urlencode({**params, "serviceKey": service_key, "_type": "json"})
     try:

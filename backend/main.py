@@ -15,9 +15,12 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from data import station_repo
+from data.env import load_env
 from logic.reverse_calc import find_last_train_chain, reverse_calc
 from logic.train_filter import filter_trains
 from logic.time_utils import to_hhmm, to_minutes
+
+load_env()  # backend/.env 의 API 키를 서버 시작 때 한 번 읽는다
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 
