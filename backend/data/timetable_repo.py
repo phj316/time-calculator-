@@ -1,172 +1,178 @@
-"""요일별 시간표 조회 (#3)
-
-한 구간(같은 노선을 갈아타지 않고 타는 구간)에 대해 "출발역에서 타서 도착역까지 가는 열차" 목록과
-"출발역에 서지만 도착역까지 가지 않는 열차(중간 종착)" 목록을 돌려준다.
-
-데이터
-------
-- 1~9호선(코레일 직결 구간 포함): 서울교통공사 열차운행시각표 CSV
-  → resources/timetable_seoul_1to9.csv.gz (scripts/build_timetable.py로 만든다)
-  같은 열차코드가 출발역과 도착역에 모두 서는지 따라가므로 도착 시각이 정확하다.
-- 그 밖의 노선(경의중앙선 등): ODsay 역 시간표
-  출발 시각과 종착역만 있어서 도착 시각은 "출발 + ODsay 승차 시간"으로 추정한다(estimated=True).
-
-시각은 모두 "분" 정수다(#1 규칙). 자정을 넘기면 1440 이상이다. 예) 24:28 → 1468
-
-요일 구분
----------
-day_type: "WEEKDAY" | "SATURDAY" | "HOLIDAY" (일요일·공휴일)
-지하철은 새벽 4시 전까지를 전날 운행으로 보므로, 토요일 00:30에는 금요일 시간표를 쓴다.
-
-leg_trains 반환 형식
---------------------
-{
-  "ok": True,
-  "source": "CSV" | "ODSAY",
-  "line": "3호선", "from": "대곡", "to": "대화", "day_type": "WEEKDAY",
-  "trains": [   # 출발 시각 순
-    {"train": "3422K", "depart": 1468, "arrive": 1481, "terminal": "대화", "estimated": False}, ...
-  ],
-  "excluded": [ # 출발역에 서지만 도착역까지 가지 않는 열차
-    {"train": "3426K", "depart": 1438, "terminal": "구파발", "reason": "목적지 미도달"}, ...
-  ],
-}
-실패: {"ok": False, "error": "STATION_NOT_FOUND" | "TIMEOUT" | "API_ERROR", "message": "..."}
-"""
-from __future__ import annotations
+# #3 시간표 저장소 (공휴일 판정 포함) — 데이터 계층: 계산 규칙을 모름
+#
+# 공공데이터포털 "국토교통부_(TAGO)지하철정보" API로 역별·요일별·방향별 시간표를 가져온다.
+# 1~9호선은 서울교통공사 열차운행시각표 CSV(오프라인)를 먼저 쓰고, 없으면 TAGO API로 넘어간다.
+# 막차 고르기·환승 연결은 logic/reverse_calc.py, 중간 종착 열차 제외는 logic/train_filter.py 가 한다.
+# 여기서는 받은 그대로 정리만 한다.
+#
+# 반환 형식: [{"depart": "23:08", "destination": "구파발"}, ...]   # 정렬은 logic에서
+#
+# 요일 구분: day_type_for(now) — 일요일·공휴일(특일 정보 API)이면 HOLIDAY, 새벽 4시 전은 전날 기준
 
 import csv
 import gzip
 import json
 import os
 import re
+import urllib.error
+import urllib.parse
+import urllib.request
 from collections import defaultdict
 from datetime import date, datetime, timedelta
 from functools import lru_cache
 from pathlib import Path
 
-import requests
+# 활용신청 상세 페이지의 End Point와 다르면 여기만 고친다
+# 2026-11-04 확인: End Point는 SubwayInfo, 오퍼레이션 이름은 대문자 G로 시작 (소문자 get은 "서비스 없음" 코드 12)
+SUBWAY_BASE_URL = "https://apis.data.go.kr/1613000/SubwayInfo"
+HOLIDAY_URL = "https://apis.data.go.kr/B090041/openapi/service/SpcdeInfoService/getRestDeInfo"
+TIMEOUT_SECONDS = 5
 
-from data import odsay_client
+DAY_TYPE_CODES = {"WEEKDAY": "01", "SATURDAY": "02", "HOLIDAY": "03"}
 
 BACKEND = Path(__file__).resolve().parent.parent
-CSV_PATH = BACKEND / "resources" / "timetable_seoul_1to9.csv.gz"
+CSV_PATH = BACKEND / "resources" / "timetable_seoul_1to9.csv.gz"   # scripts/build_timetable.py로 만든다
 HOLIDAY_CACHE_DIR = BACKEND / "resources" / "holiday_cache"
-HOLIDAY_URL = "https://apis.data.go.kr/B090041/openapi/service/SpcdeInfoService/getRestDeInfo"
-
-DAY_TYPES = ("WEEKDAY", "SATURDAY", "HOLIDAY")
 CSV_DAY = {"WEEKDAY": "DAY", "SATURDAY": "SAT", "HOLIDAY": "END"}
-ODSAY_DAY = {"WEEKDAY": "OrdList", "SATURDAY": "SatList", "HOLIDAY": "SunList"}
-SERVICE_DAY_START_HOUR = 4   # 새벽 4시 전은 전날 운행
-EXCLUDE_REASON = "목적지 미도달"
+SERVICE_DAY_START_HOUR = 4   # 지하철은 새벽 4시 전까지를 전날 운행으로 본다
 
 
-def _fail(error: str, message: str) -> dict:
-    return {"ok": False, "error": error, "message": message}
+class TimetableError(Exception):
+    pass
 
 
-def norm_station(name: str) -> str:
-    """역 이름 비교용: 괄호 부분과 끝의 '역'을 뗀다. 예) '서울역' → '서울', '총신대입구(이수)' → '총신대입구'"""
-    name = re.sub(r"\(.*?\)", "", name or "").strip()
-    if len(name) > 2 and name.endswith("역"):
-        name = name[:-1]
-    return name
+# ================================================================ 구간 하나의 시간표 (T6에서 쓰는 입구)
+
+def get_leg_departures(line: str, from_name: str, to_name: str, day_type: str, direction: str) -> list[dict]:
+    """한 구간(갈아타지 않고 타는 구간)의 출발역 시간표.
+
+    1~9호선이고 CSV에 두 역이 모두 있으면 CSV, 아니면 TAGO API.
+    direction(U|D)은 TAGO를 쓸 때만 필요하다. ODsay 경로의 way_code 1 → "U", 2 → "D".
+    도착역까지 가지 않는 열차도 섞여 있으므로 logic/train_filter.filter_trains로 걸러서 쓴다.
+    """
+    if day_type not in DAY_TYPE_CODES:
+        raise ValueError(f"알 수 없는 요일 구분: {day_type}")
+    line_no = _csv_line_no(line)
+    if line_no and CSV_PATH.exists():
+        trains = get_departures_csv(line_no, from_name, to_name, day_type)
+        if trains is not None:
+            return trains
+    return get_departures(from_name, line, day_type, direction)
 
 
-def csv_line_no(line_name: str) -> str | None:
-    """'3호선', '수도권 3호선' → '3'. CSV에 없는 노선(경의중앙선 등)은 None."""
-    m = re.fullmatch(r"(?:수도권\s*)?([1-9])호선", (line_name or "").strip())
+# ================================================================ TAGO API
+
+def get_departures(station_name: str, line: str, day_type: str, direction: str) -> list[dict]:
+    """역·노선·요일(WEEKDAY|SATURDAY|HOLIDAY)·방향(U|D)의 출발 시각 목록."""
+    if day_type not in DAY_TYPE_CODES:
+        raise ValueError(f"알 수 없는 요일 구분: {day_type}")
+    if direction not in ("U", "D"):
+        raise ValueError(f"알 수 없는 방향: {direction}")
+
+    station_id = _find_station_id(station_name, line)
+    items = _call(
+        "GetSubwaySttnAcctoSchdulList",
+        subwayStationId=station_id,
+        dailyTypeCode=DAY_TYPE_CODES[day_type],
+        upDownTypeCode=direction,
+        numOfRows=1000,
+    )
+    return [
+        {"depart": _hhmmss_to_hhmm(item["depTime"]), "destination": item.get("endSubwayStationNm")}
+        for item in items
+        if item.get("depTime") and item["depTime"] != "0"
+    ]
+
+
+def _find_station_id(station_name: str, line: str) -> str:
+    """역 이름 + 노선 → TAGO 지하철역 ID (ODsay 역 ID와 다른 체계). 환승역은 노선마다 ID가 다르다."""
+    items = _call("GetKwrdFndSubwaySttnList", subwayStationName=station_name, numOfRows=50)
+    for item in items:
+        if item["subwayStationName"] == station_name and _same_line(item.get("subwayRouteName", ""), line):
+            return item["subwayStationId"]
+    raise TimetableError(f"시간표 역을 찾지 못함: {station_name} ({line})")
+
+
+def _service_key() -> str | None:
+    """공공데이터포털 일반 인증키 (TAGO·특일 정보 공통, 계정당 하나). 디코딩된 키를 넣는다."""
+    key = os.environ.get("DATA_GO_KR_API_KEY") or os.environ.get("HOLIDAY_API_KEY")
+    if key:
+        return key
+    try:
+        from dotenv import load_dotenv
+
+        load_dotenv(BACKEND / ".env")
+    except ImportError:
+        pass
+    return os.environ.get("DATA_GO_KR_API_KEY") or os.environ.get("HOLIDAY_API_KEY")
+
+
+def _call(operation: str, **params) -> list[dict]:
+    service_key = _service_key()
+    if not service_key:
+        raise TimetableError("DATA_GO_KR_API_KEY가 설정되지 않음")
+    # 디코딩된 일반 인증키를 넣어야 한다 (urlencode가 한 번 인코딩함)
+    query = urllib.parse.urlencode({**params, "serviceKey": service_key, "_type": "json"})
+    body = _get_json(f"{SUBWAY_BASE_URL}/{operation}?{query}")
+    return _items(body, "시간표")
+
+
+def _get_json(url: str) -> dict:
+    try:
+        with urllib.request.urlopen(url, timeout=TIMEOUT_SECONDS) as res:
+            return json.loads(res.read().decode("utf-8"))
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as e:
+        raise TimetableError(f"API 호출 실패: {e}") from e
+
+
+def _items(body: dict, what: str) -> list[dict]:
+    response = body.get("response", {})
+    code = response.get("header", {}).get("resultCode")
+    if code != "00":
+        raise TimetableError(f"{what} API 오류 응답: {response.get('header')}")
+
+    # 결과가 0건이면 items가 "", 1건이면 item이 dict로 온다
+    items = response.get("body", {}).get("items") or {}
+    item = items.get("item", [])
+    return item if isinstance(item, list) else [item]
+
+
+def _same_line(route_name: str, line: str) -> bool:
+    """'서울 3호선' / '3호선', '경의중앙' / '경의중앙선'처럼 표기 차이를 무시하고 비교
+    (시간표 API는 '경의중앙', ODsay는 '경의중앙선'으로 준다)"""
+    strip = lambda s: re.sub(r"선$", "", re.sub(r"^(수도권|서울)\s*|\s", "", s))
+    return strip(route_name) == strip(line)
+
+
+def _hhmmss_to_hhmm(value: str) -> str:
+    """'230800' → '23:08'. 자정 넘은 열차가 '241000'처럼 오면 '00:10'으로 맞춘다."""
+    value = str(value).zfill(6)
+    hour, minute = int(value[:2]) % 24, int(value[2:4])
+    return f"{hour:02d}:{minute:02d}"
+
+
+# ================================================================ CSV 시간표 (1~9호선, 오프라인)
+
+def _csv_line_no(line: str) -> str | None:
+    """'3호선', '서울 3호선', '수도권 3호선' → '3'. CSV에 없는 노선(경의중앙선 등)은 None."""
+    m = re.fullmatch(r"(?:수도권|서울)?\s*([1-9])호선", (line or "").strip())
     return m.group(1) if m else None
 
 
-# ================================================================ 요일·공휴일
-
-def operating_date(now: datetime) -> date:
-    """지하철 운행 기준 날짜. 새벽 4시 전이면 전날이다."""
-    return (now - timedelta(hours=SERVICE_DAY_START_HOUR)).date()
-
-
-def _holiday_key() -> str | None:
-    if not os.getenv("HOLIDAY_API_KEY"):
-        try:
-            from dotenv import load_dotenv
-
-            load_dotenv(BACKEND / ".env")
-        except ImportError:
-            pass
-    return os.getenv("HOLIDAY_API_KEY")
+def _norm_station(name: str) -> str:
+    """역 이름 비교용: 괄호 부분과 끝의 '역'을 뗀다. '서울역' → '서울', '총신대입구(이수)' → '총신대입구'"""
+    name = re.sub(r"\(.*?\)", "", name or "").strip()
+    return name[:-1] if len(name) > 2 and name.endswith("역") else name
 
 
-def parse_holidays(raw: dict) -> dict[date, str]:
-    """특일 정보 응답 → {날짜: 공휴일 이름}. item이 하나면 목록이 아니라 객체 하나로 오는 점을 처리한다."""
-    body = (raw.get("response") or {}).get("body") or {}
-    items = body.get("items") or {}
-    item = items.get("item", []) if isinstance(items, dict) else []
-    if isinstance(item, dict):
-        item = [item]
-    result = {}
-    for it in item:
-        if it.get("isHoliday") == "Y":
-            d = str(it["locdate"])
-            result[date(int(d[:4]), int(d[4:6]), int(d[6:]))] = it.get("dateName", "")
-    return result
+def _minutes_to_hhmm(minutes: int) -> str:
+    """1468 → '00:28' (TAGO와 같은 표기: 자정 넘으면 00시부터)"""
+    return f"{(minutes // 60) % 24:02d}:{minutes % 60:02d}"
 
-
-def fetch_holidays(year: int, month: int, *, use_cache: bool = True,
-                   cache_dir: Path | str = HOLIDAY_CACHE_DIR) -> dict:
-    """한 달치 공휴일. 성공: {"ok": True, "holidays": {date: 이름}}"""
-    cache_file = Path(cache_dir) / f"holiday_{year}{month:02d}.json"
-    if use_cache and cache_file.exists():
-        return {"ok": True, "holidays": parse_holidays(json.loads(cache_file.read_text(encoding="utf-8")))}
-
-    key = _holiday_key()
-    if not key:
-        return _fail("API_ERROR", "HOLIDAY_API_KEY가 설정되지 않았습니다. backend/.env를 확인하세요.")
-    params = {"serviceKey": key, "solYear": str(year), "solMonth": f"{month:02d}",
-              "_type": "json", "numOfRows": 50}
-    try:
-        resp = requests.get(HOLIDAY_URL, params=params, timeout=5)
-        resp.raise_for_status()
-        raw = resp.json()
-    except requests.Timeout:
-        return _fail("TIMEOUT", "공휴일 API가 5초 안에 응답하지 않았습니다.")
-    except (requests.RequestException, ValueError) as e:
-        return _fail("API_ERROR", f"공휴일 API 호출 실패: {e}")
-
-    header = (raw.get("response") or {}).get("header") or {}
-    if header.get("resultCode") != "00":
-        return _fail("API_ERROR", f"공휴일 API 오류: {header.get('resultMsg', raw)}")
-
-    if use_cache:
-        cache_file.parent.mkdir(parents=True, exist_ok=True)
-        cache_file.write_text(json.dumps(raw, ensure_ascii=False), encoding="utf-8")
-    return {"ok": True, "holidays": parse_holidays(raw)}
-
-
-def day_type_for(now: datetime, **holiday_kwargs) -> dict:
-    """지금 시각에 쓸 시간표 요일 구분을 정한다. 화면의 '요일 구분' 기본값으로 쓴다.
-
-    반환: {"day_type": "HOLIDAY", "date": date(2026,10,9), "holiday_name": "한글날", "holiday_checked": True}
-    공휴일 API가 실패하면 요일만으로 정하고 holiday_checked=False로 알려 준다(사용자가 화면에서 고칠 수 있음).
-    """
-    d = operating_date(now)
-    res = fetch_holidays(d.year, d.month, **holiday_kwargs)
-    name = res["holidays"].get(d) if res["ok"] else None
-
-    if name or d.weekday() == 6:
-        day_type = "HOLIDAY"
-    elif d.weekday() == 5:
-        day_type = "SATURDAY"
-    else:
-        day_type = "WEEKDAY"
-    return {"day_type": day_type, "date": d, "holiday_name": name, "holiday_checked": res["ok"]}
-
-
-# ================================================================ CSV 시간표 (1~9호선)
 
 @lru_cache(maxsize=1)
 def _load_csv(path: str = str(CSV_PATH)):
-    """CSV를 한 번만 읽어 두 가지 색인을 만든다.
+    """CSV를 한 번만 읽어 두 가지 색인을 만든다. 시각은 분(자정 넘으면 1440 이상).
     by_station[(호선, 요일, 역)] = [(열차, 출발, 방향, 종착), ...]
     by_train[(호선, 요일, 열차)]  = [(역, 도착, 출발), ...]  (시각 순)
     """
@@ -175,7 +181,7 @@ def _load_csv(path: str = str(CSV_PATH)):
         for r in csv.DictReader(f):
             arr = int(r["arr"]) if r["arr"] else None
             dep = int(r["dep"]) if r["dep"] else None
-            st = norm_station(r["station"])
+            st = _norm_station(r["station"])
             by_station[(r["line"], r["day"], st)].append((r["train"], dep, r["direction"], r["terminal"]))
             by_train[(r["line"], r["day"], r["train"])].append((st, arr, dep))
     for stops in by_train.values():
@@ -183,109 +189,94 @@ def _load_csv(path: str = str(CSV_PATH)):
     return by_station, by_train
 
 
-def csv_leg_trains(line_no: str, from_name: str, to_name: str, day_type: str,
-                   *, csv_path: Path | str = CSV_PATH) -> dict:
+def get_departures_csv(line_no: str, from_name: str, to_name: str, day_type: str,
+                       csv_path: Path | str = CSV_PATH) -> list[dict] | None:
+    """CSV로 from → to 방향 열차의 출발 시각 목록. 두 역 중 하나라도 CSV에 없으면 None(→ TAGO로).
+
+    방향은 '실제로 to에 도착하는 열차'의 방향으로 정하고, 그 방향 열차는 to까지 안 가더라도 모두 돌려준다.
+    (못 가는 열차는 train_filter가 '목적지 미도달'로 걸러서 화면에 보여 준다)
+    """
     by_station, by_train = _load_csv(str(csv_path))
     day = CSV_DAY[day_type]
-    f, t = norm_station(from_name), norm_station(to_name)
+    f, t = _norm_station(from_name), _norm_station(to_name)
     if (line_no, day, f) not in by_station or (line_no, day, t) not in by_station:
-        missing = from_name if (line_no, day, f) not in by_station else to_name
-        return _fail("STATION_NOT_FOUND", f"{line_no}호선 시간표에 '{missing}'역이 없습니다.")
+        return None
 
-    reach, miss = [], []
+    departures, rides = [], []
     for train, dep, direction, terminal in by_station[(line_no, day, f)]:
         if dep is None:          # 이 역이 종착인 열차
             continue
-        arrive = None
+        departures.append((dep, direction, terminal))
         for st, arr, dep2 in by_train[(line_no, day, train)]:
             when = arr if arr is not None else dep2
-            if st == t and when is not None and when > dep:
-                arrive = when      # 출발역 다음에 처음 나오는 도착역 (순환선은 같은 역을 두 번 지난다)
+            if st == t and when is not None and when > dep:   # 출발 뒤 처음 나오는 도착역 (순환선 대비)
+                rides.append((when - dep, direction))
                 break
-        if arrive is not None:
-            reach.append({"train": train, "depart": dep, "arrive": arrive, "terminal": terminal,
-                          "direction": direction})
-        else:
-            miss.append({"train": train, "depart": dep, "terminal": terminal, "direction": direction})
+    if not rides:
+        return []
 
-    if not reach:
-        return {"trains": [], "excluded": []}
-
-    # 순환선에서 반대 방향으로 한 바퀴 돌아가는 열차는 빼고(가장 짧은 승차 시간의 1.5배+5분 초과),
-    # 도착역 방향 열차 중 도착역까지 안 가는 열차만 '중간 종착'으로 본다.
-    shortest = min(r["arrive"] - r["depart"] for r in reach)
-    reach = [r for r in reach if r["arrive"] - r["depart"] <= shortest * 1.5 + 5]
-    directions = {r["direction"] for r in reach}
-    excluded = [
-        {"train": m["train"], "depart": m["depart"], "terminal": m["terminal"], "reason": EXCLUDE_REASON}
-        for m in miss if m["direction"] in directions
+    # 순환선(2·6호선)에서 반대로 한 바퀴 도는 방향은 빼고, 가장 짧게 가는 방향만 남긴다
+    shortest = min(r for r, _ in rides)
+    directions = {d for r, d in rides if r <= shortest * 1.5 + 5}
+    return [
+        {"depart": _minutes_to_hhmm(dep), "destination": terminal}
+        for dep, direction, terminal in sorted(departures)
+        if direction in directions
     ]
-    trains = [
-        {"train": r["train"], "depart": r["depart"], "arrive": r["arrive"], "terminal": r["terminal"],
-         "estimated": False}
-        for r in reach
-    ]
-    return {"trains": sorted(trains, key=lambda x: x["depart"]),
-            "excluded": sorted(excluded, key=lambda x: x["depart"])}
 
 
-# ================================================================ ODsay 시간표 (그 밖의 노선)
+# ================================================================ 요일·공휴일
 
-_ENTRY = re.compile(r"(\d{1,2})\(([^)]*)\)")
+def operating_date(now: datetime) -> date:
+    """지하철 운행 기준 날짜. 새벽 4시 전이면 전날이다 (토요일 00:30 → 금요일 막차 시간대)."""
+    return (now - timedelta(hours=SERVICE_DAY_START_HOUR)).date()
 
 
-def parse_odsay_timetable(raw: dict, way_code: int, day_type: str, stations: list[str],
-                          ride_minutes: int) -> dict:
-    """ODsay subwayTimeTable 응답을 한 구간의 열차 목록으로 바꾼다.
+def parse_holidays(body: dict) -> dict[date, str]:
+    """특일 정보 응답 → {날짜: 공휴일 이름}"""
+    result = {}
+    for it in _items(body, "공휴일"):
+        if it.get("isHoliday") == "Y":
+            d = str(it["locdate"])
+            result[date(int(d[:4]), int(d[4:6]), int(d[6:]))] = it.get("dateName", "")
+    return result
 
-    stations: 이 구간에서 지나는 역 이름(출발역 … 도착역). 종착역이 이 사이에 있으면 도착역까지 안 가는 열차다.
+
+def fetch_holidays(year: int, month: int, cache_dir: Path | str = HOLIDAY_CACHE_DIR) -> dict[date, str]:
+    """한 달치 공휴일. 받은 달은 resources/holiday_cache/에 저장해 두고 다시 쓴다."""
+    cache_file = Path(cache_dir) / f"holiday_{year}{month:02d}.json"
+    if cache_file.exists():
+        return parse_holidays(json.loads(cache_file.read_text(encoding="utf-8")))
+
+    service_key = _service_key()
+    if not service_key:
+        raise TimetableError("DATA_GO_KR_API_KEY가 설정되지 않음")
+    query = urllib.parse.urlencode({"serviceKey": service_key, "solYear": str(year),
+                                    "solMonth": f"{month:02d}", "_type": "json", "numOfRows": 50})
+    body = _get_json(f"{HOLIDAY_URL}?{query}")
+    holidays = parse_holidays(body)   # 오류 응답이면 여기서 TimetableError
+    cache_file.parent.mkdir(parents=True, exist_ok=True)
+    cache_file.write_text(json.dumps(body, ensure_ascii=False), encoding="utf-8")
+    return holidays
+
+
+def day_type_for(now: datetime, cache_dir: Path | str = HOLIDAY_CACHE_DIR) -> dict:
+    """지금 시각에 쓸 요일 구분. 화면 '요일 구분'의 기본값으로 쓴다.
+
+    반환: {"dayType": "HOLIDAY", "date": "2026-10-09", "holidayName": "한글날", "holidayChecked": True}
+    공휴일 API가 실패하면 요일만으로 정하고 holidayChecked=False (사용자가 화면에서 고칠 수 있음).
     """
-    result = raw.get("result") or {}
-    day_list = result.get(ODSAY_DAY[day_type]) or {}
-    way = day_list.get("up" if way_code == 1 else "down") or {}
-    middle = {norm_station(s) for s in stations[1:-1]}
-    origin = norm_station(stations[0])
+    d = operating_date(now)
+    try:
+        name = fetch_holidays(d.year, d.month, cache_dir).get(d)
+        checked = True
+    except TimetableError:
+        name, checked = None, False
 
-    trains, excluded = [], []
-    for hour in way.get("time", []):
-        h = int(hour["Idx"])
-        for mm, terminal in _ENTRY.findall(hour.get("list", "")):
-            depart = h * 60 + int(mm)
-            term = norm_station(terminal)
-            if term == origin:
-                continue
-            if term in middle:
-                excluded.append({"train": None, "depart": depart, "terminal": terminal, "reason": EXCLUDE_REASON})
-            else:
-                trains.append({"train": None, "depart": depart, "arrive": depart + ride_minutes,
-                               "terminal": terminal, "estimated": True})
-    return {"trains": sorted(trains, key=lambda x: x["depart"]),
-            "excluded": sorted(excluded, key=lambda x: x["depart"])}
-
-
-# ================================================================ 한 구간 조회 (T6에서 쓰는 입구)
-
-def leg_trains(leg: dict, day_type: str, *, csv_path: Path | str = CSV_PATH,
-               odsay_cache_dir: Path | str = odsay_client.DEFAULT_CACHE_DIR,
-               use_cache: bool = True) -> dict:
-    """odsay_client.find_route()의 legs 원소 하나를 받아 그 구간의 열차 목록을 돌려준다.
-
-    1~9호선이고 CSV에 두 역이 모두 있으면 CSV, 아니면 ODsay 시간표를 쓴다.
-    """
-    if day_type not in DAY_TYPES:
-        raise ValueError(f"day_type은 {DAY_TYPES} 중 하나여야 합니다: {day_type}")
-    base = {"line": leg["line"], "from": leg["from"], "to": leg["to"], "day_type": day_type}
-
-    line_no = csv_line_no(leg["line"])
-    if line_no:
-        res = csv_leg_trains(line_no, leg["from"], leg["to"], day_type, csv_path=csv_path)
-        if "trains" in res:
-            return {"ok": True, "source": "CSV", **base, **res}
-        # CSV에 역이 없으면 ODsay로 넘어간다
-
-    tt = odsay_client.get_timetable(leg["from_id"], leg["way_code"],
-                                    use_cache=use_cache, cache_dir=odsay_cache_dir)
-    if not tt["ok"]:
-        return tt
-    res = parse_odsay_timetable(tt["raw"], leg["way_code"], day_type, leg["stations"], leg["ride_minutes"])
-    return {"ok": True, "source": "ODSAY", **base, **res}
+    if name or d.weekday() == 6:
+        day_type = "HOLIDAY"
+    elif d.weekday() == 5:
+        day_type = "SATURDAY"
+    else:
+        day_type = "WEEKDAY"
+    return {"dayType": day_type, "date": d.isoformat(), "holidayName": name, "holidayChecked": checked}
