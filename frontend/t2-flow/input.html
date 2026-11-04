@@ -1,33 +1,163 @@
 <!DOCTYPE html>
-<!-- 입력 화면: 출발역, 도착역 입력 -->
+<!-- 입력 화면 - 귀여운 버전 -->
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+  <meta name="theme-color" content="#111A2E">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
   <link rel="stylesheet" href="style.css">
-  <title>막차연산 - 입력</title>
+  <title>막차시계 - 역 입력</title>
 </head>
 <body>
   <main class="wrap">
-    <header>
-      <a class="back" href="index.html">← 뒤로</a>
-      <div class="brand">막차<span>연산</span></div>
-    </header>
+    <div class="topbar">
+      <a class="back" href="index.html" aria-label="뒤로">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+      </a>
+      <div class="brand">막차<span>시계</span></div>
+    </div>
 
-    <h2 class="sec">어디서 어디로 가나요?</h2>
+    <div class="title-row">
+      <h1 class="title">어디서<br>어디로 가?</h1>
+      <!-- 고개 갸웃하는 기차 -->
+      <svg class="title-art" viewBox="0 0 100 92" aria-hidden="true">
+        <circle cx="80" cy="18" r="15" fill="#EEF2FA"/>
+        <path d="M70 30 l-4 8 10 -5z" fill="#EEF2FA"/>
+        <text x="80" y="25" text-anchor="middle" font-family="Jua, sans-serif" font-size="20" fill="#3D6CE0">?</text>
+        <g transform="rotate(-8 44 60)">
+          <rect x="16" y="30" width="58" height="56" rx="18" fill="#3D6CE0"/>
+          <rect x="25" y="40" width="40" height="24" rx="10" fill="#FFF3C4"/>
+          <circle cx="37" cy="51" r="3.5" fill="#1F2A44"/>
+          <circle cx="53" cy="51" r="3.5" fill="#1F2A44"/>
+          <ellipse cx="30" cy="58" rx="4" ry="2.5" fill="#FFB6C6"/>
+          <ellipse cx="60" cy="58" rx="4" ry="2.5" fill="#FFB6C6"/>
+          <circle cx="45" cy="59" r="2.5" fill="#1F2A44"/>
+          <circle cx="27" cy="75" r="4.5" fill="#FFD45C"/>
+          <circle cx="63" cy="75" r="4.5" fill="#FFD45C"/>
+        </g>
+      </svg>
+    </div>
 
-    <form id="route-form" class="panel">
-      <label class="lbl" for="from">출발역</label>
-      <input id="from" type="text" placeholder="예: 홍대입구" autocomplete="off">
+    <form id="form" action="result.html" method="get">
+      <div class="card stations">
+        <div class="station">
+          <span class="dot from" aria-hidden="true">출</span>
+          <div class="station-text">
+            <label for="from">출발역</label>
+            <input id="from" name="from" type="text" placeholder="예: 신촌" autocomplete="off">
+          </div>
+        </div>
+        <div class="station">
+          <span class="dot to" aria-hidden="true">도</span>
+          <div class="station-text">
+            <label for="to">도착역</label>
+            <input id="to" name="to" type="text" placeholder="예: 노원" autocomplete="off">
+          </div>
+        </div>
+        <button type="button" class="swap" id="swap" aria-label="출발역과 도착역 바꾸기">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M7 4L3 8M7 4l4 4M17 20V4M17 20l-4-4M17 20l4-4"/></svg>
+        </button>
+      </div>
 
-      <label class="lbl" for="to">도착역</label>
-      <input id="to" type="text" placeholder="예: 잠실" autocomplete="off">
-
-      <button id="calc-btn" class="btn primary" type="submit" disabled>계산하기</button>
+      <div class="card">
+        <div class="row">
+          <span class="label" id="walk-label">
+            <!-- 신발 -->
+            <svg class="icon" viewBox="0 0 34 34" aria-hidden="true">
+              <circle cx="17" cy="17" r="17" fill="#24314F"/>
+              <path d="M9 21 q0 -8 5 -9 l2 4 q4 1 8 3 q2 1 2 3 v1 h-17z" fill="#8FB0FF"/>
+              <rect x="8" y="23" width="18" height="3" rx="1.5" fill="#EEF2FA"/>
+            </svg>
+            <span>역까지 이동<small>걷기, 신호 대기</small></span>
+          </span>
+          <div class="stepper" role="group" aria-labelledby="walk-label">
+            <button type="button" class="step" data-target="walk" data-delta="-1" aria-label="이동 시간 줄이기">−</button>
+            <span class="val" id="walk-val" aria-live="polite">10분</span>
+            <button type="button" class="step" data-target="walk" data-delta="1" aria-label="이동 시간 늘리기">+</button>
+          </div>
+          <input type="hidden" id="walk" name="walk" value="10" data-min="1" data-max="60">
+        </div>
+        <div class="row">
+          <span class="label" id="prep-label">
+            <!-- 가방 -->
+            <svg class="icon" viewBox="0 0 34 34" aria-hidden="true">
+              <circle cx="17" cy="17" r="17" fill="#332C14"/>
+              <path d="M13 12 v-2 q0 -3 4 -3 q4 0 4 3 v2" fill="none" stroke="#FFD45C" stroke-width="2" stroke-linecap="round"/>
+              <rect x="9" y="12" width="16" height="15" rx="5" fill="#FFB547"/>
+              <rect x="13" y="18" width="8" height="5" rx="2" fill="#FFE29A"/>
+            </svg>
+            <span>나갈 준비<small>짐 챙기기, 계산</small></span>
+          </span>
+          <div class="stepper" role="group" aria-labelledby="prep-label">
+            <button type="button" class="step" data-target="prep" data-delta="-1" aria-label="준비 시간 줄이기">−</button>
+            <span class="val" id="prep-val" aria-live="polite">10분</span>
+            <button type="button" class="step" data-target="prep" data-delta="1" aria-label="준비 시간 늘리기">+</button>
+          </div>
+          <input type="hidden" id="prep" name="prep" value="10" data-min="0" data-max="20">
+        </div>
+      </div>
     </form>
+
+    <div class="spacer"></div>
+
+    <p class="help" id="help">출발역이랑 도착역을 둘 다 적어 줘!</p>
+    <button class="btn primary" type="submit" form="form" id="calc" disabled>계산하기</button>
   </main>
-  <script src="input.js"></script>
+
+  <script>
+    const fromInput = document.getElementById('from');
+    const toInput = document.getElementById('to');
+    const calcBtn = document.getElementById('calc');
+    const help = document.getElementById('help');
+
+    // 출발·도착역이 둘 다 채워져야 [계산하기]가 켜짐
+    function updateButton() {
+      const ready = fromInput.value.trim() !== '' && toInput.value.trim() !== '';
+      calcBtn.disabled = !ready;
+      help.style.visibility = ready ? 'hidden' : 'visible';
+    }
+    fromInput.addEventListener('input', updateButton);
+    toInput.addEventListener('input', updateButton);
+
+    // 출발역 ↔ 도착역 바꾸기
+    document.getElementById('swap').addEventListener('click', () => {
+      [fromInput.value, toInput.value] = [toInput.value, fromInput.value];
+      updateButton();
+    });
+
+    // −/+ 버튼: 한 번 누르면 1분, 꾹 누르면 계속 바뀜
+    function adjust(id, delta) {
+      const el = document.getElementById(id);
+      const v = Math.min(+el.dataset.max, Math.max(+el.dataset.min, +el.value + delta));
+      el.value = v;
+      document.getElementById(id + '-val').textContent = v + '분';
+    }
+    document.querySelectorAll('.step').forEach(btn => {
+      let hold = null, repeat = null;
+      const id = btn.dataset.target, delta = +btn.dataset.delta;
+      const stop = () => { clearTimeout(hold); clearInterval(repeat); };
+      btn.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        adjust(id, delta);
+        hold = setTimeout(() => { repeat = setInterval(() => adjust(id, delta), 80); }, 400);
+      });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => btn.addEventListener(ev, stop));
+      btn.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); adjust(id, delta); }
+      });
+    });
+
+    // 입력값 앞뒤 공백 정리 후 결과 화면으로
+    document.getElementById('form').addEventListener('submit', () => {
+      fromInput.value = fromInput.value.trim();
+      toInput.value = toInput.value.trim();
+    });
+
+    updateButton();
+    // 결과 화면에서 뒤로 왔을 때도 버튼 상태 다시 확인
+    window.addEventListener('pageshow', updateButton);
+  </script>
 </body>
 </html>

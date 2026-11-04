@@ -1,19 +1,57 @@
 <!DOCTYPE html>
-<!-- 진입 화면 (메인) -->
+<!-- 진입 화면 (메인) - 귀여운 버전 -->
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+  <meta name="theme-color" content="#111A2E">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
   <link rel="stylesheet" href="style.css">
-  <title>막차연산</title>
+  <title>막차시계</title>
 </head>
 <body>
   <main class="wrap">
     <header class="hero">
-      <div class="brand big">막차<span>연산</span></div>
-      <p class="desc">막차 시간을 거꾸로 계산해서<br>언제 일어나야 하는지 알려드려요.</p>
+      <svg class="hero-art" viewBox="0 0 260 220" role="img" aria-label="달빛 아래 웃고 있는 지하철 캐릭터">
+        <!-- 달 -->
+        <circle cx="214" cy="38" r="24" fill="#FFD45C"/>
+        <circle cx="226" cy="28" r="21" fill="#111A2E"/>
+        <!-- 별 -->
+        <path class="twinkle" d="M40 26 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#FFD45C"/>
+        <path class="twinkle d2" d="M74 64 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="#FFD45C"/>
+        <path class="twinkle d3" d="M190 92 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="#FFD45C"/>
+        <circle class="twinkle d2" cx="22" cy="96" r="2" fill="#FFE9A8"/>
+        <circle class="twinkle" cx="150" cy="22" r="2" fill="#FFE9A8"/>
+        <circle class="twinkle d3" cx="244" cy="120" r="2" fill="#FFE9A8"/>
+        <!-- 선로 -->
+        <rect x="40" y="200" width="16" height="8" rx="3" fill="#2E3D60"/>
+        <rect x="80" y="200" width="16" height="8" rx="3" fill="#2E3D60"/>
+        <rect x="120" y="200" width="16" height="8" rx="3" fill="#2E3D60"/>
+        <rect x="160" y="200" width="16" height="8" rx="3" fill="#2E3D60"/>
+        <rect x="200" y="200" width="16" height="8" rx="3" fill="#2E3D60"/>
+        <line x1="24" y1="198" x2="236" y2="198" stroke="#3A4C75" stroke-width="5" stroke-linecap="round"/>
+        <!-- 기차 -->
+        <g class="bob">
+          <rect x="110" y="60" width="40" height="16" rx="8" fill="#2A50B0"/>
+          <rect x="62" y="70" width="136" height="114" rx="36" fill="#3D6CE0"/>
+          <rect x="80" y="88" width="100" height="54" rx="20" fill="#FFF3C4"/>
+          <circle cx="110" cy="112" r="6.5" fill="#1F2A44"/>
+          <circle cx="150" cy="112" r="6.5" fill="#1F2A44"/>
+          <circle cx="112" cy="110" r="2" fill="#FFFFFF"/>
+          <circle cx="152" cy="110" r="2" fill="#FFFFFF"/>
+          <ellipse cx="97" cy="125" rx="8" ry="5" fill="#FFB6C6"/>
+          <ellipse cx="163" cy="125" rx="8" ry="5" fill="#FFB6C6"/>
+          <path d="M121 122 Q130 132 139 122" fill="none" stroke="#1F2A44" stroke-width="4" stroke-linecap="round"/>
+          <rect x="62" y="150" width="136" height="7" fill="#2A50B0"/>
+          <circle cx="88" cy="168" r="8" fill="#FFD45C"/>
+          <circle cx="172" cy="168" r="8" fill="#FFD45C"/>
+          <rect x="84" y="182" width="24" height="12" rx="6" fill="#0A1120"/>
+          <rect x="152" y="182" width="24" height="12" rx="6" fill="#0A1120"/>
+        </g>
+      </svg>
+      <div class="brand big">막차<span>시계</span></div>
+      <p class="desc">막차 시간을 거꾸로 계산해서<br>언제 일어나야 하는지 알려줄게!</p>
     </header>
     <a class="btn primary" href="input.html">시작하기</a>
   </main>
