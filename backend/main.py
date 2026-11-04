@@ -14,7 +14,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from data import station_repo
+from data import station_repo, timetable_repo
 from logic.reverse_calc import find_last_train_chain, reverse_calc
 from logic.train_filter import filter_trains
 from logic.time_utils import to_hhmm, to_minutes
@@ -64,6 +64,11 @@ class CalcRequest(BaseModel):
 @app.get("/api/stations")
 def search_stations(q: str = ""):
     return station_repo.search_stations(q)
+
+
+@app.get("/api/default-day-type")
+def default_day_type():
+    return timetable_repo.day_type_for(datetime.now())
 
 
 @app.post("/api/calculate")
