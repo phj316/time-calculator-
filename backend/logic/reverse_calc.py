@@ -63,7 +63,8 @@ def find_last_train_chain(segments: list[dict], transfer_walk_minutes: list[int]
                              '도보만으로 빠듯하게 갈아타는' 조합은 고르지 않는다
 
     마지막 구간의 막차를 고른 뒤, 앞 구간은 '도착 + 환승 도보 + 환승 여유 ≤ 다음 구간 출발'을
-    만족하는 가장 늦은 열차를 고른다. 이어지는 조합이 없으면 None.
+    만족하는 가장 늦은 열차를 고른다. 그렇게 정해진 첫 열차를 타고, 환승역에서는 바로 오는
+    열차를 탄다. 이어지는 조합이 없으면 None.
     반환 구간에는 depart/arrive("HH:MM")와 환승 연결 시간(transferMinutes = 도보 + 대기)이 붙어
     reverse_calc()에 그대로 넘길 수 있다.
     """
@@ -75,26 +76,35 @@ def find_last_train_chain(segments: list[dict], transfer_walk_minutes: list[int]
     if transfer_buffer_minutes < 0:
         raise ValueError(f"환승 여유 시간은 0 이상이어야 함: {transfer_buffer_minutes}")
 
-    chain = []
+    departures = [[to_minutes(d) for d in seg["departures"]] for seg in segments]
+    gap = [w + transfer_buffer_minutes for w in walks]  # 환승마다 필요한 최소 연결 시간
+
+    # 1) 뒤에서부터: 각 구간에서 '다음 구간 막차에 이어지는' 가장 늦은 열차 → 첫 구간 열차가 정해진다
+    departs = [0] * len(segments)
     next_depart = None  # 다음 구간 열차 출발(분)
     for i in reversed(range(len(segments))):
-        seg = segments[i]
-        ride = seg["rideMinutes"]
-        candidates = [to_minutes(d) for d in seg["departures"]]
+        ride = segments[i]["rideMinutes"]
+        candidates = departures[i]
         if next_depart is not None:
-            candidates = [d for d in candidates if d + ride + walks[i] + transfer_buffer_minutes <= next_depart]
+            candidates = [d for d in candidates if d + ride + gap[i] <= next_depart]
         if not candidates:
             return None
+        departs[i] = next_depart = max(candidates)
 
-        depart = max(candidates)
-        chain.append({
+    # 2) 앞에서부터: 첫 열차는 그대로 두고, 갈아탈 때는 바로 오는 열차를 탄다.
+    #    (뒤 구간까지 막차로 두면 환승역에서 막차까지 기다리는 것으로 계산돼 도착·소요 시간이 늘어난다)
+    for i in range(1, len(segments)):
+        ready = departs[i - 1] + segments[i - 1]["rideMinutes"] + gap[i - 1]
+        departs[i] = min(d for d in departures[i] if d >= ready)  # 1)에서 고른 열차가 있으므로 비지 않는다
+
+    chain = [
+        {
             **{k: v for k, v in seg.items() if k != "departures"},
             "depart": to_hhmm(depart),
-            "arrive": to_hhmm(depart + ride),
-        })
-        next_depart = depart
-
-    chain.reverse()
+            "arrive": to_hhmm(depart + seg["rideMinutes"]),
+        }
+        for seg, depart in zip(segments, departs)
+    ]
     for cur, nxt in zip(chain, chain[1:]):
         cur["transferMinutes"] = to_minutes(nxt["depart"]) - to_minutes(cur["arrive"])
     return chain
