@@ -46,15 +46,21 @@
           <span class="dot from" aria-hidden="true">출</span>
           <div class="station-text">
             <label for="from">출발역</label>
-            <input id="from" name="from" type="text" placeholder="예: 신촌" autocomplete="off">
+            <input id="from" name="from" type="text" placeholder="예: 신촌" autocomplete="off"
+                   role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="from-list">
+            <p class="hint" id="from-hint" aria-live="polite"></p>
           </div>
+          <ul class="suggest" id="from-list" role="listbox" aria-label="출발역 후보" hidden></ul>
         </div>
         <div class="station">
           <span class="dot to" aria-hidden="true">도</span>
           <div class="station-text">
             <label for="to">도착역</label>
-            <input id="to" name="to" type="text" placeholder="예: 노원" autocomplete="off">
+            <input id="to" name="to" type="text" placeholder="예: 노원" autocomplete="off"
+                   role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="to-list">
+            <p class="hint" id="to-hint" aria-live="polite"></p>
           </div>
+          <ul class="suggest" id="to-list" role="listbox" aria-label="도착역 후보" hidden></ul>
         </div>
         <button type="button" class="swap" id="swap" aria-label="출발역과 도착역 바꾸기">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M7 4L3 8M7 4l4 4M17 20V4M17 20l-4-4M17 20l4-4"/></svg>
@@ -102,28 +108,204 @@
 
     <div class="spacer"></div>
 
-    <p class="help" id="help">출발역이랑 도착역을 둘 다 적어 줘!</p>
+    <p class="help" id="help">역 이름을 치고 목록에서 골라 줘!</p>
     <button class="btn primary" type="submit" form="form" id="calc" disabled>계산하기</button>
   </main>
 
   <script>
-    const fromInput = document.getElementById('from');
-    const toInput = document.getElementById('to');
+    const form = document.getElementById('form');
     const calcBtn = document.getElementById('calc');
     const help = document.getElementById('help');
+    const params = new URLSearchParams(location.search);
 
-    // 출발·도착역이 둘 다 채워져야 [계산하기]가 켜짐
+    // ----- 역 자동완성 -----
+    // 역 이름 일부를 치면 /api/stations(T1 역 목록)에서 후보를 받아 보여줌.
+    // 목록에서 고른 역만 선택된 것으로 보고, 두 역이 다 선택돼야 [계산하기]가 켜짐.
+    const SEARCH_DELAY_MS = 150; // 글자를 칠 때마다 바로 부르지 않고 잠깐 기다렸다 검색
+
+    function searchStations(query) {
+      return fetch('/api/stations?q=' + encodeURIComponent(query)).then(res => {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      });
+    }
+
+    // 입력칸 하나(출발역 또는 도착역)에 자동완성을 붙임
+    function setupStationField(id) {
+      const input = document.getElementById(id);
+      const list = document.getElementById(id + '-list');
+      const hint = document.getElementById(id + '-hint');
+
+      const field = { selected: null }; // 목록에서 고른 역 {name, lines}. 안 골랐으면 null
+      let results = [];
+      let active = -1;   // 키보드로 가리키는 후보 번호
+      let timer = null;
+      let requestNo = 0; // 늦게 도착한 옛날 응답 무시용
+
+      function setHint(text, isError) {
+        hint.textContent = text;
+        hint.classList.toggle('error', !!isError);
+      }
+
+      function closeList() {
+        list.hidden = true;
+        list.innerHTML = '';
+        input.setAttribute('aria-expanded', 'false');
+        input.removeAttribute('aria-activedescendant');
+        results = [];
+        active = -1;
+      }
+
+      function render() {
+        list.innerHTML = '';
+        results.forEach((station, i) => {
+          const li = document.createElement('li');
+          li.id = id + '-opt-' + i;
+          li.setAttribute('role', 'option');
+          li.setAttribute('aria-selected', i === active ? 'true' : 'false');
+          if (i === active) li.classList.add('active');
+
+          const name = document.createElement('span');
+          name.className = 'name';
+          name.textContent = station.name;
+          const lines = document.createElement('span');
+          lines.className = 'lines';
+          lines.textContent = station.lines.join(' · ');
+          li.append(name, lines);
+
+          // mousedown: 입력칸이 포커스를 잃어 목록이 닫히기 전에 고르기
+          li.addEventListener('mousedown', e => {
+            e.preventDefault();
+            choose(station);
+          });
+          list.appendChild(li);
+        });
+        list.hidden = results.length === 0;
+        input.setAttribute('aria-expanded', results.length ? 'true' : 'false');
+        if (active >= 0) {
+          input.setAttribute('aria-activedescendant', id + '-opt-' + active);
+          list.children[active].scrollIntoView({ block: 'nearest' });
+        } else {
+          input.removeAttribute('aria-activedescendant');
+        }
+      }
+
+      function choose(station) {
+        field.selected = station;
+        input.value = station.name;
+        closeList();
+        setHint('✓ ' + station.lines.join(' · '));
+        updateButton();
+      }
+
+      function search() {
+        const query = input.value.trim();
+        if (!query) {
+          closeList();
+          setHint('');
+          return;
+        }
+        const myNo = ++requestNo;
+        searchStations(query)
+          .then(found => {
+            if (myNo !== requestNo) return;
+            results = found;
+            active = found.length ? 0 : -1;
+            render();
+            setHint(found.length ? '' : '목록에 없는 역이야', !found.length);
+          })
+          .catch(() => {
+            if (myNo !== requestNo) return;
+            closeList();
+            setHint('역 목록을 못 불러왔어. 서버가 켜져 있는지 확인해 줘', true);
+          });
+      }
+
+      input.addEventListener('input', () => {
+        // 고른 뒤 글자를 고치면 선택 취소
+        if (field.selected) {
+          field.selected = null;
+          updateButton();
+        }
+        setHint('');
+        clearTimeout(timer);
+        timer = setTimeout(search, SEARCH_DELAY_MS);
+      });
+
+      input.addEventListener('keydown', e => {
+        if (list.hidden || !results.length) return;
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          active = (active + 1) % results.length;
+          render();
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          active = (active - 1 + results.length) % results.length;
+          render();
+        } else if (e.key === 'Enter') {
+          e.preventDefault(); // 목록이 열려 있으면 폼 제출 대신 후보 선택
+          if (active >= 0) choose(results[active]);
+        } else if (e.key === 'Escape') {
+          closeList();
+        }
+      });
+
+      input.addEventListener('blur', () => {
+        clearTimeout(timer);
+        requestNo++; // 포커스가 떠난 뒤 도착한 검색 결과로 목록이 다시 열리지 않게
+        closeList();
+        if (!field.selected && input.value.trim()) setHint('목록에서 역을 골라 줘', true);
+      });
+
+      // 지금 상태 꺼내기 / 넣기 (출발↔도착 바꾸기용)
+      field.get = () => ({ selected: field.selected, text: input.value });
+      field.set = state => {
+        clearTimeout(timer);
+        requestNo++;
+        closeList();
+        if (state.selected) {
+          choose(state.selected);
+        } else {
+          field.selected = null;
+          input.value = state.text;
+          setHint(state.text.trim() ? '목록에서 역을 골라 줘' : '', !!state.text.trim());
+        }
+      };
+
+      // 결과 화면에서 돌아왔을 때: 이름이 목록에 정확히 있으면 다시 선택 상태로
+      field.restore = name => {
+        name = (name || '').trim();
+        if (!name) return;
+        input.value = name;
+        const myNo = ++requestNo;
+        searchStations(name)
+          .then(found => {
+            if (myNo !== requestNo) return;
+            const match = found.find(s => s.name === name);
+            if (match) choose(match);
+            else setHint('목록에서 역을 골라 줘', true);
+          })
+          .catch(() => {});
+      };
+
+      return field;
+    }
+
+    const fromField = setupStationField('from');
+    const toField = setupStationField('to');
+
+    // 두 칸 모두 목록에서 고른 역일 때만 [계산하기] 켜기
     function updateButton() {
-      const ready = fromInput.value.trim() !== '' && toInput.value.trim() !== '';
+      const ready = !!(fromField.selected && toField.selected);
       calcBtn.disabled = !ready;
       help.style.visibility = ready ? 'hidden' : 'visible';
     }
-    fromInput.addEventListener('input', updateButton);
-    toInput.addEventListener('input', updateButton);
 
-    // 출발역 ↔ 도착역 바꾸기
+    // 출발역 ↔ 도착역 바꾸기 (고른 상태도 같이 바뀜)
     document.getElementById('swap').addEventListener('click', () => {
-      [fromInput.value, toInput.value] = [toInput.value, fromInput.value];
+      const a = fromField.get(), b = toField.get();
+      fromField.set(b);
+      toField.set(a);
       updateButton();
     });
 
@@ -149,15 +331,20 @@
       });
     });
 
-    // 입력값 앞뒤 공백 정리 후 결과 화면으로
-    document.getElementById('form').addEventListener('submit', () => {
-      fromInput.value = fromInput.value.trim();
-      toInput.value = toInput.value.trim();
+    // 목록에서 고른 역 이름으로 결과 화면에 넘기기
+    form.addEventListener('submit', e => {
+      if (!(fromField.selected && toField.selected)) { e.preventDefault(); return; }
+      document.getElementById('from').value = fromField.selected.name;
+      document.getElementById('to').value = toField.selected.name;
     });
 
+    // [다시 입력]으로 왔으면 주소의 값, 아니면 브라우저가 채워 둔 값으로 다시 선택
+    ['walk', 'prep'].forEach(id => {
+      if (params.has(id)) adjust(id, parseInt(params.get(id), 10) - +document.getElementById(id).value || 0);
+    });
+    fromField.restore(params.get('from') || document.getElementById('from').value);
+    toField.restore(params.get('to') || document.getElementById('to').value);
     updateButton();
-    // 결과 화면에서 뒤로 왔을 때도 버튼 상태 다시 확인
-    window.addEventListener('pageshow', updateButton);
   </script>
 </body>
 </html>
