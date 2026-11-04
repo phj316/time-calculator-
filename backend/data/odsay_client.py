@@ -1,135 +1,176 @@
-# #2 ODsay API 클라이언트 — 데이터 계층: 계산 규칙을 모름
-#
-# 경로 구조(노선·환승역)는 거의 바뀌지 않으므로 역 쌍마다 한 번만 ODsay를 부르고
-# resources/odsay_cache/<출발>_<도착>.json 에 저장해 둔다. 캐시가 있으면 API를 부르지 않는다.
-#
-# 반환 형식 (logic 계층이 받는 값):
-#   {"ok": True, "route": {
-#       "start": "홍대입구", "end": "대화", "travelMinutes": 42,
-#       "segments": [{"line": "경의중앙선", "from": "홍대입구", "to": "대곡",
-#                     "direction": "D", "wayName": "문산", "stationCount": 6, "rideMinutes": 22}, ...],
-#       "transfers": [{"station": "대곡", "fromLine": "경의중앙선", "toLine": "3호선", "walkMinutes": 3}, ...]}}
-#   {"ok": False, "error": "..."}   # 5초 안에 응답이 없거나 호출 실패
+"""ODsay 지하철 경로 검색 연동 (#2)
+
+출발역·도착역의 ODsay stationID를 넣으면 노선별 구간(leg) 목록과 환승 정보를 돌려준다.
+호출이 실패하거나 5초 안에 응답이 없으면 예외 대신 ok=False 결과를 돌려준다.
+
+반환 형식
+---------
+성공:
+{
+  "ok": True,
+  "start": "홍대입구", "end": "대화",
+  "total_minutes": 37,                  # ODsay 추정 총 소요 시간(환승 도보 포함)
+  "legs": [                             # 실제로 열차를 타는 구간, 탑승 순서대로
+    {
+      "line": "경의중앙선", "lane_id": "104",
+      "direction": "문산", "way_code": 1,
+      "from": "홍대입구", "from_id": 1609,
+      "to": "대곡", "to_id": 1618,
+      "station_count": 8,
+      "ride_minutes": 20,               # 이 구간 승차 시간(환승 도보 제외)
+      "stations": ["홍대입구", "가좌", ..., "대곡"],
+    },
+    ...
+  ],
+  "transfers": [
+    {"station": "대곡", "from_line": "경의중앙선", "to_line": "3호선", "walk_minutes": 4},
+  ],
+}
+실패:
+{"ok": False, "error": "TIMEOUT" | "API_ERROR" | "NO_ROUTE", "message": "..."}
+"""
+from __future__ import annotations
 
 import json
+import math
 import os
-import re
-import urllib.error
-import urllib.parse
-import urllib.request
 from pathlib import Path
 
-ODSAY_BASE_URL = "https://api.odsay.com/v1/api"
-CITY_CODE_SEOUL_METRO = 1000  # 수도권
+import requests
+
+BASE_URL = "https://api.odsay.com/v1/api"
 TIMEOUT_SECONDS = 5
-CACHE_DIR = Path(__file__).resolve().parent.parent / "resources" / "odsay_cache"
+CID_SEOUL_METRO = 1000  # 수도권
 
-# ODsay driveInfo.wayCode → 상행(U)/하행(D). 공공데이터 시간표의 upDownTypeCode와 같은 값으로 맞춘다.
-WAY_CODE_TO_DIRECTION = {1: "U", 2: "D"}
-
-
-def search_route(start_name: str, end_name: str,
-                 start_sid: int | None = None, end_sid: int | None = None) -> dict:
-    """출발역·도착역 지하철 경로. 캐시 우선, 없으면 ODsay 1회 호출 후 저장."""
-    cache_path = _cache_path(start_name, end_name)
-    if cache_path.exists():
-        return {"ok": True, "route": json.loads(cache_path.read_text(encoding="utf-8"))["route"]}
-
-    try:
-        start_sid = start_sid or _find_station_id(start_name)
-        end_sid = end_sid or _find_station_id(end_name)
-        raw = _call("subwayPath", CID=CITY_CODE_SEOUL_METRO, SID=start_sid, EID=end_sid, Sopt=1)
-        route = _to_route(raw["result"])
-    except (OdsayError, KeyError, IndexError, TypeError) as e:
-        return {"ok": False, "error": str(e)}
-
-    # 정규화 결과와 원본을 같이 저장: 변환 규칙을 고쳐도 API를 다시 부를 필요가 없다
-    CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    cache_path.write_text(
-        json.dumps({"route": route, "odsayRaw": raw}, ensure_ascii=False, indent=2),
-        encoding="utf-8",
-    )
-    return {"ok": True, "route": route}
+DEFAULT_CACHE_DIR = Path(__file__).resolve().parent.parent / "resources" / "odsay_cache"
 
 
-class OdsayError(Exception):
-    pass
+def _fail(error: str, message: str) -> dict:
+    return {"ok": False, "error": error, "message": message}
 
 
-def _cache_path(start_name: str, end_name: str) -> Path:
-    safe = lambda s: re.sub(r'[\\/:*?"<>|\s]', "", s)
-    return CACHE_DIR / f"{safe(start_name)}_{safe(end_name)}.json"
+def _api_key() -> str | None:
+    key = os.getenv("ODSAY_API_KEY")
+    if key:
+        return key
+    try:  # .env는 backend 폴더에 있다
+        from dotenv import load_dotenv
+
+        load_dotenv(Path(__file__).resolve().parent.parent / ".env")
+    except ImportError:
+        pass
+    return os.getenv("ODSAY_API_KEY")
 
 
-def _call(api: str, **params) -> dict:
-    api_key = os.environ.get("ODSAY_API_KEY")
-    if not api_key:
-        raise OdsayError("ODSAY_API_KEY가 설정되지 않음")
-    query = urllib.parse.urlencode({**params, "apiKey": api_key})
-    try:
-        with urllib.request.urlopen(f"{ODSAY_BASE_URL}/{api}?{query}", timeout=TIMEOUT_SECONDS) as res:
-            body = json.loads(res.read().decode("utf-8"))
-    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as e:
-        raise OdsayError(f"ODsay 호출 실패: {e}") from e
-    if "error" in body:
-        raise OdsayError(f"ODsay 오류 응답: {body['error']}")
-    return body
+def _error_message(raw: dict) -> str | None:
+    """ODsay 에러 응답에서 메시지를 꺼낸다. 에러가 아니면 None."""
+    err = raw.get("error")
+    if not err:
+        return None
+    if isinstance(err, list):
+        err = err[0] if err else {}
+    if isinstance(err, dict):
+        return f"[{err.get('code', '?')}] {err.get('message') or err.get('msg') or err}"
+    return str(err)
 
 
-def _find_station_id(name: str) -> int:
-    """역 이름 → ODsay 지하철역 ID. stations.json(#7)에 ID가 채워지면 그쪽을 넘겨받아 호출을 줄인다."""
-    raw = _call("searchStation", stationName=name, CID=CITY_CODE_SEOUL_METRO, stationClass=2)
-    for station in raw["result"]["station"]:
-        if station["stationName"] == name:
-            return station["stationID"]
-    raise OdsayError(f"ODsay에서 역을 찾지 못함: {name}")
+def parse_subway_path(raw: dict) -> dict:
+    """subwayPath 응답(JSON)을 위 반환 형식으로 바꾼다. 네트워크와 무관하게 테스트할 수 있다."""
+    message = _error_message(raw)
+    if message:
+        return _fail("API_ERROR", message)
 
+    result = raw.get("result") or {}
+    drives = (result.get("driveInfoSet") or {}).get("driveInfo") or []
+    hops = (result.get("stationSet") or {}).get("stations") or []
+    if not drives or not hops:
+        return _fail("NO_ROUTE", "경로를 찾지 못했습니다.")
 
-def _to_route(result: dict) -> dict:
-    """ODsay subwayPath 응답 → 앱 내부 경로 구조. ODsay 응답 형식은 이 함수만 안다."""
-    drives = result["driveInfoSet"]["driveInfo"]
-    exchanges = result.get("exChangeInfoSet", {}).get("exChangeInfo", [])
-    stations = result["stationSet"]["stations"]
+    exchanges = (result.get("exChangeInfoSet") or {}).get("exChangeInfo") or []
+    walk_minutes = [math.ceil(ex.get("exWalkTime", 0) / 60) for ex in exchanges]
 
-    # 역별 누적 소요 시간(분). 구간 승차 시간 = 구간 끝 누적 - 구간 시작 누적
-    elapsed = {result["globalStartName"]: 0}
-    for st in stations:
-        elapsed[st["endName"]] = st["travelTime"]
+    if sum(d.get("stationCount", 0) for d in drives) != len(hops):
+        return _fail("API_ERROR", "구간 수와 정거장 수가 맞지 않습니다.")
 
-    segments = []
+    legs, transfers = [], []
+    idx, prev_cum = 0, 0  # prev_cum: 직전 구간이 끝난 시점의 누적 시간(분)
     for i, drive in enumerate(drives):
-        start = drive["startName"]
-        end = exchanges[i]["exName"] if i < len(exchanges) else result["globalEndName"]
-        segments.append({
-            "line": _short_line_name(drive["laneName"]),
-            "from": start,
-            "to": end,
-            "direction": WAY_CODE_TO_DIRECTION.get(drive["wayCode"]),
-            "wayName": drive["wayName"],
-            "stationCount": drive["stationCount"],
-            "rideMinutes": elapsed.get(end, 0) - elapsed.get(start, 0),
-        })
+        n = drive["stationCount"]
+        leg_hops = hops[idx : idx + n]
+        idx += n
 
-    transfers = [
-        {
-            "station": ex["exName"],
-            "fromLine": segments[i]["line"],
-            "toLine": segments[i + 1]["line"],
-            # exWalkTime은 초 단위로 내려온다 (ODsay 문서 기준). 올림해서 분으로
-            "walkMinutes": -(-int(ex.get("exWalkTime", 0)) // 60),
-        }
-        for i, ex in enumerate(exchanges)
-    ]
+        end_cum = leg_hops[-1]["travelTime"]
+        walk = walk_minutes[i - 1] if i > 0 and i - 1 < len(walk_minutes) else 0
+        legs.append(
+            {
+                "line": drive.get("laneName"),
+                "lane_id": str(drive.get("laneID")),
+                "direction": drive.get("wayName"),
+                "way_code": drive.get("wayCode"),
+                "from": leg_hops[0]["startName"],
+                "from_id": leg_hops[0]["startID"],
+                "to": leg_hops[-1]["endName"],
+                "to_id": leg_hops[-1]["endSID"],
+                "station_count": n,
+                # ODsay 누적 시간에는 환승 도보가 섞여 있어서 빼 준다
+                "ride_minutes": max(end_cum - prev_cum - walk, 0),
+                "stations": [leg_hops[0]["startName"]] + [h["endName"] for h in leg_hops],
+            }
+        )
+        if i > 0:
+            transfers.append(
+                {
+                    "station": leg_hops[0]["startName"],
+                    "from_line": legs[i - 1]["line"],
+                    "to_line": legs[i]["line"],
+                    "walk_minutes": walk,
+                }
+            )
+        prev_cum = end_cum
 
     return {
-        "start": result["globalStartName"],
-        "end": result["globalEndName"],
-        "travelMinutes": result["globalTravelTime"],
-        "segments": segments,
+        "ok": True,
+        "start": result.get("globalStartName"),
+        "end": result.get("globalEndName"),
+        "total_minutes": result.get("globalTravelTime"),
+        "legs": legs,
         "transfers": transfers,
     }
 
 
-def _short_line_name(lane_name: str) -> str:
-    """'수도권 3호선' → '3호선'"""
-    return re.sub(r"^(수도권|서울)\s*", "", lane_name)
+def find_route(
+    start_id: int,
+    end_id: int,
+    sopt: int = 1,
+    *,
+    use_cache: bool = True,
+    cache_dir: Path | str = DEFAULT_CACHE_DIR,
+) -> dict:
+    """출발역·도착역 ODsay stationID로 지하철 경로를 찾는다.
+
+    sopt: 1=최단거리, 2=최소환승
+    use_cache: 같은 조합의 응답 파일이 있으면 API를 부르지 않고 그 파일을 쓴다.
+    """
+    cache_file = Path(cache_dir) / f"subwayPath_{start_id}_{end_id}_sopt{sopt}.json"
+    if use_cache and cache_file.exists():
+        return parse_subway_path(json.loads(cache_file.read_text(encoding="utf-8")))
+
+    key = _api_key()
+    if not key:
+        return _fail("API_ERROR", "ODSAY_API_KEY가 설정되지 않았습니다. backend/.env를 확인하세요.")
+
+    params = {"apiKey": key, "CID": CID_SEOUL_METRO, "SID": start_id, "EID": end_id, "Sopt": sopt}
+    try:
+        resp = requests.get(f"{BASE_URL}/subwayPath", params=params, timeout=TIMEOUT_SECONDS)
+        resp.raise_for_status()
+        raw = resp.json()
+    except requests.Timeout:
+        return _fail("TIMEOUT", f"{TIMEOUT_SECONDS}초 안에 응답이 없습니다.")
+    except (requests.RequestException, ValueError) as e:
+        return _fail("API_ERROR", f"경로 검색 호출 실패: {e}")
+
+    route = parse_subway_path(raw)
+    if route["ok"] and use_cache:
+        cache_file.parent.mkdir(parents=True, exist_ok=True)
+        cache_file.write_text(json.dumps(raw, ensure_ascii=False, indent=2), encoding="utf-8")
+    return route
