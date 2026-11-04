@@ -52,15 +52,18 @@ def reverse_calc(segments: list[dict], walk_minutes: int, buffer_minutes: int) -
     return ReverseCalcResult(wake_up_minutes=wake_up, total_minutes=total)
 
 
-def find_last_train_chain(segments: list[dict], transfer_walk_minutes: list[int] | None = None) -> list[dict] | None:
+def find_last_train_chain(segments: list[dict], transfer_walk_minutes: list[int] | None = None,
+                          transfer_buffer_minutes: int = 0) -> list[dict] | None:
     """구간별 시간표로 '목적지까지 이어지는 가장 늦은 열차 조합'을 뒤에서부터 고른다.
 
     segments: [{"line", "from", "to", "rideMinutes", "departures": ["HH:MM", ...]}, ...]
               departures는 그 구간 끝까지 가는 열차만 남긴 목록이어야 한다 (#5 train_filter)
     transfer_walk_minutes: 구간 i → i+1 환승 도보 시간(분). 없으면 0분
+    transfer_buffer_minutes: 환승마다 더 두는 여유(분). 열차 지연·혼잡으로 환승을 놓치지 않도록
+                             '도보만으로 빠듯하게 갈아타는' 조합은 고르지 않는다
 
-    마지막 구간의 막차를 고른 뒤, 앞 구간은 '도착 + 환승 도보 ≤ 다음 구간 출발'을 만족하는
-    가장 늦은 열차를 고른다. 이어지는 조합이 없으면 None.
+    마지막 구간의 막차를 고른 뒤, 앞 구간은 '도착 + 환승 도보 + 환승 여유 ≤ 다음 구간 출발'을
+    만족하는 가장 늦은 열차를 고른다. 이어지는 조합이 없으면 None.
     반환 구간에는 depart/arrive("HH:MM")와 환승 연결 시간(transferMinutes = 도보 + 대기)이 붙어
     reverse_calc()에 그대로 넘길 수 있다.
     """
@@ -69,6 +72,8 @@ def find_last_train_chain(segments: list[dict], transfer_walk_minutes: list[int]
     walks = transfer_walk_minutes or [0] * (len(segments) - 1)
     if len(walks) != len(segments) - 1:
         raise ValueError(f"환승 도보 시간 개수가 맞지 않음: 구간 {len(segments)}개, 환승 {len(walks)}개")
+    if transfer_buffer_minutes < 0:
+        raise ValueError(f"환승 여유 시간은 0 이상이어야 함: {transfer_buffer_minutes}")
 
     chain = []
     next_depart = None  # 다음 구간 열차 출발(분)
@@ -77,7 +82,7 @@ def find_last_train_chain(segments: list[dict], transfer_walk_minutes: list[int]
         ride = seg["rideMinutes"]
         candidates = [to_minutes(d) for d in seg["departures"]]
         if next_depart is not None:
-            candidates = [d for d in candidates if d + ride + walks[i] <= next_depart]
+            candidates = [d for d in candidates if d + ride + walks[i] + transfer_buffer_minutes <= next_depart]
         if not candidates:
             return None
 

@@ -117,3 +117,23 @@ def test_last_train_chain_none_when_no_connection():
 def test_last_train_chain_walk_count_mismatch_raises():
     with pytest.raises(ValueError):
         find_last_train_chain(HONGIK_DAEHWA, [3, 3])
+
+
+def test_last_train_chain_transfer_buffer_skips_tight_connection():
+    # 23:40 출발 → 23:50 도착 + 도보 2분 = 23:52, 다음 열차 23:53: 여유 0분이면 탈 수 있다
+    segments = [
+        {"line": "A", "rideMinutes": 10, "departures": ["23:20", "23:40"]},
+        {"line": "B", "rideMinutes": 10, "departures": ["23:53"]},
+    ]
+    assert [s["depart"] for s in find_last_train_chain(segments, [2])] == ["23:40", "23:53"]
+    # 여유 1분이면 23:53 ≤ 23:53 → 아직 탈 수 있다 (경계값)
+    assert [s["depart"] for s in find_last_train_chain(segments, [2], 1)] == ["23:40", "23:53"]
+    # 여유 2분이면 빠듯한 23:40은 빠지고 한 대 앞 23:20을 탄다. 환승 연결 시간은 실제 값(도보+대기)
+    chain = find_last_train_chain(segments, [2], 2)
+    assert [s["depart"] for s in chain] == ["23:20", "23:53"]
+    assert chain[0]["transferMinutes"] == 23
+
+
+def test_last_train_chain_negative_transfer_buffer_raises():
+    with pytest.raises(ValueError):
+        find_last_train_chain(HONGIK_DAEHWA, [3], -1)
