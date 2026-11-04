@@ -1,10 +1,13 @@
-"""ODsay 지하철 경로 검색 연동 (#2)
+"""ODsay 지하철 경로 검색·역 시간표 연동 (#2, #3)
 
-출발역·도착역의 ODsay stationID를 넣으면 노선별 구간(leg) 목록과 환승 정보를 돌려준다.
+- find_route(start_id, end_id): 출발역·도착역의 ODsay stationID로 노선별 구간(leg)과 환승 정보를 돌려준다.
+- get_timetable(station_id, way_code): 한 역·한 방향의 요일별 시간표 원본(JSON)을 돌려준다.
+
 호출이 실패하거나 5초 안에 응답이 없으면 예외 대신 ok=False 결과를 돌려준다.
+같은 요청의 응답은 resources/odsay_cache/에 저장해 두고 다시 쓴다(무료 호출량 절약, 시연 대비).
 
-반환 형식
----------
+find_route 반환 형식
+--------------------
 성공:
 {
   "ok": True,
@@ -73,6 +76,36 @@ def _error_message(raw: dict) -> str | None:
         return f"[{err.get('code', '?')}] {err.get('message') or err.get('msg') or err}"
     return str(err)
 
+
+def _call(api: str, params: dict, cache_file: Path, use_cache: bool) -> dict:
+    """ODsay API 한 번 호출. 성공하면 {"ok": True, "raw": 응답}, 실패하면 ok=False."""
+    if use_cache and cache_file.exists():
+        return {"ok": True, "raw": json.loads(cache_file.read_text(encoding="utf-8"))}
+
+    key = _api_key()
+    if not key:
+        return _fail("API_ERROR", "ODSAY_API_KEY가 설정되지 않았습니다. backend/.env를 확인하세요.")
+
+    try:
+        resp = requests.get(f"{BASE_URL}/{api}", params={"apiKey": key, **params}, timeout=TIMEOUT_SECONDS)
+        resp.raise_for_status()
+        raw = resp.json()
+    except requests.Timeout:
+        return _fail("TIMEOUT", f"{TIMEOUT_SECONDS}초 안에 응답이 없습니다.")
+    except (requests.RequestException, ValueError) as e:
+        return _fail("API_ERROR", f"{api} 호출 실패: {e}")
+
+    message = _error_message(raw)
+    if message:
+        return _fail("API_ERROR", message)
+
+    if use_cache:
+        cache_file.parent.mkdir(parents=True, exist_ok=True)
+        cache_file.write_text(json.dumps(raw, ensure_ascii=False, indent=2), encoding="utf-8")
+    return {"ok": True, "raw": raw}
+
+
+# ---------------------------------------------------------------- 경로 검색 (#2)
 
 def parse_subway_path(raw: dict) -> dict:
     """subwayPath 응답(JSON)을 위 반환 형식으로 바꾼다. 네트워크와 무관하게 테스트할 수 있다."""
@@ -152,25 +185,29 @@ def find_route(
     use_cache: 같은 조합의 응답 파일이 있으면 API를 부르지 않고 그 파일을 쓴다.
     """
     cache_file = Path(cache_dir) / f"subwayPath_{start_id}_{end_id}_sopt{sopt}.json"
-    if use_cache and cache_file.exists():
-        return parse_subway_path(json.loads(cache_file.read_text(encoding="utf-8")))
-
-    key = _api_key()
-    if not key:
-        return _fail("API_ERROR", "ODSAY_API_KEY가 설정되지 않았습니다. backend/.env를 확인하세요.")
-
-    params = {"apiKey": key, "CID": CID_SEOUL_METRO, "SID": start_id, "EID": end_id, "Sopt": sopt}
-    try:
-        resp = requests.get(f"{BASE_URL}/subwayPath", params=params, timeout=TIMEOUT_SECONDS)
-        resp.raise_for_status()
-        raw = resp.json()
-    except requests.Timeout:
-        return _fail("TIMEOUT", f"{TIMEOUT_SECONDS}초 안에 응답이 없습니다.")
-    except (requests.RequestException, ValueError) as e:
-        return _fail("API_ERROR", f"경로 검색 호출 실패: {e}")
-
-    route = parse_subway_path(raw)
-    if route["ok"] and use_cache:
-        cache_file.parent.mkdir(parents=True, exist_ok=True)
-        cache_file.write_text(json.dumps(raw, ensure_ascii=False, indent=2), encoding="utf-8")
+    params = {"CID": CID_SEOUL_METRO, "SID": start_id, "EID": end_id, "Sopt": sopt}
+    res = _call("subwayPath", params, cache_file, use_cache)
+    if not res["ok"]:
+        return res
+    route = parse_subway_path(res["raw"])
+    if not route["ok"] and cache_file.exists():
+        cache_file.unlink()  # 쓸 수 없는 응답은 캐시에 남기지 않는다
     return route
+
+
+# ---------------------------------------------------------------- 역 시간표 (#3)
+
+def get_timetable(
+    station_id: int,
+    way_code: int,
+    *,
+    use_cache: bool = True,
+    cache_dir: Path | str = DEFAULT_CACHE_DIR,
+) -> dict:
+    """한 역·한 방향의 요일별 시간표 원본을 돌려준다. way_code: 1=상행, 2=하행 (경로 검색 결과의 way_code)
+
+    성공: {"ok": True, "raw": subwayTimeTable 응답}
+    해석은 timetable_repo.parse_odsay_timetable이 한다.
+    """
+    cache_file = Path(cache_dir) / f"timetable_{station_id}_way{way_code}.json"
+    return _call("subwayTimeTable", {"stationID": station_id, "wayCode": way_code}, cache_file, use_cache)
