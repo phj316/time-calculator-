@@ -83,9 +83,10 @@ HONGIK_DAEHWA = [
 
 def test_last_train_chain_picks_latest_connecting_trains():
     # 3호선 막차 23:52 → 경의중앙선은 도착 + 도보 3분 ≤ 23:52 인 23:08 (23:28은 23:53 도착이라 탈락)
+    # 23:08을 타면 대곡 23:30 도착 + 도보 3분 → 23:52 막차까지 기다리지 않고 바로 오는 23:36을 탄다
     chain = find_last_train_chain(HONGIK_DAEHWA, [3])
-    assert [(s["depart"], s["arrive"]) for s in chain] == [("23:08", "23:30"), ("23:52", "00:06")]
-    assert chain[0]["transferMinutes"] == 22
+    assert [(s["depart"], s["arrive"]) for s in chain] == [("23:08", "23:30"), ("23:36", "23:50")]
+    assert chain[0]["transferMinutes"] == 6
     assert "departures" not in chain[0]
 
 
@@ -93,7 +94,7 @@ def test_last_train_chain_feeds_reverse_calc():
     chain = find_last_train_chain(HONGIK_DAEHWA, [3])
     result = reverse_calc(chain, 7, 5)
     assert to_hhmm(result.wake_up_minutes) == "22:56"
-    assert result.total_minutes == 7 + 5 + (to_minutes("00:06") - to_minutes("23:08"))
+    assert result.total_minutes == 7 + 5 + (to_minutes("23:50") - to_minutes("23:08"))
 
 
 def test_last_train_chain_across_midnight():
@@ -137,3 +138,15 @@ def test_last_train_chain_transfer_buffer_skips_tight_connection():
 def test_last_train_chain_negative_transfer_buffer_raises():
     with pytest.raises(ValueError):
         find_last_train_chain(HONGIK_DAEHWA, [3], -1)
+
+
+def test_last_train_chain_takes_next_connecting_train_after_transfer():
+    # 실제 대곡 시간표와 같은 상황: 3호선 막차는 00:28이지만, 23:26 경의중앙선(20분)을 타면
+    # 23:46 도착 + 도보 4 + 여유 1 = 23:51 이후 첫 열차(23:51)를 탄다. 00:28까지 기다리지 않는다
+    segments = [
+        {"line": "경의중앙선", "rideMinutes": 20, "departures": ["22:57", "23:08", "23:26"]},
+        {"line": "3호선", "rideMinutes": 13, "departures": ["23:45", "23:51", "00:01", "00:28"]},
+    ]
+    chain = find_last_train_chain(segments, [4], 1)
+    assert [s["depart"] for s in chain] == ["23:26", "23:51"]
+    assert chain[0]["transferMinutes"] == 5
