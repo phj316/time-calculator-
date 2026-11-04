@@ -54,6 +54,126 @@
     "expected": {"wakeUpTime": "23:53", "wakeUpMinutes": 1433, "totalMinutes": 42}
   },
   {
+    "id": "real-hongik-daehwa",
+    "issue": 4,
+    "description": "실제 경로(평일): 홍대입구→대화, 대곡 환승. 23:50·00:02 능곡행은 목적지 미도달. 네이버 지도 2026-11-04 수작업 확인",
+    "input": {
+      "segments": [
+        {"line": "경의중앙선", "from": "홍대입구", "to": "대곡", "depart": "23:26", "arrive": "23:47"},
+        {"line": "3호선", "from": "대곡", "to": "대화", "depart": "00:01", "arrive": "00:14"}
+      ],
+      "walkMinutes": 7,
+      "bufferMinutes": 5
+    },
+    "timetable": {
+      "transferWalkMinutes": [5],
+      "transferBufferMinutes": 1,
+      "segments": [
+        {"line": "경의중앙선", "from": "홍대입구", "to": "대곡", "rideMinutes": 21,
+         "trains": [["22:57", "문산"], ["23:08", "문산"], ["23:26", "문산"], ["23:50", "능곡"], ["00:02", "능곡"]]},
+        {"line": "3호선", "from": "대곡", "to": "대화", "rideMinutes": 13,
+         "trains": [["23:29", "대화"], ["23:45", "대화"], ["00:01", "대화"], ["00:28", "대화"]]}
+      ]
+    },
+    "expected": {"wakeUpTime": "23:14", "wakeUpMinutes": 1394, "totalMinutes": 60}
+  },
+  {
+    "id": "real-sindorim-express-terminal",
+    "issue": 4,
+    "description": "실제 경로(평일): 신도림→고속터미널, 교대 환승. 00:27 삼성행은 3호선 막차 연결 불가, 00:47 서울대입구행은 목적지 미도달. 네이버 지도 2026-11-04 수작업 확인",
+    "input": {
+      "segments": [
+        {"line": "2호선", "from": "신도림", "to": "교대", "depart": "00:10", "arrive": "00:34"},
+        {"line": "3호선", "from": "교대", "to": "고속터미널", "depart": "00:51", "arrive": "00:53"}
+      ],
+      "walkMinutes": 7,
+      "bufferMinutes": 5
+    },
+    "timetable": {
+      "transferWalkMinutes": [2],
+      "transferBufferMinutes": 1,
+      "segments": [
+        {"line": "2호선", "from": "신도림", "to": "교대", "rideMinutes": 24,
+         "trains": [["23:42", "성수"], ["23:55", "성수"], ["00:10", "성수"], ["00:27", "삼성"], ["00:47", "서울대입구"]]},
+        {"line": "3호선", "from": "교대", "to": "고속터미널", "rideMinutes": 2,
+         "trains": [["00:17", "구파발"], ["00:32", "독립문"], ["00:51", "압구정"]]}
+      ]
+    },
+    "expected": {"wakeUpTime": "23:58", "wakeUpMinutes": 1438, "totalMinutes": 55}
+  },
+  {
+    "id": "real-gyodae-gupabal",
+    "issue": 4,
+    "description": "실제 경로(평일): 교대→구파발 직통. 00:32 독립문행·00:51 압구정행은 중간 종착이라 목적지 미도달. 네이버 지도 2026-11-04 수작업 확인",
+    "input": {
+      "segments": [
+        {"line": "3호선", "from": "교대", "to": "구파발", "depart": "00:17", "arrive": "00:57"}
+      ],
+      "walkMinutes": 7,
+      "bufferMinutes": 5
+    },
+    "timetable": {
+      "transferWalkMinutes": [],
+      "transferBufferMinutes": 1,
+      "segments": [
+        {"line": "3호선", "from": "교대", "to": "구파발", "rideMinutes": 40,
+         "trains": [["00:17", "구파발"], ["00:32", "독립문"], ["00:51", "압구정"]]}
+      ]
+    },
+    "expected": {"wakeUpTime": "00:05", "wakeUpMinutes": 1445, "totalMinutes": 52}
+  },
+  {
+    "id": "real-daehwa-guro",
+    "issue": 4,
+    "description": "실제 경로(평일): 대화→구로, 대곡·소사 환승 2회. 3호선 23:04 이후는 서해선 막차 연결 불가. 네이버 지도 2026-11-04 수작업 확인",
+    "input": {
+      "segments": [
+        {"line": "3호선", "from": "대화", "to": "대곡", "depart": "22:54", "arrive": "23:06"},
+        {"line": "서해선", "from": "대곡", "to": "소사", "depart": "23:17", "arrive": "23:38"},
+        {"line": "1호선", "from": "소사", "to": "구로", "depart": "23:46", "arrive": "00:00"}
+      ],
+      "walkMinutes": 7,
+      "bufferMinutes": 5
+    },
+    "timetable": {
+      "transferWalkMinutes": [5, 3],
+      "transferBufferMinutes": 1,
+      "segments": [
+        {"line": "3호선", "from": "대화", "to": "대곡", "rideMinutes": 12,
+         "trains": [["22:54", "오금"], ["23:04", "수서"], ["23:22", "수서"], ["23:40", "도곡"], ["23:52", "삼송"], ["00:03", "약수"], ["00:14", "삼송"]]},
+        {"line": "서해선", "from": "대곡", "to": "소사", "rideMinutes": 21,
+         "trains": [["22:42", "원시"], ["23:01", "원시"], ["23:09", "원시"], ["23:17", "원시"]]},
+        {"line": "1호선", "from": "소사", "to": "구로", "rideMinutes": 14,
+         "trains": [["23:10", "창동"], ["23:24", "광운대"], ["23:34", "구로"], ["23:46", "동묘앞"], ["00:02", "구로"], ["00:15", "구로"]]}
+      ]
+    },
+    "expected": {"wakeUpTime": "22:42", "wakeUpMinutes": 1362, "totalMinutes": 78}
+  },
+  {
+    "id": "real-konkuk-handaeap",
+    "issue": 4,
+    "description": "실제 경로(평일): 건대입구→한대앞, 사당 환승. 00:06 금정행은 목적지 미도달, 2호선 23:11 이후는 4호선 막차 연결 불가. 네이버 지도 2026-11-04 수작업 확인",
+    "input": {
+      "segments": [
+        {"line": "2호선", "from": "건대입구", "to": "사당", "depart": "23:05", "arrive": "23:34"},
+        {"line": "4호선", "from": "사당", "to": "한대앞", "depart": "23:42", "arrive": "00:24"}
+      ],
+      "walkMinutes": 7,
+      "bufferMinutes": 5
+    },
+    "timetable": {
+      "transferWalkMinutes": [3],
+      "transferBufferMinutes": 1,
+      "segments": [
+        {"line": "2호선", "from": "건대입구", "to": "사당", "rideMinutes": 29,
+         "trains": [["23:05", "성수"], ["23:11", "신도림"], ["23:40", "신도림"], ["23:49", "을지로입구"], ["00:01", "홍대입구"], ["00:13", "신도림"], ["00:26", "서울대입구"], ["00:46", "성수"]]},
+        {"line": "4호선", "from": "사당", "to": "한대앞", "rideMinutes": 42,
+         "trains": [["23:28", "오이도"], ["23:42", "안산"], ["00:06", "금정"]]}
+      ]
+    },
+    "expected": {"wakeUpTime": "22:53", "wakeUpMinutes": 1373, "totalMinutes": 91}
+  },
+  {
     "id": "AC5-gupabal",
     "issue": 5,
     "description": "#5 완료 조건: 대화가 목적지일 때 3호선 23:45 구파발행은 목적지 미도달로 제외",
