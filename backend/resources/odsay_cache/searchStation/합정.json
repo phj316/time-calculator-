@@ -1,0 +1,49 @@
+{
+  "result": {
+    "totalCityList": {
+      "includeCity": [
+        {
+          "cityName": "서울",
+          "CID": 1000
+        }
+      ]
+    },
+    "totalCount": 2,
+    "station": [
+      {
+        "stationClass": 2,
+        "stationName": "합정",
+        "stationID": 238,
+        "x": 126.914523,
+        "y": 37.549935,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "238",
+        "do": "서울특별시",
+        "gu": "마포구",
+        "dong": "합정동",
+        "type": 2,
+        "laneName": "수도권 2호선",
+        "laneCity": "수도권",
+        "ebid": "238"
+      },
+      {
+        "stationClass": 2,
+        "stationName": "합정",
+        "stationID": 622,
+        "x": 126.913542,
+        "y": 37.549232,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "622",
+        "do": "서울특별시",
+        "gu": "마포구",
+        "dong": "합정동",
+        "type": 6,
+        "laneName": "수도권 6호선",
+        "laneCity": "수도권",
+        "ebid": "622"
+      }
+    ]
+  }
+}

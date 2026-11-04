@@ -3,7 +3,7 @@
 # 실행: .venv\Scripts\python -m uvicorn main:app --app-dir backend --reload
 # 브라우저: http://localhost:8000  (frontend/ 를 같이 서빙)
 #
-# 지금은 화면 흐름 확인용 골격이다. ODsay(#2)·역 검색(#7)·역산(#4)·상태 판정(#6)이
+# 지금은 화면 흐름 확인용 골격이다. 역 검색(#7)은 stations.json을 쓴다. ODsay(#2)·상태 판정(#6)이
 # 붙기 전까지 아래 STUB 표시 부분이 더미 값을 돌려준다.
 # 더미 시간표도 실제와 같은 흐름(train_filter → find_last_train_chain → reverse_calc)을 거친다.
 
@@ -14,6 +14,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from data import station_repo
 from logic.reverse_calc import find_last_train_chain, reverse_calc
 from logic.train_filter import filter_trains
 from logic.time_utils import to_hhmm, to_minutes
@@ -22,18 +23,6 @@ FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 
 app = FastAPI(title="막차연산알림")
 
-
-# STUB(#7): station_repo + stations.json 완성 전까지 쓰는 샘플 역 목록
-SAMPLE_STATIONS = [
-    {"name": "홍대입구", "lines": ["2호선", "경의중앙선", "공항철도"]},
-    {"name": "합정", "lines": ["2호선", "6호선"]},
-    {"name": "신촌", "lines": ["2호선"]},
-    {"name": "강남", "lines": ["2호선", "신분당선"]},
-    {"name": "서울역", "lines": ["1호선", "4호선", "경의중앙선", "공항철도"]},
-    {"name": "대곡", "lines": ["3호선", "경의중앙선"]},
-    {"name": "대화", "lines": ["3호선"]},
-    {"name": "구파발", "lines": ["3호선"]},
-]
 
 # STUB(#2, #3): ODsay·시간표 연동 전까지 쓰는 더미 구간·시간표 (홍대입구→대화, week-05 ④ walking skeleton 값)
 # stops는 탑승역 → 하차역 순서 (경의중앙선은 중간역 일부 생략).
@@ -73,10 +62,7 @@ class CalcRequest(BaseModel):
 
 @app.get("/api/stations")
 def search_stations(q: str = ""):
-    q = q.strip()
-    if not q:
-        return []
-    return [s for s in SAMPLE_STATIONS if q in s["name"]]
+    return station_repo.search_stations(q)
 
 
 @app.post("/api/calculate")

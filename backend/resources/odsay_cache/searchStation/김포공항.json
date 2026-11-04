@@ -1,0 +1,100 @@
+{
+  "result": {
+    "totalCityList": {
+      "includeCity": [
+        {
+          "cityName": "서울",
+          "CID": 1000
+        }
+      ]
+    },
+    "totalCount": 5,
+    "station": [
+      {
+        "stationClass": 2,
+        "stationName": "김포공항",
+        "stationID": 512,
+        "x": 126.801396,
+        "y": 37.56224,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "512",
+        "do": "서울특별시",
+        "gu": "강서구",
+        "dong": "방화동",
+        "type": 5,
+        "laneName": "수도권 5호선",
+        "laneCity": "수도권",
+        "ebid": "512"
+      },
+      {
+        "stationClass": 2,
+        "stationName": "김포공항",
+        "stationID": 902,
+        "x": 126.802804,
+        "y": 37.561878,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "902",
+        "do": "서울특별시",
+        "gu": "강서구",
+        "dong": "방화2동",
+        "type": 9,
+        "laneName": "수도권 9호선",
+        "laneCity": "수도권",
+        "ebid": "902"
+      },
+      {
+        "stationClass": 2,
+        "stationName": "김포공항",
+        "stationID": 4005,
+        "x": 126.802843,
+        "y": 37.561709,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "A05",
+        "do": "서울특별시",
+        "gu": "강서구",
+        "dong": "방화동",
+        "type": 101,
+        "laneName": "수도권 공항철도",
+        "laneCity": "수도권",
+        "ebid": "A05"
+      },
+      {
+        "stationClass": 2,
+        "stationName": "김포공항",
+        "stationID": 11418,
+        "x": 126.804141,
+        "y": 37.561854,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "S13",
+        "do": "서울특별시",
+        "gu": "강서구",
+        "dong": "방화동",
+        "type": 114,
+        "laneName": "수도권 서해선",
+        "laneCity": "수도권",
+        "ebid": "S13"
+      },
+      {
+        "stationClass": 2,
+        "stationName": "김포공항",
+        "stationID": 11520,
+        "x": 126.802699,
+        "y": 37.562326,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "G109",
+        "do": "서울특별시",
+        "gu": "강서구",
+        "dong": "방화동",
+        "type": 115,
+        "laneName": "수도권 김포골드라인",
+        "laneCity": "수도권",
+        "ebid": "G109"
+      }
+    ]
+  }
+}

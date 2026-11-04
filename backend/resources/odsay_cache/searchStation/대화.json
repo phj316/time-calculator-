@@ -1,0 +1,32 @@
+{
+  "result": {
+    "totalCityList": {
+      "includeCity": [
+        {
+          "cityName": "서울",
+          "CID": 1000
+        }
+      ]
+    },
+    "totalCount": 1,
+    "station": [
+      {
+        "stationClass": 2,
+        "stationName": "대화",
+        "stationID": 310,
+        "x": 126.747442,
+        "y": 37.676152,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "309",
+        "do": "경기도",
+        "gu": "고양시 일산서구",
+        "dong": "대화동",
+        "type": 3,
+        "laneName": "수도권 3호선",
+        "laneCity": "수도권",
+        "ebid": "309"
+      }
+    ]
+  }
+}
