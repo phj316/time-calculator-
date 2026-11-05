@@ -15,6 +15,7 @@ from logic.reverse_calc import find_last_train_chain
 from logic.time_utils import to_minutes
 from logic.train_filter import filter_trains
 
+DESTINATION_UNKNOWN = "행선지 정보 없음"
 WAY_CODE_TO_DIRECTION = {1: "U", 2: "D"}  # ODsay way_code → 시간표 상행/하행 (2026-11-04 대곡역으로 확인)
 
 _departures_cache: dict[tuple, list[dict]] = {}  # 서버가 켜져 있는 동안 같은 구간 시간표는 다시 받지 않는다
@@ -48,6 +49,10 @@ def find_last_route(departure: str, arrival: str, day_type: str, transfer_buffer
             trains = _leg_departures(leg["line"], leg["from"], leg["to"], day_type, direction)
         except (timetable_repo.TimetableError, ValueError) as e:
             return RouteResult(error="TIMETABLE_FAILED", message=f"{leg['line']} {leg['from']} 시간표: {e}")
+        if trains and not any(t.get("destination") for t in trains):
+            # TAGO가 한 방향 행선지를 통째로 비워 주는 경우가 있다 (예: 서해선 대곡 일산 방향, 2026-11-06 확인).
+            # 그대로면 전부 '종착역 정보 없음'으로 빠져 계산이 안 되므로, 하차역까지 간다고 보고 화면에 표시한다
+            trains = [{**t, "destination": DESTINATION_UNKNOWN} for t in trains]
         filtered = filter_trains(trains, leg["stations"], line=leg["line"])
         kept_by_leg.append(filtered.kept)
         excluded_by_leg.append(filtered.excluded)
