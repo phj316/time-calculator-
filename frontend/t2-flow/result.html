@@ -126,6 +126,10 @@
     $('leave-label').textContent = from + '역으로 출발';
     $('board-label').textContent = from + '역 막차 탑승';
 
+    // [다시 입력]·뒤로: 입력했던 값을 그대로 들고 입력 화면으로
+    const backHref = 'input.html?' + new URLSearchParams({ from: params.get('from') || '', to: params.get('to') || '', walk, prep });
+    document.querySelectorAll('a[href="input.html"]').forEach(a => { a.href = backHref; });
+
     // 5. 남은 시간 카운트다운 + 열차 위치
     const remainEl = $('remain'), boxEl = $('countdown');
     $('goal-label').textContent = fmt(standUp) + ' 일어나기';
