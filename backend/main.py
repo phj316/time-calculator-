@@ -3,10 +3,11 @@
 # 실행: .venv\Scripts\python -m uvicorn main:app --app-dir backend --reload
 # 브라우저: http://localhost:8000  (frontend/ 를 같이 서빙)
 #
-# 지금은 화면 흐름 확인용 골격이다. 역 검색(#7)은 stations.json을 쓴다. ODsay(#2)·상태 판정(#6)이
-# 붙기 전까지 아래 STUB 표시 부분이 더미 값을 돌려준다.
-# 더미 시간표도 실제와 같은 흐름(train_filter → find_last_train_chain → reverse_calc)을 거친다.
+# /api/calculate 는 실제 경로(ODsay)·시간표(CSV/TAGO)로 계산한다 (route_service.py).
+# 요청에 useDummy=true 를 넣으면 아래 더미 시간표로 계산한다 (API 없이 화면 확인용).
+# 상태 판정(#6)이 붙기 전까지 STUB(#6) 부분은 임시 판정이다.
 
+import threading
 from datetime import datetime
 from pathlib import Path
 
@@ -14,6 +15,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+import route_service
 from data import station_repo, timetable_repo
 from data.env import load_env
 from logic.reverse_calc import find_last_train_chain, reverse_calc
@@ -21,13 +23,14 @@ from logic.train_filter import filter_trains
 from logic.time_utils import to_hhmm, to_minutes
 
 load_env()  # backend/.env 의 API 키를 서버 시작 때 한 번 읽는다
+threading.Thread(target=route_service.warm_up, daemon=True).start()  # 시간표 CSV 미리 읽기 (5초가량)
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 
 app = FastAPI(title="막차연산알림")
 
 
-# STUB(#2, #3): ODsay·시간표 연동 전까지 쓰는 더미 구간·시간표 (홍대입구→대화, week-05 ④ walking skeleton 값)
+# useDummy=true 일 때 쓰는 더미 구간·시간표 (홍대입구→대화, week-05 ④ walking skeleton 값)
 # stops는 탑승역 → 하차역 순서 (경의중앙선은 중간역 일부 생략).
 # 3호선 23:45 주엽행은 #5 제외 확인용 가상 열차: 남지 않으면 막차가 23:36 → 23:45로 바뀐다.
 DUMMY_SEGMENTS = [
@@ -62,6 +65,7 @@ class CalcRequest(BaseModel):
     transferBufferMinutes: int = Field(default=1, ge=0)  # 환승마다 도보 외에 더 두는 여유 (팀 결정 전 임시 기본값)
     now: str | None = None  # 시연 모드: "HH:MM"으로 현재 시각 지정
     simulateFailure: bool = False  # 시연 모드: API 실패 경로(AC-5) 확인용
+    useDummy: bool = False  # 시연 모드: 실제 경로 대신 아래 더미 시간표로 계산
 
 
 @app.get("/api/stations")
@@ -79,9 +83,15 @@ def calculate(req: CalcRequest):
     if req.simulateFailure:
         raise HTTPException(status_code=502, detail="ROUTE_FAILED")
 
-    route, excluded = _find_dummy_last_route(req.transferBufferMinutes)
-    if route is None:
-        raise HTTPException(status_code=502, detail="NO_CONNECTING_TRAIN")
+    if req.useDummy:
+        route, excluded = _find_dummy_last_route(req.transferBufferMinutes)
+        if route is None:
+            raise HTTPException(status_code=502, detail="NO_CONNECTING_TRAIN")
+    else:
+        found = route_service.find_last_route(req.departure, req.arrival, req.dayType, req.transferBufferMinutes)
+        if found.error:
+            raise HTTPException(status_code=502, detail={"code": found.error, "message": found.message})
+        route, excluded = found.route, found.excluded
 
     result = reverse_calc(route["segments"], req.walkMinutes, req.bufferMinutes)
     wake_up = result.wake_up_minutes
@@ -106,7 +116,7 @@ def calculate(req: CalcRequest):
         "now": to_hhmm(now),
         "selectedRoute": route,
         "excludedTrains": excluded,
-        "isDummy": True,
+        "isDummy": req.useDummy,
     }
 
 
