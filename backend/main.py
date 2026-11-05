@@ -62,7 +62,7 @@ class CalcRequest(BaseModel):
     dayType: str = "WEEKDAY"  # WEEKDAY | SATURDAY | HOLIDAY
     walkMinutes: int = Field(default=7, ge=0)
     bufferMinutes: int = Field(default=5, ge=0)
-    transferBufferMinutes: int = Field(default=1, ge=0)  # 환승마다 도보 외에 더 두는 여유 (팀 결정 전 임시 기본값)
+    transferBufferMinutes: int = Field(default=2, ge=0)  # 환승마다 도보 외에 더 두는 여유 (팀 결정: 2분)
     now: str | None = None  # 시연 모드: "HH:MM"으로 현재 시각 지정
     simulateFailure: bool = False  # 시연 모드: API 실패 경로(AC-5) 확인용
     useDummy: bool = False  # 시연 모드: 실제 경로 대신 아래 더미 시간표로 계산
