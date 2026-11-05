@@ -7,7 +7,7 @@
 # 요청에 useDummy=true 를 넣으면 아래 더미 시간표로 계산한다 (API 없이 화면 확인용).
 # 상태 판정(#6)이 붙기 전까지 STUB(#6) 부분은 임시 판정이다.
 
-import threading
+from contextlib import asynccontextmanager
 from datetime import datetime
 from pathlib import Path
 
@@ -23,11 +23,20 @@ from logic.train_filter import filter_trains
 from logic.time_utils import to_hhmm, to_minutes
 
 load_env()  # backend/.env 의 API 키를 서버 시작 때 한 번 읽는다
-threading.Thread(target=route_service.warm_up, daemon=True).start()  # 시간표 CSV 미리 읽기 (5초가량)
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 
-app = FastAPI(title="막차연산알림")
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # 시간표 CSV(6초가량)를 다 읽은 뒤에 요청을 받는다.
+    # 읽는 도중에 계산 요청이 오면 CSV를 한 번 더 읽느라 첫 계산이 20초까지 걸렸다 (2026-11-06 확인)
+    route_service.warm_up()
+    yield
+
+
+app = FastAPI(title="막차연산알림", lifespan=lifespan)
 
 
 # useDummy=true 일 때 쓰는 더미 구간·시간표 (홍대입구→대화, week-05 ④ walking skeleton 값)

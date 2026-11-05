@@ -69,3 +69,13 @@ def test_route_not_cached_does_not_call_odsay(monkeypatch, tmp_path):
     monkeypatch.setattr(odsay_client, "DEFAULT_CACHE_DIR", tmp_path)  # 빈 캐시 폴더
     monkeypatch.setattr(odsay_client, "find_route", lambda *a: pytest.fail("ODsay를 부르면 안 됨"))
     assert route_service.find_last_route("홍대입구", "대화", "WEEKDAY").error == "ROUTE_NOT_CACHED"
+
+
+def test_all_destinations_missing_keeps_trains(fake_data, monkeypatch):
+    # TAGO가 한 방향 행선지를 통째로 비워 줄 때(서해선 대곡 일산 방향) 전부 빼지 않고 탈 수 있다고 본다
+    no_dest = [{"depart": d, "destination": None} for d in ("23:45", "00:01", "00:28")]
+    monkeypatch.setitem(TIMETABLE, "3호선", no_dest)
+    r = route_service.find_last_route("홍대입구", "대화", "WEEKDAY", 1)
+    assert r.error is None
+    assert r.route["segments"][1]["depart"] == "00:01"
+    assert r.route["segments"][1]["destination"] == route_service.DESTINATION_UNKNOWN

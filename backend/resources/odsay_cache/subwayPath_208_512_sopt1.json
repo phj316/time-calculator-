@@ -1,0 +1,132 @@
+{
+  "result": {
+    "globalStartName": "왕십리",
+    "globalEndName": "김포공항",
+    "globalTravelTime": 43,
+    "globalDistance": 29.8,
+    "globalStationCount": 12,
+    "fare": 1850,
+    "cashFare": 1950,
+    "driveInfoSet": {
+      "driveInfo": [
+        {
+          "laneID": "104",
+          "laneName": "경의중앙선",
+          "startName": "왕십리",
+          "stationCount": 8,
+          "wayCode": 1,
+          "wayName": "문산"
+        },
+        {
+          "laneID": "101",
+          "laneName": "공항철도",
+          "startName": "공덕",
+          "stationCount": 4,
+          "wayCode": 2,
+          "wayName": "인천공항2터미널"
+        }
+      ]
+    },
+    "exChangeInfoSet": {
+      "exChangeInfo": [
+        {
+          "laneName": "경의중앙선",
+          "startName": "왕십리",
+          "exName": "공덕",
+          "exSID": 4002,
+          "fastTrain": 1,
+          "fastDoor": 1,
+          "exWalkTime": 240
+        }
+      ]
+    },
+    "stationSet": {
+      "stations": [
+        {
+          "startID": 192,
+          "startName": "왕십리",
+          "endSID": 193,
+          "endName": "응봉",
+          "travelTime": 2
+        },
+        {
+          "startID": 193,
+          "startName": "응봉",
+          "endSID": 195,
+          "endName": "옥수",
+          "travelTime": 5
+        },
+        {
+          "startID": 195,
+          "startName": "옥수",
+          "endSID": 196,
+          "endName": "한남",
+          "travelTime": 7
+        },
+        {
+          "startID": 196,
+          "startName": "한남",
+          "endSID": 197,
+          "endName": "서빙고",
+          "travelTime": 10
+        },
+        {
+          "startID": 197,
+          "startName": "서빙고",
+          "endSID": 198,
+          "endName": "이촌",
+          "travelTime": 13
+        },
+        {
+          "startID": 198,
+          "startName": "이촌",
+          "endSID": 1318,
+          "endName": "용산",
+          "travelTime": 17
+        },
+        {
+          "startID": 1318,
+          "startName": "용산",
+          "endSID": 1606,
+          "endName": "효창공원앞",
+          "travelTime": 20
+        },
+        {
+          "startID": 1606,
+          "startName": "효창공원앞",
+          "endSID": 1607,
+          "endName": "공덕",
+          "travelTime": 23
+        },
+        {
+          "startID": 4002,
+          "startName": "공덕",
+          "endSID": 4003,
+          "endName": "홍대입구",
+          "travelTime": 29
+        },
+        {
+          "startID": 4003,
+          "startName": "홍대입구",
+          "endSID": 4004,
+          "endName": "디지털미디어시티",
+          "travelTime": 32
+        },
+        {
+          "startID": 4004,
+          "startName": "디지털미디어시티",
+          "endSID": 4020,
+          "endName": "마곡나루",
+          "travelTime": 39
+        },
+        {
+          "startID": 4020,
+          "startName": "마곡나루",
+          "endSID": 4005,
+          "endName": "김포공항",
+          "travelTime": 43
+        }
+      ]
+    }
+  }
+}
