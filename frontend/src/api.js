@@ -18,6 +18,10 @@ function searchStations(query) {
   return fetchJson(`/api/stations?q=${encodeURIComponent(query)}`);
 }
 
+function getDefaultDayType() {
+  return fetchJson("/api/default-day-type");
+}
+
 function calculate(form) {
   return fetchJson("/api/calculate", {
     method: "POST",
