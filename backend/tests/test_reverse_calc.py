@@ -150,3 +150,42 @@ def test_last_train_chain_takes_next_connecting_train_after_transfer():
     chain = find_last_train_chain(segments, [4], 1)
     assert [s["depart"] for s in chain] == ["23:26", "23:51"]
     assert chain[0]["transferMinutes"] == 5
+
+
+# --- T7: T4 실제 경로 정답 케이스를 시간표부터 끝까지 통과하는지 ---
+# 시간표(timetable)만 넣고 막차 조합 → 일어날 시각·소요 시간까지 계산해 손으로 구한 정답과 비교한다.
+# 목적지 미도달 열차(unreachable)는 손으로 판단한 값을 그대로 빼고 넣는다 (#5 필터는 test_train_filter.py에서 따로 확인)
+TIMETABLE_CASES = [c for c in CASES if "timetable" in c]
+
+
+def _segments_from_timetable(timetable: dict) -> list[dict]:
+    return [
+        {
+            "line": seg["line"], "from": seg["from"], "to": seg["to"], "rideMinutes": seg["rideMinutes"],
+            "departures": [d for d, _ in seg["trains"] if d not in seg.get("unreachable", [])],
+        }
+        for seg in timetable["segments"]
+    ]
+
+
+def test_t4_timetable_cases_exist():
+    # T4 완료 조건: 실제 경로 5개 이상, 환승 경로·중간 종착열차 경로 각 1개 이상
+    assert len(TIMETABLE_CASES) >= 5
+    assert any(len(c["timetable"]["segments"]) >= 2 for c in TIMETABLE_CASES)
+    assert any(seg.get("unreachable") for c in TIMETABLE_CASES for seg in c["timetable"]["segments"])
+
+
+@pytest.mark.parametrize("case", TIMETABLE_CASES, ids=[c["id"] for c in TIMETABLE_CASES])
+def test_t4_case_from_timetable(case):
+    tt, inp, exp = case["timetable"], case["input"], case["expected"]
+    chain = find_last_train_chain(
+        _segments_from_timetable(tt), tt["transferWalkMinutes"], tt["transferBufferMinutes"])
+
+    assert chain is not None
+    # 손으로 고른 열차(출발·도착)와 같은 열차를 고른다
+    assert [(s["depart"], s["arrive"]) for s in chain] == [(s["depart"], s["arrive"]) for s in inp["segments"]]
+
+    result = reverse_calc(chain, inp["walkMinutes"], inp["bufferMinutes"])
+    assert to_hhmm(result.wake_up_minutes) == exp["wakeUpTime"]
+    assert result.wake_up_minutes == exp["wakeUpMinutes"]
+    assert result.total_minutes == exp["totalMinutes"]
