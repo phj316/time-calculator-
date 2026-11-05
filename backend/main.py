@@ -5,7 +5,7 @@
 #
 # /api/calculate 는 실제 경로(ODsay)·시간표(CSV/TAGO)로 계산한다 (route_service.py).
 # 요청에 useDummy=true 를 넣으면 아래 더미 시간표로 계산한다 (API 없이 화면 확인용).
-# 상태 판정(#6)이 붙기 전까지 STUB(#6) 부분은 임시 판정이다.
+# 상태(OK/SOON/NOW/MISSED)는 status_judge(#6)가 정한다.
 
 from contextlib import asynccontextmanager
 from datetime import datetime
@@ -19,6 +19,7 @@ import route_service
 from data import station_repo, timetable_repo
 from data.env import load_env
 from logic.reverse_calc import find_last_train_chain, reverse_calc
+from logic.status_judge import judge_status
 from logic.train_filter import filter_trains
 from logic.time_utils import to_hhmm, to_minutes
 
@@ -105,17 +106,8 @@ def calculate(req: CalcRequest):
     result = reverse_calc(route["segments"], req.walkMinutes, req.bufferMinutes)
     wake_up = result.wake_up_minutes
 
-    # STUB(#6): status_judge 완성 후 교체
     now = to_minutes(req.now or datetime.now().strftime("%H:%M"))
-    remaining = wake_up - now
-    if remaining < 0:
-        status = "MISSED"
-    elif remaining == 0:
-        status = "NOW"
-    elif remaining <= 10:
-        status = "SOON"
-    else:
-        status = "OK"
+    status = judge_status(wake_up, now)
 
     return {
         "status": status,
