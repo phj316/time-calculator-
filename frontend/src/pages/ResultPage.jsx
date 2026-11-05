@@ -10,15 +10,16 @@ const STATUS_LABEL = {
 function ResultPage({ form, onBack }) {
   const [state, setState] = React.useState({ loading: true, result: null, error: false });
 
-  function load() {
+  function load(isRetry = false) {
     // 다시 시도할 때 이전 결과가 남지 않도록 비운다 (AC-5)
     setState({ loading: true, result: null, error: false });
-    calculate(form)
+    // 시연 모드 '실패 흉내'는 첫 요청에만 적용한다. 다시 시도하면 실제 장애가 풀린 것처럼 정상 계산된다
+    calculate(isRetry ? { ...form, simulateFailure: false } : form)
       .then((result) => setState({ loading: false, result, error: false }))
       .catch(() => setState({ loading: false, result: null, error: true }));
   }
 
-  React.useEffect(load, []);
+  React.useEffect(() => load(), []);
 
   const { loading, result, error } = state;
 
@@ -31,7 +32,7 @@ function ResultPage({ form, onBack }) {
       {error && (
         <div className="card">
           <p className="error">경로를 불러오지 못했습니다. 다시 시도해 주세요</p>
-          <button onClick={load}>다시 시도</button>
+          <button onClick={() => load(true)}>다시 시도</button>
         </div>
       )}
 
