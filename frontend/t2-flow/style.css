@@ -178,7 +178,6 @@ body {
   padding: 12px 18px; background: #FFD45C; font-size: 15px; color: #2B2206;
 }
 .countdown b { font-family: "Jua", sans-serif; font-weight: 400; font-size: 18px; font-variant-numeric: tabular-nums; }
-.countdown.urgent { background: #FF9AAE; color: #3A0A16; }
 
 .timeline { list-style: none; margin: 0; padding: 8px 18px 10px; }
 .timeline li { position: relative; display: flex; justify-content: space-between; gap: 12px; padding: 12px 0 12px 26px; }
@@ -267,3 +266,10 @@ body {
 .error-card .btn.line { background: var(--soft); }
 .error-card p { word-break: keep-all; }
 .notice[hidden] { display: none; }
+
+/* 막차를 놓쳤을 때 */
+.missed .result-time { font-size: 40px; line-height: 1.2; color: #E02424; margin: 6px 0 8px; }
+.missed .rail-fill, .missed .goal { background: #E02424; }
+.missed .goal { box-shadow: 0 0 0 4px rgba(224, 36, 36, 0.35); }
+.countdown.missed { background: #E02424; color: #FFFFFF; }
+.notice { word-break: keep-all; }
