@@ -23,9 +23,11 @@
 
     <section class="card" id="result-card" aria-live="polite">
       <div class="result-main">
+        <span class="badge" id="badge" hidden></span>
         <div class="result-label" id="result-label">이때 일어나면 막차 OK!</div>
         <div class="result-time" id="standup">--:--</div>
         <div class="result-meta" id="result-meta">막차 <b id="train">--:--</b> 기준 · <b id="total">0분</b> 전</div>
+        <div class="result-meta" id="trip-meta">예상 소요 시간 <b id="trip">--분</b> · <b id="arrive">--:--</b> 도착</div>
       </div>
       <!-- 남은 시간만큼 달려가는 열차 -->
       <div class="track" aria-hidden="true">
@@ -65,6 +67,12 @@
       </ol>
     </section>
 
+    <!-- 못 타는 열차 (중간에 끝나는 열차 등) -->
+    <section class="card excluded-card" id="excluded-card" hidden>
+      <div class="card-title">이 열차는 타면 안 돼</div>
+      <ul class="excluded" id="excluded"></ul>
+    </section>
+
     <!-- 계산 실패 시 -->
     <section class="card error-card" id="error-card" role="alert" hidden>
       <svg class="error-art" viewBox="0 0 80 64" aria-hidden="true">
@@ -101,6 +109,12 @@
     const to = params.get('to') || '';
     const walk = parseInt(params.get('walk'), 10) || 0;
     const prep = parseInt(params.get('prep'), 10) || 0;
+    const DAY_NAMES = { WEEKDAY: '평일', SATURDAY: '토요일', HOLIDAY: '휴일' };
+    const dayParam = params.get('day') in DAY_NAMES ? params.get('day') : null;
+    // 시연 모드 (입력 화면 아래 '시연 모드'에서 켬)
+    const demoNow = /^\d{2}:\d{2}$/.test(params.get('now') || '') ? params.get('now') : null;
+    let simulateFailure = params.get('fail') === '1'; // 첫 요청만 실패. [다시 시도]하면 끔 (T10)
+    const useDummy = params.get('dummy') === '1';
 
     const $ = id => document.getElementById(id);
     const API_TIMEOUT_MS = 5000; // AC-5: 5초 안에 응답이 없으면 실패로 봄
@@ -109,7 +123,12 @@
     $('prep-min').textContent = prep;
 
     // [다시 입력]·뒤로: 입력했던 값을 그대로 들고 입력 화면으로
-    const backHref = 'input.html?' + new URLSearchParams({ from, to, walk, prep });
+    const back = { from, to, walk, prep };
+    if (dayParam) back.day = dayParam;
+    if (demoNow) back.now = demoNow;
+    if (params.get('fail') === '1') back.fail = '1';
+    if (useDummy) back.dummy = '1';
+    const backHref = 'input.html?' + new URLSearchParams(back);
     document.querySelectorAll('a[href="input.html"]').forEach(a => { a.href = backHref; });
 
     // 2. 서버에 막차 계산 요청 (실제 경로 + 시간표)
@@ -131,17 +150,33 @@
     }
 
     async function getDayType() {
+      if (dayParam) return dayParam; // 입력 화면에서 고른 요일
       try { return (await fetchJson('/api/default-day-type')).dayType || 'WEEKDAY'; }
       catch (e) { return 'WEEKDAY'; } // 요일을 못 정하면 평일 시간표로
     }
 
     function calculate(dayType) {
+      const body = { departure: from, arrival: to, dayType, walkMinutes: walk, bufferMinutes: prep };
+      if (demoNow) body.now = demoNow;
+      if (simulateFailure) body.simulateFailure = true;
+      if (useDummy) body.useDummy = true;
       return fetchJson('/api/calculate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ departure: from, arrival: to, dayType, walkMinutes: walk, bufferMinutes: prep }),
+        body: JSON.stringify(body),
       });
     }
+
+    // 서버 상태 판정(#6) → 화면 문구
+    const STATUS = {
+      OK:   { badge: '여유 있어',     label: '이때 일어나면 막차 OK!' },
+      SOON: { badge: '곧 일어나야 해', label: '10분 안에 일어나야 해!' },
+      NOW:  { badge: '지금 일어나!',   label: '지금 바로 일어나야 해!' },
+    };
+
+    // 시연 모드로 지금 시각을 정했으면, 화면 시계도 그 시각에서 흘러가게 함
+    let clockOffset = 0;
+    const clockNow = () => Date.now() + clockOffset;
 
     // 서버 오류 코드 → 화면 문구
     const ERRORS = {
@@ -158,7 +193,7 @@
     // - 새벽 00:20에 어젯밤 23:44 보기 → 어제 23:44 (이미 지남)
     function toDate(hhmm) {
       const [h, m] = hhmm.split(':').map(Number);
-      const now = new Date();
+      const now = new Date(clockNow());
       const d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0);
       const HOUR = 60 * 60 * 1000;
       if (d.getTime() < now.getTime() - 6 * HOUR) d.setDate(d.getDate() + 1);
@@ -209,6 +244,8 @@
     // 막차 출발 시각이 지나면: 시각 대신 '놓쳤어' 표시 (#11 MISSED)
     function showMissed(trainHHMM) {
       $('result-card').classList.add('missed');
+      $('badge').hidden = true;
+      $('trip-meta').hidden = true;
       $('result-label').textContent = '어떡해…';
       $('standup').textContent = '오늘 막차를 놓쳤어';
       $('result-meta').textContent = '막차 ' + trainHHMM + '가 이미 떠났어';
@@ -224,27 +261,31 @@
       $('goal-label').textContent = fmt(standUp) + ' 일어나기';
 
       // 이 결과를 처음 연 시각을 기억해 두고, 그때부터 일어날 시각까지를 선로 전체 길이로 봄
+      // 시연 모드는 매번 그 시각에서 시작 (저장해 두면 다른 시각으로 다시 열 때 어긋남)
       const startKey = 'makcha-start:' + location.search;
-      let startAt = Date.now();
+      let startAt = clockNow();
       try {
-        const saved = parseInt(sessionStorage.getItem(startKey), 10);
-        if (saved && saved <= Date.now() && saved < standUp.getTime()) startAt = saved;
-        else sessionStorage.setItem(startKey, String(startAt));
+        const saved = demoNow ? NaN : parseInt(sessionStorage.getItem(startKey), 10);
+        if (saved && saved <= clockNow() && saved < standUp.getTime()) startAt = saved;
+        else if (!demoNow) sessionStorage.setItem(startKey, String(startAt));
       } catch (e) { /* 저장이 안 되는 브라우저면 매번 처음부터 */ }
       $('start-label').textContent = fmt(new Date(startAt)) + ' 확인';
 
       function tick() {
-        if (Date.now() >= trainAt.getTime()) {
+        if (clockNow() >= trainAt.getTime()) {
           showMissed(trainHHMM);
           clearInterval(timer);
           return;
         }
         const span = standUp.getTime() - startAt;
-        const p = span > 0 ? Math.min(1, Math.max(0, (Date.now() - startAt) / span)) : 1;
+        const p = span > 0 ? Math.min(1, Math.max(0, (clockNow() - startAt) / span)) : 1;
         $('mover').style.left = 'calc(' + (p * 100) + '% - ' + (p * 60) + 'px)';
         $('rail-fill').style.width = (p * 100) + '%';
 
-        const diff = standUp.getTime() - Date.now();
+        const diff = standUp.getTime() - clockNow();
+        // 배지는 시간이 흐르면 다시 판정 (#6 status_judge와 같은 기준: 10분 이내 SOON, 지나면 NOW)
+        const status = diff <= 0 ? 'NOW' : diff <= SOON_MS ? 'SOON' : 'OK';
+        if (status !== shownStatus) renderStatus(status);
         if (diff <= 0) {
           remainEl.textContent = '지금 일어나!';
           return; // 막차가 떠날 때까지는 계속 확인 (떠나면 위에서 '놓쳤어'로 바뀜)
@@ -272,22 +313,65 @@
       $('error-detail').textContent = detail && detail.message ? detail.message : '';
       $('result-card').hidden = true;
       $('timeline-card').hidden = true;
+      $('excluded-card').hidden = true;
       $('notice').hidden = true;
       $('error-card').hidden = false;
       $('share').disabled = true;
     }
 
+    // 못 타는 열차 목록 (사유와 함께, #9)
+    function renderExcluded(trains) {
+      const list = $('excluded');
+      list.innerHTML = '';
+      trains.forEach(t => {
+        const li = document.createElement('li');
+        const time = document.createElement('span');
+        time.className = 't';
+        time.textContent = t.depart;
+        const box = document.createElement('div');
+        const b = document.createElement('b');
+        b.textContent = t.line + (t.destination ? ' ' + t.destination + '행' : '');
+        const small = document.createElement('small');
+        small.textContent = (t.from ? t.from + '에서 출발 · ' : '') + (t.reason || '못 타는 열차');
+        box.append(b, small);
+        li.append(time, box);
+        list.appendChild(li);
+      });
+      $('excluded-card').hidden = trains.length === 0;
+    }
+
+    // 결과 카드 상단 상태 표시 (OK / SOON / NOW)
+    const SOON_MS = 10 * 60000;
+    let shownStatus = null;
+    function renderStatus(status) {
+      shownStatus = status;
+      const s = STATUS[status] || STATUS.OK;
+      $('badge').textContent = s.badge;
+      $('badge').className = 'badge ' + (status || 'OK').toLowerCase();
+      $('badge').hidden = false;
+      $('result-label').textContent = s.label;
+    }
+
     // 7. 계산 → 화면 표시
     let shareText = '';
     async function load() {
+      // 이전 결과가 남지 않게 비우고 시작 (AC-5)
+      clearInterval(timer);
       $('error-card').hidden = true;
       $('result-card').classList.remove('missed');
       $('result-label').textContent = '이때 일어나면 막차 OK!';
       $('result-meta').innerHTML = '막차 <b id="train">--:--</b> 기준 · <b id="total">0분</b> 전';
       $('countdown').classList.remove('missed');
+      $('trip-meta').hidden = false;
+      $('excluded-card').hidden = true;
       $('result-card').hidden = false;
       $('timeline-card').hidden = false;
       $('notice').hidden = false;
+      $('badge').hidden = true;
+      $('standup').textContent = '--:--';
+      $('train').textContent = '--:--';
+      $('trip').textContent = '--분';
+      $('arrive').textContent = '--:--';
       $('remain').textContent = '막차 찾는 중';
       $('share').disabled = true;
       $('retry').disabled = true;
@@ -299,24 +383,39 @@
       }
 
       try {
-        const data = await calculate(await getDayType());
+        const dayType = await getDayType();
+        const data = await calculate(dayType);
         const segments = data.selectedRoute.segments;
+        const trainHHMM = segments[0].depart;
+        const lastArrive = segments[segments.length - 1].arrive;
+
+        // 시연 모드면 서버가 기준으로 쓴 시각(data.now)에 화면 시계를 맞춤
+        clockOffset = 0;
+        if (demoNow) {
+          const [h, m] = data.now.split(':').map(Number);
+          const t = new Date();
+          t.setHours(h, m, 0, 0);
+          clockOffset = t.getTime() - Date.now();
+        }
+
+        $('route').textContent = (data.isDummy ? '홍대입구 → 대화' : from + ' → ' + to) + ' · ' + DAY_NAMES[dayType];
+        renderExcluded(data.excludedTrains || []);
+
+        let note = '시간표 기준 막차예요. 실제 운행은 조금 다를 수 있어요.';
+        if (data.isDummy) note = '시연 모드: 예시 시간표(홍대입구 → 대화)로 계산했어요.';
+        if (demoNow) note += ' 지금 시각을 ' + data.now + '으로 정해 두었어요.';
+        $('notice-text').textContent = note;
+
         const standUp = toDate(data.wakeUpTime);
         const leave = new Date(standUp.getTime() + prep * 60000);
-        const trainHHMM = segments[0].depart;
 
+        renderStatus(data.status === 'MISSED' ? 'NOW' : data.status);
         $('standup').textContent = data.wakeUpTime;
         $('train').textContent = trainHHMM;
         $('total').textContent = (walk + prep) + '분';
+        $('trip').textContent = data.totalMinutes + '분';
+        $('arrive').textContent = lastArrive;
         renderTimeline(segments, standUp, leave);
-
-        // 시간표 기준 안내 + 못 타는 열차(중간에 끝나는 열차) 안내
-        let note = '시간표 기준 막차예요. 실제 운행은 조금 다를 수 있어요.';
-        if (data.isDummy) note = '지금은 예시 시간표로 계산했어요.';
-        const skipped = (data.excludedTrains || []).slice(0, 2)
-          .map(t => t.depart + ' ' + t.line + (t.destination ? ' ' + t.destination + '행' : ''));
-        if (skipped.length) note += ' ' + skipped.join(', ') + '은 끝까지 안 가서 뺐어요.';
-        $('notice-text').textContent = note;
 
         shareText = '[막차시계] ' + from + ' → ' + to +
           '\n막차 ' + trainHHMM + ' / ' + data.wakeUpTime + '에 일어나기';
@@ -331,7 +430,10 @@
       }
     }
 
-    $('retry').addEventListener('click', load);
+    $('retry').addEventListener('click', () => {
+      simulateFailure = false; // 실패 흉내는 첫 요청만. 다시 시도하면 장애가 풀린 것처럼 정상 계산
+      load();
+    });
 
     // 8. 공유하기: 폰에서는 공유 창, 안 되면 복사
     $('share').addEventListener('click', async () => {
