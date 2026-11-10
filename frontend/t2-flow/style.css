@@ -249,3 +249,21 @@ body {
 .hint { margin: 2px 0 0; font-size: 12px; font-weight: 600; color: var(--yellow); }
 .hint:empty { display: none; }
 .hint.error { color: #FF9AAE; }
+
+/* ----- 결과 화면: 실제 막차 ----- */
+.timeline li.ride::before { background: var(--primary); border-color: var(--accent); }
+
+.error-card {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 24px 20px 22px; text-align: center;
+}
+.error-card[hidden] { display: none; }
+.error-art { width: 80px; height: auto; margin-bottom: 4px; }
+.error-card b { font-family: "Jua", sans-serif; font-weight: 400; font-size: 22px; }
+.error-card p { margin: 0; font-size: 15px; color: var(--sub); }
+.error-card small { font-size: 12px; color: #8893AD; word-break: keep-all; }
+.error-card small:empty { display: none; }
+.error-card .btn { margin-top: 12px; height: 50px; font-size: 18px; }
+.error-card .btn.line { background: var(--soft); }
+.error-card p { word-break: keep-all; }
+.notice[hidden] { display: none; }
