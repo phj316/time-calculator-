@@ -1,0 +1,32 @@
+{
+  "result": {
+    "totalCityList": {
+      "includeCity": [
+        {
+          "cityName": "서울",
+          "CID": 1000
+        }
+      ]
+    },
+    "totalCount": 1,
+    "station": [
+      {
+        "stationClass": 2,
+        "stationName": "천안",
+        "stationID": 1408,
+        "x": 127.14642,
+        "y": 36.810197,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "P169",
+        "do": "충청남도",
+        "gu": "천안시 동남구",
+        "dong": "대흥동",
+        "type": 1,
+        "laneName": "수도권 1호선",
+        "laneCity": "수도권",
+        "ebid": "P169"
+      }
+    ]
+  }
+}

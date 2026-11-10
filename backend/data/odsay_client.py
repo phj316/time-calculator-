@@ -2,6 +2,7 @@
 
 - find_route(start_id, end_id): 출발역·도착역의 ODsay stationID로 노선별 구간(leg)과 환승 정보를 돌려준다.
 - get_timetable(station_id, way_code): 한 역·한 방향의 요일별 시간표 원본(JSON)을 돌려준다.
+- search_station(name): 역 이름으로 ODsay 역 검색 원본(JSON)을 돌려준다 (역 ID를 계산할 때 받기).
 
 호출이 실패하거나 5초 안에 응답이 없으면 예외 대신 ok=False 결과를 돌려준다.
 같은 요청의 응답은 resources/odsay_cache/에 저장해 두고 다시 쓴다(무료 호출량 절약, 시연 대비).
@@ -193,6 +194,30 @@ def find_route(
     if not route["ok"] and cache_file.exists():
         cache_file.unlink()  # 쓸 수 없는 응답은 캐시에 남기지 않는다
     return route
+
+
+# ---------------------------------------------------------------- 역 검색 (역 ID를 계산할 때 받기)
+
+def search_station(
+    name: str,
+    *,
+    use_cache: bool = True,
+    cache_dir: Path | str | None = None,
+) -> dict:
+    """역 이름으로 ODsay 지하철역을 찾는다. 역 목록(stations.json)에 ODsay ID가 없는 역을 처음 계산할 때 쓴다.
+
+    성공: {"ok": True, "raw": searchStation 응답}
+    응답은 odsay_cache/searchStation/<역이름>.json 에 저장한다
+    (scripts/build_stations.py 와 같은 요청·같은 파일이라 서로 저장본을 같이 쓴다).
+    역 ID 고르기는 scripts/build_stations.find_odsay_id 가 한다.
+    """
+    cache_file = search_station_cache_file(name, cache_dir)
+    params = {"lang": 0, "stationName": name, "CID": CID_SEOUL_METRO, "stationClass": 2}
+    return _call("searchStation", params, cache_file, use_cache)
+
+
+def search_station_cache_file(name: str, cache_dir: Path | str | None = None) -> Path:
+    return Path(cache_dir or DEFAULT_CACHE_DIR) / "searchStation" / f"{name}.json"
 
 
 # ---------------------------------------------------------------- 역 시간표 (#3)

@@ -2,6 +2,7 @@
 T1 완료 조건 검사 — stations.json 이 제대로 만들어졌는지 확인
 
 실행 (backend 폴더에서):  python scripts/check_stations.py
+ODsay 역 ID는 비어 있어도 된다 (그 역을 처음 계산할 때 받음)
 모두 [통과]면 T1 완료 조건 충족
 """
 
@@ -47,9 +48,14 @@ def main():
     names = [s["name"] for s in stations]
     report(len(names) == len(set(names)), f"역 이름 중복 없음 (역 {len(names)}개)")
 
+    # ODsay 역 ID는 그 역을 처음 계산할 때 받으므로(route_service._station_odsay_ids) 비어 있어도 실패가 아님
     no_id = [f'{s["name"]} {line}' for s in stations for line in s["lines"]
              if not isinstance(s.get("odsayIds", {}).get(line), int)]
-    report(not no_id, "모든 노선에 ODsay 역 ID 있음" + (f" — 없음: {', '.join(no_id)}" if no_id else ""))
+    bad_id = [s["name"] for s in stations
+              if any(v is not None and not isinstance(v, int) for v in s.get("odsayIds", {}).values())]
+    report(not bad_id, "ODsay 역 ID 형식 (숫자 또는 비어 있음)" + (f" — 잘못됨: {', '.join(bad_id)}" if bad_id else ""))
+    total = sum(len(s["lines"]) for s in stations)
+    print(f"[안내] ODsay 역 ID 있음 {total - len(no_id)}/{total}개 노선 - 나머지는 처음 계산할 때 받음")
 
     for query, expected in SEARCH_CASES:
         found = [s["name"] for s in search(stations, query)]

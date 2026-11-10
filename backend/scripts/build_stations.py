@@ -18,9 +18,12 @@ stations.json 항목 모양 (화면·main.py가 쓰는 name/lines 형식을 그�
   }
 
 실행 방법 (backend 폴더에서)
-  1) backend/.env 파일에 ODSAY_API_KEY=발급받은키 를 적는다 (커밋 금지!)
-  2) python scripts/build_stations.py
-  3) python scripts/check_stations.py   ← 완료 조건 검사
+  기본 (ODsay 호출 0번, 역 ID는 계산할 때 받음 — route_service._station_odsay_ids):
+    python scripts/build_stations.py --source resources/전체역.csv --offline
+    python scripts/check_stations.py   ← 완료 조건 검사
+  ID까지 미리 다 받기 (역마다 ODsay 호출, 호출량 주의):
+    1) backend/.env 파일에 ODSAY_API_KEY=발급받은키 를 적는다 (커밋 금지!)
+    2) python scripts/build_stations.py --source resources/전체역.csv
 
 옵션
   --source 경로   다른 CSV 사용 (예: 서울 열린데이터광장에서 받은 전체 역 목록)
@@ -224,7 +227,10 @@ def build(source: Path, offline: bool):
     OUTPUT.write_text(json.dumps(stations, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     print(f"저장: {OUTPUT.relative_to(BACKEND_DIR)} — 역 {len(stations)}개, 노선 {len(pairs)}개")
-    if missing:
+    if missing and offline:
+        # 역 ID는 계산할 때 받는 방식이라(route_service._station_odsay_ids) 비어 있어도 된다
+        print(f"\n[안내] ODsay ID가 비어 있는 노선 {len(missing)}개 - 그 역을 처음 계산할 때 ODsay 역 검색으로 받아요.")
+    elif missing:
         print(f"\n[확인 필요] ODsay ID를 못 찾은 {len(missing)}개 (odsayIds 값이 null):")
         for m in missing:
             print("  -", m)

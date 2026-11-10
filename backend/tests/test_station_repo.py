@@ -16,7 +16,7 @@ def test_partial_name_finds_station():
 def test_suffix_and_spaces_are_ignored():
     assert names("홍대입구역") == ["홍대입구"]
     assert names("홍대 입구") == ["홍대입구"]
-    assert names("서울역") == ["서울역"]
+    assert names("서울역")[0] == "서울역"  # 서울대입구·서울숲 등도 나오지만 서울역이 맨 앞
 
 
 def test_alias_finds_station():
@@ -31,8 +31,12 @@ def test_unknown_or_empty_query_returns_nothing():
 
 
 def test_prefix_match_comes_first():
+    # 이름이 '대'로 시작하는 역(가나다순)이 먼저, 이름 중간에 '대'가 있는 역(예: 홍대입구)은 뒤에
     found = names("대")
-    assert found[:2] == ["대곡", "대화"]
+    starts = [n for n in found if n.startswith("대")]
+    assert found[:len(starts)] == sorted(starts)
+    assert {"대곡", "대화"} <= set(starts)
+    assert "홍대입구" in found[len(starts):]
 
 
 def test_result_keeps_screen_format():
