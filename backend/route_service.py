@@ -1,6 +1,6 @@
 # 실제 경로·시간표로 막차 조합 찾기 (T6) — main.py가 부르고, data·logic 계층을 이어 붙인다
 #
-# 흐름: 역 이름 → ODsay 역 ID(stations.json) → ODsay 경로(캐시만) → 구간별 시간표(CSV 또는 TAGO)
+# 흐름: 역 이름 → ODsay 역 ID(stations.json, 없으면 ODsay 역 검색으로 그때 받음) → ODsay 경로 → 구간별 시간표(CSV 또는 TAGO)
 #       → 중간 종착 열차 제외(train_filter) → 막차 조합(find_last_train_chain)
 #
 # ODsay는 역 쌍마다 처음 한 번만 부르고 응답을 resources/odsay_cache/subwayPath_*.json에 저장해 다시 쓴다.
@@ -14,11 +14,13 @@ from data import odsay_client, station_repo, timetable_repo
 from logic.reverse_calc import find_last_train_chain
 from logic.time_utils import to_minutes
 from logic.train_filter import filter_trains
+from scripts.build_stations import find_odsay_id, search_key, split_name  # 역 목록을 만들 때와 같은 기준으로 역 ID를 고른다
 
 DESTINATION_UNKNOWN = "행선지 정보 없음"
 WAY_CODE_TO_DIRECTION = {1: "U", 2: "D"}  # ODsay way_code → 시간표 상행/하행 (2026-11-04 대곡역으로 확인)
 
 _departures_cache: dict[tuple, list[dict]] = {}  # 서버가 켜져 있는 동안 같은 구간 시간표는 다시 받지 않는다
+_station_ids_cache: dict[str, list[int]] = {}     # 계산할 때 받은 역 ID (역 이름 → ID 목록)
 
 
 @dataclass
@@ -81,12 +83,19 @@ def _find_odsay_route(departure: str, arrival: str) -> dict | RouteResult:
     if not start or not end:
         return RouteResult(error="UNKNOWN_STATION", message=f"역 목록에 없는 역: {departure if not start else arrival}")
 
+    start_ids, end_ids = _station_odsay_ids(start), _station_odsay_ids(end)
+    for ids in (start_ids, end_ids):
+        if isinstance(ids, RouteResult):
+            return ids
+
     # 환승역은 노선마다 ODsay ID가 달라서, 저장된 경로가 있는 조합을 찾는다
-    pairs = [(s, e) for s in start["odsayIds"].values() for e in end["odsayIds"].values()]
-    if _odsay_cache_only():
-        pairs = [(s, e) for s, e in pairs
-                 if (odsay_client.DEFAULT_CACHE_DIR / f"subwayPath_{s}_{e}_sopt1.json").exists()]
-        if not pairs:
+    # (역 목록의 노선 순서가 바뀌어도 이미 받은 경로를 다시 쓰도록, 저장된 조합을 항상 먼저 쓴다)
+    pairs = [(s, e) for s in start_ids for e in end_ids]
+    cached = [(s, e) for s, e in pairs
+              if (odsay_client.DEFAULT_CACHE_DIR / f"subwayPath_{s}_{e}_sopt1.json").exists()]
+    if cached:
+        pairs = cached
+    elif _odsay_cache_only():
             return RouteResult(error="ROUTE_NOT_CACHED",
                                message=f"{departure}→{arrival} 경로가 저장돼 있지 않습니다 (ODsay 호출 꺼 둠)")
 
@@ -94,6 +103,47 @@ def _find_odsay_route(departure: str, arrival: str) -> dict | RouteResult:
     if not result["ok"]:
         return RouteResult(error="ROUTE_FAILED", message=result.get("message", ""))
     return result
+
+
+def _station_odsay_ids(station: dict) -> list[int] | RouteResult:
+    """역의 ODsay ID 목록. 역 목록(stations.json)에 ID가 하나도 없으면 그때 ODsay 역 검색으로 받는다.
+
+    역 목록은 CSV에서 이름·노선만 넣어 만들고(ODsay 호출 0번), ID는 실제로 계산하는 역만 받는다.
+    받은 검색 결과는 odsay_cache/searchStation/에 저장되고, 서버가 켜져 있는 동안은 메모리에도 둔다.
+    ID가 하나라도 있으면 경로 검색에는 충분하므로 역 검색을 부르지 않는다.
+    """
+    name = station["name"]
+    ids = [i for i in station["odsayIds"].values() if isinstance(i, int)]
+    if ids:
+        return ids
+    if name in _station_ids_cache:
+        return _station_ids_cache[name]
+
+    if _odsay_cache_only() and not odsay_client.search_station_cache_file(name).exists():
+        return RouteResult(error="ROUTE_NOT_CACHED",
+                           message=f"{name}역 ID가 저장돼 있지 않습니다 (ODsay 호출 꺼 둠)")
+
+    res = odsay_client.search_station(name)
+    if not res["ok"]:
+        return RouteResult(error="ROUTE_FAILED", message=f"{name}역 ID 조회 실패: {res.get('message', '')}")
+
+    found = [find_odsay_id(res["raw"], name, line) for line in station["lines"]]
+    ids = [i for i in found if i is not None]
+    if not ids:
+        # 노선 이름 표기가 ODsay와 달라도(예: '의정부경전철') 역 이름이 같으면 그 역으로 본다
+        ids = _ids_by_name_only(res["raw"], name)
+    if not ids:
+        return RouteResult(error="ROUTE_FAILED",
+                           message=f"ODsay에서 {name}역({', '.join(station['lines'])})을 찾지 못했습니다")
+    _station_ids_cache[name] = ids
+    return ids
+
+
+def _ids_by_name_only(raw: dict, name: str) -> list[int]:
+    want = search_key(split_name(name)[0])
+    stations = (raw.get("result") or {}).get("station") or []
+    return [int(st["stationID"]) for st in stations
+            if search_key(split_name(str(st.get("stationName", "")))[0]) == want]
 
 
 def _odsay_cache_only() -> bool:

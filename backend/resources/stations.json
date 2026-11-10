@@ -1,15 +1,574 @@
 [
   {
-    "name": "강남",
+    "name": "4.19민주묘지",
     "lines": [
-      "2호선",
-      "신분당선"
+      "우이신설선"
     ],
     "odsayIds": {
-      "2호선": 222,
-      "신분당선": 1910
+      "우이신설선": null
+    },
+    "searchKey": "419민주묘지",
+    "aliases": []
+  },
+  {
+    "name": "가능",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "가능",
+    "aliases": []
+  },
+  {
+    "name": "가락시장",
+    "lines": [
+      "3호선",
+      "8호선"
+    ],
+    "odsayIds": {
+      "3호선": null,
+      "8호선": null
+    },
+    "searchKey": "가락시장",
+    "aliases": []
+  },
+  {
+    "name": "가산디지털단지",
+    "lines": [
+      "7호선",
+      "1호선"
+    ],
+    "odsayIds": {
+      "7호선": null,
+      "1호선": null
+    },
+    "searchKey": "가산디지털단지",
+    "aliases": []
+  },
+  {
+    "name": "가양",
+    "lines": [
+      "9호선"
+    ],
+    "odsayIds": {
+      "9호선": null
+    },
+    "searchKey": "가양",
+    "aliases": []
+  },
+  {
+    "name": "가오리",
+    "lines": [
+      "우이신설선"
+    ],
+    "odsayIds": {
+      "우이신설선": null
+    },
+    "searchKey": "가오리",
+    "aliases": []
+  },
+  {
+    "name": "가재울",
+    "lines": [
+      "인천2호선"
+    ],
+    "odsayIds": {
+      "인천2호선": null
+    },
+    "searchKey": "가재울",
+    "aliases": []
+  },
+  {
+    "name": "가정",
+    "lines": [
+      "인천2호선"
+    ],
+    "odsayIds": {
+      "인천2호선": null
+    },
+    "searchKey": "가정",
+    "aliases": [
+      "루원시티"
+    ]
+  },
+  {
+    "name": "가정중앙시장",
+    "lines": [
+      "인천2호선"
+    ],
+    "odsayIds": {
+      "인천2호선": null
+    },
+    "searchKey": "가정중앙시장",
+    "aliases": []
+  },
+  {
+    "name": "가좌",
+    "lines": [
+      "경의중앙선"
+    ],
+    "odsayIds": {
+      "경의중앙선": null
+    },
+    "searchKey": "가좌",
+    "aliases": []
+  },
+  {
+    "name": "가천대",
+    "lines": [
+      "수인분당선"
+    ],
+    "odsayIds": {
+      "수인분당선": null
+    },
+    "searchKey": "가천대",
+    "aliases": []
+  },
+  {
+    "name": "가평",
+    "lines": [
+      "경춘선"
+    ],
+    "odsayIds": {
+      "경춘선": null
+    },
+    "searchKey": "가평",
+    "aliases": []
+  },
+  {
+    "name": "간석",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "간석",
+    "aliases": []
+  },
+  {
+    "name": "간석오거리",
+    "lines": [
+      "인천1호선"
+    ],
+    "odsayIds": {
+      "인천1호선": null
+    },
+    "searchKey": "간석오거리",
+    "aliases": []
+  },
+  {
+    "name": "갈매",
+    "lines": [
+      "경춘선"
+    ],
+    "odsayIds": {
+      "경춘선": null
+    },
+    "searchKey": "갈매",
+    "aliases": []
+  },
+  {
+    "name": "갈산",
+    "lines": [
+      "인천1호선"
+    ],
+    "odsayIds": {
+      "인천1호선": null
+    },
+    "searchKey": "갈산",
+    "aliases": []
+  },
+  {
+    "name": "강남",
+    "lines": [
+      "신분당선",
+      "2호선"
+    ],
+    "odsayIds": {
+      "신분당선": 1910,
+      "2호선": 222
     },
     "searchKey": "강남",
+    "aliases": []
+  },
+  {
+    "name": "강남구청",
+    "lines": [
+      "7호선",
+      "수인분당선"
+    ],
+    "odsayIds": {
+      "7호선": null,
+      "수인분당선": null
+    },
+    "searchKey": "강남구청",
+    "aliases": []
+  },
+  {
+    "name": "강남대",
+    "lines": [
+      "에버라인"
+    ],
+    "odsayIds": {
+      "에버라인": null
+    },
+    "searchKey": "강남대",
+    "aliases": []
+  },
+  {
+    "name": "강동",
+    "lines": [
+      "5호선"
+    ],
+    "odsayIds": {
+      "5호선": null
+    },
+    "searchKey": "강동",
+    "aliases": []
+  },
+  {
+    "name": "강동구청",
+    "lines": [
+      "8호선"
+    ],
+    "odsayIds": {
+      "8호선": null
+    },
+    "searchKey": "강동구청",
+    "aliases": []
+  },
+  {
+    "name": "강매",
+    "lines": [
+      "경의중앙선"
+    ],
+    "odsayIds": {
+      "경의중앙선": null
+    },
+    "searchKey": "강매",
+    "aliases": []
+  },
+  {
+    "name": "강변",
+    "lines": [
+      "2호선"
+    ],
+    "odsayIds": {
+      "2호선": null
+    },
+    "searchKey": "강변",
+    "aliases": [
+      "동서울터미널"
+    ]
+  },
+  {
+    "name": "강일",
+    "lines": [
+      "5호선"
+    ],
+    "odsayIds": {
+      "5호선": null
+    },
+    "searchKey": "강일",
+    "aliases": []
+  },
+  {
+    "name": "강촌",
+    "lines": [
+      "경춘선"
+    ],
+    "odsayIds": {
+      "경춘선": null
+    },
+    "searchKey": "강촌",
+    "aliases": []
+  },
+  {
+    "name": "개롱",
+    "lines": [
+      "5호선"
+    ],
+    "odsayIds": {
+      "5호선": null
+    },
+    "searchKey": "개롱",
+    "aliases": []
+  },
+  {
+    "name": "개봉",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "개봉",
+    "aliases": []
+  },
+  {
+    "name": "개포동",
+    "lines": [
+      "수인분당선"
+    ],
+    "odsayIds": {
+      "수인분당선": null
+    },
+    "searchKey": "개포동",
+    "aliases": []
+  },
+  {
+    "name": "개화",
+    "lines": [
+      "9호선"
+    ],
+    "odsayIds": {
+      "9호선": null
+    },
+    "searchKey": "개화",
+    "aliases": []
+  },
+  {
+    "name": "개화산",
+    "lines": [
+      "5호선"
+    ],
+    "odsayIds": {
+      "5호선": null
+    },
+    "searchKey": "개화산",
+    "aliases": []
+  },
+  {
+    "name": "거여",
+    "lines": [
+      "5호선"
+    ],
+    "odsayIds": {
+      "5호선": null
+    },
+    "searchKey": "거여",
+    "aliases": []
+  },
+  {
+    "name": "건대입구",
+    "lines": [
+      "2호선",
+      "7호선"
+    ],
+    "odsayIds": {
+      "2호선": null,
+      "7호선": null
+    },
+    "searchKey": "건대입구",
+    "aliases": []
+  },
+  {
+    "name": "걸포북변",
+    "lines": [
+      "김포골드라인"
+    ],
+    "odsayIds": {
+      "김포골드라인": null
+    },
+    "searchKey": "걸포북변",
+    "aliases": []
+  },
+  {
+    "name": "검단사거리",
+    "lines": [
+      "인천2호선"
+    ],
+    "odsayIds": {
+      "인천2호선": null
+    },
+    "searchKey": "검단사거리",
+    "aliases": []
+  },
+  {
+    "name": "검단오류",
+    "lines": [
+      "인천2호선"
+    ],
+    "odsayIds": {
+      "인천2호선": null
+    },
+    "searchKey": "검단오류",
+    "aliases": []
+  },
+  {
+    "name": "검단호수공원",
+    "lines": [
+      "인천1호선"
+    ],
+    "odsayIds": {
+      "인천1호선": null
+    },
+    "searchKey": "검단호수공원",
+    "aliases": []
+  },
+  {
+    "name": "검바위",
+    "lines": [
+      "인천2호선"
+    ],
+    "odsayIds": {
+      "인천2호선": null
+    },
+    "searchKey": "검바위",
+    "aliases": []
+  },
+  {
+    "name": "검암",
+    "lines": [
+      "공항철도",
+      "인천2호선"
+    ],
+    "odsayIds": {
+      "공항철도": null,
+      "인천2호선": null
+    },
+    "searchKey": "검암",
+    "aliases": []
+  },
+  {
+    "name": "경기광주",
+    "lines": [
+      "경강선"
+    ],
+    "odsayIds": {
+      "경강선": null
+    },
+    "searchKey": "경기광주",
+    "aliases": []
+  },
+  {
+    "name": "경기도청북부청사",
+    "lines": [
+      "의정부경전철"
+    ],
+    "odsayIds": {
+      "의정부경전철": null
+    },
+    "searchKey": "경기도청북부청사",
+    "aliases": []
+  },
+  {
+    "name": "경마공원",
+    "lines": [
+      "4호선"
+    ],
+    "odsayIds": {
+      "4호선": null
+    },
+    "searchKey": "경마공원",
+    "aliases": []
+  },
+  {
+    "name": "경복궁",
+    "lines": [
+      "3호선"
+    ],
+    "odsayIds": {
+      "3호선": null
+    },
+    "searchKey": "경복궁",
+    "aliases": [
+      "정부서울청사"
+    ]
+  },
+  {
+    "name": "경인교대입구",
+    "lines": [
+      "인천1호선"
+    ],
+    "odsayIds": {
+      "인천1호선": null
+    },
+    "searchKey": "경인교대입구",
+    "aliases": []
+  },
+  {
+    "name": "경전철의정부",
+    "lines": [
+      "의정부경전철"
+    ],
+    "odsayIds": {
+      "의정부경전철": null
+    },
+    "searchKey": "경전철의정부",
+    "aliases": []
+  },
+  {
+    "name": "경찰병원",
+    "lines": [
+      "3호선"
+    ],
+    "odsayIds": {
+      "3호선": null
+    },
+    "searchKey": "경찰병원",
+    "aliases": []
+  },
+  {
+    "name": "계산",
+    "lines": [
+      "인천1호선"
+    ],
+    "odsayIds": {
+      "인천1호선": null
+    },
+    "searchKey": "계산",
+    "aliases": []
+  },
+  {
+    "name": "계양",
+    "lines": [
+      "공항철도",
+      "인천1호선"
+    ],
+    "odsayIds": {
+      "공항철도": null,
+      "인천1호선": null
+    },
+    "searchKey": "계양",
+    "aliases": []
+  },
+  {
+    "name": "고덕",
+    "lines": [
+      "5호선"
+    ],
+    "odsayIds": {
+      "5호선": null
+    },
+    "searchKey": "고덕",
+    "aliases": []
+  },
+  {
+    "name": "고려대",
+    "lines": [
+      "6호선"
+    ],
+    "odsayIds": {
+      "6호선": null
+    },
+    "searchKey": "고려대",
+    "aliases": [
+      "종암"
+    ]
+  },
+  {
+    "name": "고색",
+    "lines": [
+      "수인분당선"
+    ],
+    "odsayIds": {
+      "수인분당선": null
+    },
+    "searchKey": "고색",
     "aliases": []
   },
   {
@@ -30,6 +589,394 @@
     ]
   },
   {
+    "name": "고잔",
+    "lines": [
+      "수인분당선",
+      "4호선"
+    ],
+    "odsayIds": {
+      "수인분당선": null,
+      "4호선": null
+    },
+    "searchKey": "고잔",
+    "aliases": []
+  },
+  {
+    "name": "고진",
+    "lines": [
+      "에버라인"
+    ],
+    "odsayIds": {
+      "에버라인": null
+    },
+    "searchKey": "고진",
+    "aliases": []
+  },
+  {
+    "name": "고촌",
+    "lines": [
+      "김포골드라인"
+    ],
+    "odsayIds": {
+      "김포골드라인": null
+    },
+    "searchKey": "고촌",
+    "aliases": []
+  },
+  {
+    "name": "곡산",
+    "lines": [
+      "경의중앙선",
+      "서해선"
+    ],
+    "odsayIds": {
+      "경의중앙선": null,
+      "서해선": null
+    },
+    "searchKey": "곡산",
+    "aliases": []
+  },
+  {
+    "name": "곤제",
+    "lines": [
+      "의정부경전철"
+    ],
+    "odsayIds": {
+      "의정부경전철": null
+    },
+    "searchKey": "곤제",
+    "aliases": []
+  },
+  {
+    "name": "곤지암",
+    "lines": [
+      "경강선"
+    ],
+    "odsayIds": {
+      "경강선": null
+    },
+    "searchKey": "곤지암",
+    "aliases": []
+  },
+  {
+    "name": "공덕",
+    "lines": [
+      "공항철도",
+      "5호선",
+      "6호선",
+      "경의중앙선"
+    ],
+    "odsayIds": {
+      "공항철도": null,
+      "5호선": null,
+      "6호선": null,
+      "경의중앙선": null
+    },
+    "searchKey": "공덕",
+    "aliases": []
+  },
+  {
+    "name": "공릉",
+    "lines": [
+      "7호선"
+    ],
+    "odsayIds": {
+      "7호선": null
+    },
+    "searchKey": "공릉",
+    "aliases": [
+      "서울과학기술대"
+    ]
+  },
+  {
+    "name": "공항시장",
+    "lines": [
+      "9호선"
+    ],
+    "odsayIds": {
+      "9호선": null
+    },
+    "searchKey": "공항시장",
+    "aliases": []
+  },
+  {
+    "name": "공항화물청사",
+    "lines": [
+      "공항철도"
+    ],
+    "odsayIds": {
+      "공항철도": null
+    },
+    "searchKey": "공항화물청사",
+    "aliases": []
+  },
+  {
+    "name": "과천",
+    "lines": [
+      "4호선"
+    ],
+    "odsayIds": {
+      "4호선": null
+    },
+    "searchKey": "과천",
+    "aliases": []
+  },
+  {
+    "name": "관악",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "관악",
+    "aliases": []
+  },
+  {
+    "name": "관악산",
+    "lines": [
+      "신림선"
+    ],
+    "odsayIds": {
+      "신림선": null
+    },
+    "searchKey": "관악산",
+    "aliases": []
+  },
+  {
+    "name": "광교",
+    "lines": [
+      "신분당선"
+    ],
+    "odsayIds": {
+      "신분당선": null
+    },
+    "searchKey": "광교",
+    "aliases": [
+      "경기대"
+    ]
+  },
+  {
+    "name": "광교중앙",
+    "lines": [
+      "신분당선"
+    ],
+    "odsayIds": {
+      "신분당선": null
+    },
+    "searchKey": "광교중앙",
+    "aliases": [
+      "아주대"
+    ]
+  },
+  {
+    "name": "광나루",
+    "lines": [
+      "5호선"
+    ],
+    "odsayIds": {
+      "5호선": null
+    },
+    "searchKey": "광나루",
+    "aliases": [
+      "장신대"
+    ]
+  },
+  {
+    "name": "광명",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "광명",
+    "aliases": []
+  },
+  {
+    "name": "광명사거리",
+    "lines": [
+      "7호선"
+    ],
+    "odsayIds": {
+      "7호선": null
+    },
+    "searchKey": "광명사거리",
+    "aliases": []
+  },
+  {
+    "name": "광운대",
+    "lines": [
+      "1호선",
+      "경의중앙선",
+      "경춘선"
+    ],
+    "odsayIds": {
+      "1호선": null,
+      "경의중앙선": null,
+      "경춘선": null
+    },
+    "searchKey": "광운대",
+    "aliases": []
+  },
+  {
+    "name": "광화문",
+    "lines": [
+      "5호선"
+    ],
+    "odsayIds": {
+      "5호선": null
+    },
+    "searchKey": "광화문",
+    "aliases": [
+      "세종문화회관"
+    ]
+  },
+  {
+    "name": "광흥창",
+    "lines": [
+      "6호선"
+    ],
+    "odsayIds": {
+      "6호선": null
+    },
+    "searchKey": "광흥창",
+    "aliases": [
+      "서강"
+    ]
+  },
+  {
+    "name": "교대",
+    "lines": [
+      "2호선",
+      "3호선"
+    ],
+    "odsayIds": {
+      "2호선": null,
+      "3호선": null
+    },
+    "searchKey": "교대",
+    "aliases": [
+      "법원·검찰청"
+    ]
+  },
+  {
+    "name": "구래",
+    "lines": [
+      "김포골드라인"
+    ],
+    "odsayIds": {
+      "김포골드라인": null
+    },
+    "searchKey": "구래",
+    "aliases": []
+  },
+  {
+    "name": "구로",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "구로",
+    "aliases": []
+  },
+  {
+    "name": "구로디지털단지",
+    "lines": [
+      "2호선"
+    ],
+    "odsayIds": {
+      "2호선": null
+    },
+    "searchKey": "구로디지털단지",
+    "aliases": []
+  },
+  {
+    "name": "구룡",
+    "lines": [
+      "수인분당선"
+    ],
+    "odsayIds": {
+      "수인분당선": null
+    },
+    "searchKey": "구룡",
+    "aliases": []
+  },
+  {
+    "name": "구리",
+    "lines": [
+      "8호선",
+      "경의중앙선"
+    ],
+    "odsayIds": {
+      "8호선": null,
+      "경의중앙선": null
+    },
+    "searchKey": "구리",
+    "aliases": [
+      "구리전통시장"
+    ]
+  },
+  {
+    "name": "구반포",
+    "lines": [
+      "9호선"
+    ],
+    "odsayIds": {
+      "9호선": null
+    },
+    "searchKey": "구반포",
+    "aliases": []
+  },
+  {
+    "name": "구산",
+    "lines": [
+      "6호선"
+    ],
+    "odsayIds": {
+      "6호선": null
+    },
+    "searchKey": "구산",
+    "aliases": []
+  },
+  {
+    "name": "구성",
+    "lines": [
+      "수인분당선"
+    ],
+    "odsayIds": {
+      "수인분당선": null
+    },
+    "searchKey": "구성",
+    "aliases": []
+  },
+  {
+    "name": "구의",
+    "lines": [
+      "2호선"
+    ],
+    "odsayIds": {
+      "2호선": null
+    },
+    "searchKey": "구의",
+    "aliases": [
+      "광진구청"
+    ]
+  },
+  {
+    "name": "구일",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "구일",
+    "aliases": []
+  },
+  {
     "name": "구파발",
     "lines": [
       "3호선"
@@ -41,16 +988,252 @@
     "aliases": []
   },
   {
-    "name": "김포공항",
+    "name": "국수",
     "lines": [
-      "5호선",
-      "9호선",
-      "공항철도"
+      "경의중앙선"
     ],
     "odsayIds": {
+      "경의중앙선": null
+    },
+    "searchKey": "국수",
+    "aliases": []
+  },
+  {
+    "name": "국제업무지구",
+    "lines": [
+      "인천1호선"
+    ],
+    "odsayIds": {
+      "인천1호선": null
+    },
+    "searchKey": "국제업무지구",
+    "aliases": []
+  },
+  {
+    "name": "국회의사당",
+    "lines": [
+      "9호선"
+    ],
+    "odsayIds": {
+      "9호선": null
+    },
+    "searchKey": "국회의사당",
+    "aliases": []
+  },
+  {
+    "name": "군자",
+    "lines": [
+      "5호선",
+      "7호선"
+    ],
+    "odsayIds": {
+      "5호선": null,
+      "7호선": null
+    },
+    "searchKey": "군자",
+    "aliases": [
+      "능동"
+    ]
+  },
+  {
+    "name": "군포",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "군포",
+    "aliases": []
+  },
+  {
+    "name": "굴봉산",
+    "lines": [
+      "경춘선"
+    ],
+    "odsayIds": {
+      "경춘선": null
+    },
+    "searchKey": "굴봉산",
+    "aliases": []
+  },
+  {
+    "name": "굴포천",
+    "lines": [
+      "7호선"
+    ],
+    "odsayIds": {
+      "7호선": null
+    },
+    "searchKey": "굴포천",
+    "aliases": []
+  },
+  {
+    "name": "굽은다리",
+    "lines": [
+      "5호선"
+    ],
+    "odsayIds": {
+      "5호선": null
+    },
+    "searchKey": "굽은다리",
+    "aliases": [
+      "강동구민회관앞"
+    ]
+  },
+  {
+    "name": "귤현",
+    "lines": [
+      "인천1호선"
+    ],
+    "odsayIds": {
+      "인천1호선": null
+    },
+    "searchKey": "귤현",
+    "aliases": []
+  },
+  {
+    "name": "금곡",
+    "lines": [
+      "경춘선"
+    ],
+    "odsayIds": {
+      "경춘선": null
+    },
+    "searchKey": "금곡",
+    "aliases": []
+  },
+  {
+    "name": "금릉",
+    "lines": [
+      "경의중앙선"
+    ],
+    "odsayIds": {
+      "경의중앙선": null
+    },
+    "searchKey": "금릉",
+    "aliases": []
+  },
+  {
+    "name": "금정",
+    "lines": [
+      "1호선",
+      "4호선"
+    ],
+    "odsayIds": {
+      "1호선": null,
+      "4호선": null
+    },
+    "searchKey": "금정",
+    "aliases": []
+  },
+  {
+    "name": "금천구청",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "금천구청",
+    "aliases": []
+  },
+  {
+    "name": "금촌",
+    "lines": [
+      "경의중앙선"
+    ],
+    "odsayIds": {
+      "경의중앙선": null
+    },
+    "searchKey": "금촌",
+    "aliases": []
+  },
+  {
+    "name": "금호",
+    "lines": [
+      "3호선"
+    ],
+    "odsayIds": {
+      "3호선": null
+    },
+    "searchKey": "금호",
+    "aliases": []
+  },
+  {
+    "name": "기흥",
+    "lines": [
+      "에버라인",
+      "수인분당선"
+    ],
+    "odsayIds": {
+      "에버라인": null,
+      "수인분당선": null
+    },
+    "searchKey": "기흥",
+    "aliases": [
+      "백남준아트센터"
+    ]
+  },
+  {
+    "name": "길동",
+    "lines": [
+      "5호선"
+    ],
+    "odsayIds": {
+      "5호선": null
+    },
+    "searchKey": "길동",
+    "aliases": []
+  },
+  {
+    "name": "길음",
+    "lines": [
+      "4호선"
+    ],
+    "odsayIds": {
+      "4호선": null
+    },
+    "searchKey": "길음",
+    "aliases": []
+  },
+  {
+    "name": "김량장",
+    "lines": [
+      "에버라인"
+    ],
+    "odsayIds": {
+      "에버라인": null
+    },
+    "searchKey": "김량장",
+    "aliases": []
+  },
+  {
+    "name": "김유정",
+    "lines": [
+      "경춘선"
+    ],
+    "odsayIds": {
+      "경춘선": null
+    },
+    "searchKey": "김유정",
+    "aliases": []
+  },
+  {
+    "name": "김포공항",
+    "lines": [
+      "공항철도",
+      "김포골드라인",
+      "5호선",
+      "9호선",
+      "서해선"
+    ],
+    "odsayIds": {
+      "공항철도": 4005,
+      "김포골드라인": 11520,
       "5호선": 512,
       "9호선": 902,
-      "공항철도": 4005
+      "서해선": 11418
     },
     "searchKey": "김포공항",
     "aliases": [
@@ -58,16 +1241,484 @@
     ]
   },
   {
-    "name": "대곡",
+    "name": "까치산",
     "lines": [
-      "3호선",
-      "경의중앙선"
+      "5호선"
     ],
     "odsayIds": {
-      "3호선": 315,
-      "경의중앙선": 1618
+      "5호선": null
+    },
+    "searchKey": "까치산",
+    "aliases": []
+  },
+  {
+    "name": "까치울",
+    "lines": [
+      "7호선"
+    ],
+    "odsayIds": {
+      "7호선": null
+    },
+    "searchKey": "까치울",
+    "aliases": []
+  },
+  {
+    "name": "낙성대",
+    "lines": [
+      "2호선"
+    ],
+    "odsayIds": {
+      "2호선": null
+    },
+    "searchKey": "낙성대",
+    "aliases": [
+      "강감찬"
+    ]
+  },
+  {
+    "name": "남구로",
+    "lines": [
+      "7호선"
+    ],
+    "odsayIds": {
+      "7호선": null
+    },
+    "searchKey": "남구로",
+    "aliases": []
+  },
+  {
+    "name": "남동구청",
+    "lines": [
+      "인천2호선"
+    ],
+    "odsayIds": {
+      "인천2호선": null
+    },
+    "searchKey": "남동구청",
+    "aliases": []
+  },
+  {
+    "name": "남동인더스파크",
+    "lines": [
+      "수인분당선"
+    ],
+    "odsayIds": {
+      "수인분당선": null
+    },
+    "searchKey": "남동인더스파크",
+    "aliases": []
+  },
+  {
+    "name": "남부터미널",
+    "lines": [
+      "3호선"
+    ],
+    "odsayIds": {
+      "3호선": null
+    },
+    "searchKey": "남부터미널",
+    "aliases": [
+      "예술의전당"
+    ]
+  },
+  {
+    "name": "남성",
+    "lines": [
+      "7호선"
+    ],
+    "odsayIds": {
+      "7호선": null
+    },
+    "searchKey": "남성",
+    "aliases": []
+  },
+  {
+    "name": "남영",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "남영",
+    "aliases": []
+  },
+  {
+    "name": "남위례",
+    "lines": [
+      "8호선"
+    ],
+    "odsayIds": {
+      "8호선": null
+    },
+    "searchKey": "남위례",
+    "aliases": []
+  },
+  {
+    "name": "남춘천",
+    "lines": [
+      "경춘선"
+    ],
+    "odsayIds": {
+      "경춘선": null
+    },
+    "searchKey": "남춘천",
+    "aliases": []
+  },
+  {
+    "name": "남태령",
+    "lines": [
+      "4호선"
+    ],
+    "odsayIds": {
+      "4호선": null
+    },
+    "searchKey": "남태령",
+    "aliases": []
+  },
+  {
+    "name": "남한산성입구",
+    "lines": [
+      "8호선"
+    ],
+    "odsayIds": {
+      "8호선": null
+    },
+    "searchKey": "남한산성입구",
+    "aliases": [
+      "성남법원·검찰청"
+    ]
+  },
+  {
+    "name": "내방",
+    "lines": [
+      "7호선"
+    ],
+    "odsayIds": {
+      "7호선": null
+    },
+    "searchKey": "내방",
+    "aliases": []
+  },
+  {
+    "name": "노들",
+    "lines": [
+      "9호선"
+    ],
+    "odsayIds": {
+      "9호선": null
+    },
+    "searchKey": "노들",
+    "aliases": []
+  },
+  {
+    "name": "노량진",
+    "lines": [
+      "9호선",
+      "1호선"
+    ],
+    "odsayIds": {
+      "9호선": null,
+      "1호선": null
+    },
+    "searchKey": "노량진",
+    "aliases": []
+  },
+  {
+    "name": "노원",
+    "lines": [
+      "4호선",
+      "7호선"
+    ],
+    "odsayIds": {
+      "4호선": null,
+      "7호선": null
+    },
+    "searchKey": "노원",
+    "aliases": []
+  },
+  {
+    "name": "녹번",
+    "lines": [
+      "3호선"
+    ],
+    "odsayIds": {
+      "3호선": null
+    },
+    "searchKey": "녹번",
+    "aliases": []
+  },
+  {
+    "name": "녹사평",
+    "lines": [
+      "6호선"
+    ],
+    "odsayIds": {
+      "6호선": null
+    },
+    "searchKey": "녹사평",
+    "aliases": [
+      "용산구청"
+    ]
+  },
+  {
+    "name": "녹양",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "녹양",
+    "aliases": []
+  },
+  {
+    "name": "녹천",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "녹천",
+    "aliases": []
+  },
+  {
+    "name": "논현",
+    "lines": [
+      "신분당선",
+      "7호선"
+    ],
+    "odsayIds": {
+      "신분당선": null,
+      "7호선": null
+    },
+    "searchKey": "논현",
+    "aliases": []
+  },
+  {
+    "name": "능곡",
+    "lines": [
+      "경의중앙선",
+      "서해선"
+    ],
+    "odsayIds": {
+      "경의중앙선": null,
+      "서해선": null
+    },
+    "searchKey": "능곡",
+    "aliases": []
+  },
+  {
+    "name": "능길",
+    "lines": [
+      "수인분당선",
+      "4호선"
+    ],
+    "odsayIds": {
+      "수인분당선": null,
+      "4호선": null
+    },
+    "searchKey": "능길",
+    "aliases": []
+  },
+  {
+    "name": "다산",
+    "lines": [
+      "8호선"
+    ],
+    "odsayIds": {
+      "8호선": null
+    },
+    "searchKey": "다산",
+    "aliases": []
+  },
+  {
+    "name": "단대오거리",
+    "lines": [
+      "8호선"
+    ],
+    "odsayIds": {
+      "8호선": null
+    },
+    "searchKey": "단대오거리",
+    "aliases": []
+  },
+  {
+    "name": "달미",
+    "lines": [
+      "서해선"
+    ],
+    "odsayIds": {
+      "서해선": null
+    },
+    "searchKey": "달미",
+    "aliases": []
+  },
+  {
+    "name": "달월",
+    "lines": [
+      "수인분당선"
+    ],
+    "odsayIds": {
+      "수인분당선": null
+    },
+    "searchKey": "달월",
+    "aliases": []
+  },
+  {
+    "name": "답십리",
+    "lines": [
+      "5호선"
+    ],
+    "odsayIds": {
+      "5호선": null
+    },
+    "searchKey": "답십리",
+    "aliases": []
+  },
+  {
+    "name": "당곡",
+    "lines": [
+      "신림선"
+    ],
+    "odsayIds": {
+      "신림선": null
+    },
+    "searchKey": "당곡",
+    "aliases": []
+  },
+  {
+    "name": "당산",
+    "lines": [
+      "2호선",
+      "9호선"
+    ],
+    "odsayIds": {
+      "2호선": null,
+      "9호선": null
+    },
+    "searchKey": "당산",
+    "aliases": []
+  },
+  {
+    "name": "당정",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "당정",
+    "aliases": []
+  },
+  {
+    "name": "대곡",
+    "lines": [
+      "경의중앙선",
+      "서해선",
+      "3호선"
+    ],
+    "odsayIds": {
+      "경의중앙선": 1618,
+      "서해선": 11416,
+      "3호선": 315
     },
     "searchKey": "대곡",
+    "aliases": []
+  },
+  {
+    "name": "대공원",
+    "lines": [
+      "4호선"
+    ],
+    "odsayIds": {
+      "4호선": null
+    },
+    "searchKey": "대공원",
+    "aliases": []
+  },
+  {
+    "name": "대림",
+    "lines": [
+      "2호선",
+      "7호선"
+    ],
+    "odsayIds": {
+      "2호선": null,
+      "7호선": null
+    },
+    "searchKey": "대림",
+    "aliases": [
+      "구로구청"
+    ]
+  },
+  {
+    "name": "대모산입구",
+    "lines": [
+      "수인분당선"
+    ],
+    "odsayIds": {
+      "수인분당선": null
+    },
+    "searchKey": "대모산입구",
+    "aliases": []
+  },
+  {
+    "name": "대방",
+    "lines": [
+      "신림선",
+      "1호선"
+    ],
+    "odsayIds": {
+      "신림선": null,
+      "1호선": null
+    },
+    "searchKey": "대방",
+    "aliases": []
+  },
+  {
+    "name": "대성리",
+    "lines": [
+      "경춘선"
+    ],
+    "odsayIds": {
+      "경춘선": null
+    },
+    "searchKey": "대성리",
+    "aliases": []
+  },
+  {
+    "name": "대야미",
+    "lines": [
+      "4호선"
+    ],
+    "odsayIds": {
+      "4호선": null
+    },
+    "searchKey": "대야미",
+    "aliases": []
+  },
+  {
+    "name": "대청",
+    "lines": [
+      "3호선"
+    ],
+    "odsayIds": {
+      "3호선": null
+    },
+    "searchKey": "대청",
+    "aliases": []
+  },
+  {
+    "name": "대치",
+    "lines": [
+      "3호선"
+    ],
+    "odsayIds": {
+      "3호선": null
+    },
+    "searchKey": "대치",
     "aliases": []
   },
   {
@@ -79,6 +1730,1430 @@
       "3호선": 310
     },
     "searchKey": "대화",
+    "aliases": []
+  },
+  {
+    "name": "대흥",
+    "lines": [
+      "6호선"
+    ],
+    "odsayIds": {
+      "6호선": null
+    },
+    "searchKey": "대흥",
+    "aliases": [
+      "서강대앞"
+    ]
+  },
+  {
+    "name": "덕계",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "덕계",
+    "aliases": []
+  },
+  {
+    "name": "덕소",
+    "lines": [
+      "경의중앙선"
+    ],
+    "odsayIds": {
+      "경의중앙선": null
+    },
+    "searchKey": "덕소",
+    "aliases": []
+  },
+  {
+    "name": "덕정",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "덕정",
+    "aliases": []
+  },
+  {
+    "name": "도곡",
+    "lines": [
+      "3호선",
+      "수인분당선"
+    ],
+    "odsayIds": {
+      "3호선": null,
+      "수인분당선": null
+    },
+    "searchKey": "도곡",
+    "aliases": []
+  },
+  {
+    "name": "도농",
+    "lines": [
+      "경의중앙선"
+    ],
+    "odsayIds": {
+      "경의중앙선": null
+    },
+    "searchKey": "도농",
+    "aliases": []
+  },
+  {
+    "name": "도림천",
+    "lines": [
+      "2호선"
+    ],
+    "odsayIds": {
+      "2호선": null
+    },
+    "searchKey": "도림천",
+    "aliases": []
+  },
+  {
+    "name": "도봉",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "도봉",
+    "aliases": []
+  },
+  {
+    "name": "도봉산",
+    "lines": [
+      "7호선",
+      "1호선"
+    ],
+    "odsayIds": {
+      "7호선": null,
+      "1호선": null
+    },
+    "searchKey": "도봉산",
+    "aliases": []
+  },
+  {
+    "name": "도심",
+    "lines": [
+      "경의중앙선"
+    ],
+    "odsayIds": {
+      "경의중앙선": null
+    },
+    "searchKey": "도심",
+    "aliases": []
+  },
+  {
+    "name": "도원",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "도원",
+    "aliases": []
+  },
+  {
+    "name": "도화",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "도화",
+    "aliases": []
+  },
+  {
+    "name": "독립문",
+    "lines": [
+      "3호선"
+    ],
+    "odsayIds": {
+      "3호선": null
+    },
+    "searchKey": "독립문",
+    "aliases": []
+  },
+  {
+    "name": "독바위",
+    "lines": [
+      "6호선"
+    ],
+    "odsayIds": {
+      "6호선": null
+    },
+    "searchKey": "독바위",
+    "aliases": []
+  },
+  {
+    "name": "독산",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "독산",
+    "aliases": []
+  },
+  {
+    "name": "독정",
+    "lines": [
+      "인천2호선"
+    ],
+    "odsayIds": {
+      "인천2호선": null
+    },
+    "searchKey": "독정",
+    "aliases": []
+  },
+  {
+    "name": "돌곶이",
+    "lines": [
+      "6호선"
+    ],
+    "odsayIds": {
+      "6호선": null
+    },
+    "searchKey": "돌곶이",
+    "aliases": []
+  },
+  {
+    "name": "동구릉",
+    "lines": [
+      "8호선"
+    ],
+    "odsayIds": {
+      "8호선": null
+    },
+    "searchKey": "동구릉",
+    "aliases": []
+  },
+  {
+    "name": "동대문",
+    "lines": [
+      "1호선",
+      "4호선"
+    ],
+    "odsayIds": {
+      "1호선": null,
+      "4호선": null
+    },
+    "searchKey": "동대문",
+    "aliases": []
+  },
+  {
+    "name": "동대문역사문화공원",
+    "lines": [
+      "2호선",
+      "4호선",
+      "5호선"
+    ],
+    "odsayIds": {
+      "2호선": null,
+      "4호선": null,
+      "5호선": null
+    },
+    "searchKey": "동대문역사문화공원",
+    "aliases": [
+      "DDP"
+    ]
+  },
+  {
+    "name": "동대입구",
+    "lines": [
+      "3호선"
+    ],
+    "odsayIds": {
+      "3호선": null
+    },
+    "searchKey": "동대입구",
+    "aliases": []
+  },
+  {
+    "name": "동두천",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "동두천",
+    "aliases": []
+  },
+  {
+    "name": "동두천중앙",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "동두천중앙",
+    "aliases": []
+  },
+  {
+    "name": "동막",
+    "lines": [
+      "인천1호선"
+    ],
+    "odsayIds": {
+      "인천1호선": null
+    },
+    "searchKey": "동막",
+    "aliases": []
+  },
+  {
+    "name": "동묘앞",
+    "lines": [
+      "1호선",
+      "6호선"
+    ],
+    "odsayIds": {
+      "1호선": null,
+      "6호선": null
+    },
+    "searchKey": "동묘앞",
+    "aliases": []
+  },
+  {
+    "name": "동백",
+    "lines": [
+      "에버라인"
+    ],
+    "odsayIds": {
+      "에버라인": null
+    },
+    "searchKey": "동백",
+    "aliases": [
+      "용인세브란스"
+    ]
+  },
+  {
+    "name": "동수",
+    "lines": [
+      "인천1호선"
+    ],
+    "odsayIds": {
+      "인천1호선": null
+    },
+    "searchKey": "동수",
+    "aliases": []
+  },
+  {
+    "name": "동암",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "동암",
+    "aliases": []
+  },
+  {
+    "name": "동오",
+    "lines": [
+      "의정부경전철"
+    ],
+    "odsayIds": {
+      "의정부경전철": null
+    },
+    "searchKey": "동오",
+    "aliases": []
+  },
+  {
+    "name": "동인천",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "동인천",
+    "aliases": []
+  },
+  {
+    "name": "동작",
+    "lines": [
+      "4호선",
+      "9호선"
+    ],
+    "odsayIds": {
+      "4호선": null,
+      "9호선": null
+    },
+    "searchKey": "동작",
+    "aliases": [
+      "현충원"
+    ]
+  },
+  {
+    "name": "동천",
+    "lines": [
+      "신분당선"
+    ],
+    "odsayIds": {
+      "신분당선": null
+    },
+    "searchKey": "동천",
+    "aliases": []
+  },
+  {
+    "name": "동춘",
+    "lines": [
+      "인천1호선"
+    ],
+    "odsayIds": {
+      "인천1호선": null
+    },
+    "searchKey": "동춘",
+    "aliases": []
+  },
+  {
+    "name": "두정",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "두정",
+    "aliases": []
+  },
+  {
+    "name": "둔전",
+    "lines": [
+      "에버라인"
+    ],
+    "odsayIds": {
+      "에버라인": null
+    },
+    "searchKey": "둔전",
+    "aliases": []
+  },
+  {
+    "name": "둔촌동",
+    "lines": [
+      "5호선"
+    ],
+    "odsayIds": {
+      "5호선": null
+    },
+    "searchKey": "둔촌동",
+    "aliases": []
+  },
+  {
+    "name": "둔촌오륜",
+    "lines": [
+      "9호선"
+    ],
+    "odsayIds": {
+      "9호선": null
+    },
+    "searchKey": "둔촌오륜",
+    "aliases": []
+  },
+  {
+    "name": "등촌",
+    "lines": [
+      "9호선"
+    ],
+    "odsayIds": {
+      "9호선": null
+    },
+    "searchKey": "등촌",
+    "aliases": []
+  },
+  {
+    "name": "디지털미디어시티",
+    "lines": [
+      "공항철도",
+      "6호선",
+      "경의중앙선"
+    ],
+    "odsayIds": {
+      "공항철도": null,
+      "6호선": null,
+      "경의중앙선": null
+    },
+    "searchKey": "디지털미디어시티",
+    "aliases": []
+  },
+  {
+    "name": "뚝섬",
+    "lines": [
+      "2호선"
+    ],
+    "odsayIds": {
+      "2호선": null
+    },
+    "searchKey": "뚝섬",
+    "aliases": []
+  },
+  {
+    "name": "마곡",
+    "lines": [
+      "5호선"
+    ],
+    "odsayIds": {
+      "5호선": null
+    },
+    "searchKey": "마곡",
+    "aliases": []
+  },
+  {
+    "name": "마곡나루",
+    "lines": [
+      "공항철도",
+      "9호선"
+    ],
+    "odsayIds": {
+      "공항철도": null,
+      "9호선": null
+    },
+    "searchKey": "마곡나루",
+    "aliases": [
+      "서울식물원"
+    ]
+  },
+  {
+    "name": "마두",
+    "lines": [
+      "3호선"
+    ],
+    "odsayIds": {
+      "3호선": null
+    },
+    "searchKey": "마두",
+    "aliases": []
+  },
+  {
+    "name": "마들",
+    "lines": [
+      "7호선"
+    ],
+    "odsayIds": {
+      "7호선": null
+    },
+    "searchKey": "마들",
+    "aliases": []
+  },
+  {
+    "name": "마산",
+    "lines": [
+      "김포골드라인"
+    ],
+    "odsayIds": {
+      "김포골드라인": null
+    },
+    "searchKey": "마산",
+    "aliases": []
+  },
+  {
+    "name": "마석",
+    "lines": [
+      "경춘선"
+    ],
+    "odsayIds": {
+      "경춘선": null
+    },
+    "searchKey": "마석",
+    "aliases": []
+  },
+  {
+    "name": "마장",
+    "lines": [
+      "5호선"
+    ],
+    "odsayIds": {
+      "5호선": null
+    },
+    "searchKey": "마장",
+    "aliases": []
+  },
+  {
+    "name": "마전",
+    "lines": [
+      "인천2호선"
+    ],
+    "odsayIds": {
+      "인천2호선": null
+    },
+    "searchKey": "마전",
+    "aliases": []
+  },
+  {
+    "name": "마천",
+    "lines": [
+      "5호선"
+    ],
+    "odsayIds": {
+      "5호선": null
+    },
+    "searchKey": "마천",
+    "aliases": []
+  },
+  {
+    "name": "마포",
+    "lines": [
+      "5호선"
+    ],
+    "odsayIds": {
+      "5호선": null
+    },
+    "searchKey": "마포",
+    "aliases": []
+  },
+  {
+    "name": "마포구청",
+    "lines": [
+      "6호선"
+    ],
+    "odsayIds": {
+      "6호선": null
+    },
+    "searchKey": "마포구청",
+    "aliases": []
+  },
+  {
+    "name": "만수",
+    "lines": [
+      "인천2호선"
+    ],
+    "odsayIds": {
+      "인천2호선": null
+    },
+    "searchKey": "만수",
+    "aliases": []
+  },
+  {
+    "name": "망우",
+    "lines": [
+      "경의중앙선",
+      "경춘선"
+    ],
+    "odsayIds": {
+      "경의중앙선": null,
+      "경춘선": null
+    },
+    "searchKey": "망우",
+    "aliases": []
+  },
+  {
+    "name": "망원",
+    "lines": [
+      "6호선"
+    ],
+    "odsayIds": {
+      "6호선": null
+    },
+    "searchKey": "망원",
+    "aliases": []
+  },
+  {
+    "name": "망월사",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "망월사",
+    "aliases": []
+  },
+  {
+    "name": "망포",
+    "lines": [
+      "수인분당선"
+    ],
+    "odsayIds": {
+      "수인분당선": null
+    },
+    "searchKey": "망포",
+    "aliases": []
+  },
+  {
+    "name": "매교",
+    "lines": [
+      "수인분당선"
+    ],
+    "odsayIds": {
+      "수인분당선": null
+    },
+    "searchKey": "매교",
+    "aliases": []
+  },
+  {
+    "name": "매봉",
+    "lines": [
+      "3호선"
+    ],
+    "odsayIds": {
+      "3호선": null
+    },
+    "searchKey": "매봉",
+    "aliases": []
+  },
+  {
+    "name": "매탄권선",
+    "lines": [
+      "수인분당선"
+    ],
+    "odsayIds": {
+      "수인분당선": null
+    },
+    "searchKey": "매탄권선",
+    "aliases": []
+  },
+  {
+    "name": "먹골",
+    "lines": [
+      "7호선"
+    ],
+    "odsayIds": {
+      "7호선": null
+    },
+    "searchKey": "먹골",
+    "aliases": []
+  },
+  {
+    "name": "면목",
+    "lines": [
+      "7호선"
+    ],
+    "odsayIds": {
+      "7호선": null
+    },
+    "searchKey": "면목",
+    "aliases": []
+  },
+  {
+    "name": "명동",
+    "lines": [
+      "4호선"
+    ],
+    "odsayIds": {
+      "4호선": null
+    },
+    "searchKey": "명동",
+    "aliases": []
+  },
+  {
+    "name": "명일",
+    "lines": [
+      "5호선"
+    ],
+    "odsayIds": {
+      "5호선": null
+    },
+    "searchKey": "명일",
+    "aliases": []
+  },
+  {
+    "name": "명지대",
+    "lines": [
+      "에버라인"
+    ],
+    "odsayIds": {
+      "에버라인": null
+    },
+    "searchKey": "명지대",
+    "aliases": []
+  },
+  {
+    "name": "명학",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "명학",
+    "aliases": []
+  },
+  {
+    "name": "모란",
+    "lines": [
+      "8호선",
+      "수인분당선"
+    ],
+    "odsayIds": {
+      "8호선": null,
+      "수인분당선": null
+    },
+    "searchKey": "모란",
+    "aliases": []
+  },
+  {
+    "name": "모래내시장",
+    "lines": [
+      "인천2호선"
+    ],
+    "odsayIds": {
+      "인천2호선": null
+    },
+    "searchKey": "모래내시장",
+    "aliases": []
+  },
+  {
+    "name": "목동",
+    "lines": [
+      "5호선"
+    ],
+    "odsayIds": {
+      "5호선": null
+    },
+    "searchKey": "목동",
+    "aliases": []
+  },
+  {
+    "name": "몽촌토성",
+    "lines": [
+      "8호선"
+    ],
+    "odsayIds": {
+      "8호선": null
+    },
+    "searchKey": "몽촌토성",
+    "aliases": [
+      "평화의문"
+    ]
+  },
+  {
+    "name": "무악재",
+    "lines": [
+      "3호선"
+    ],
+    "odsayIds": {
+      "3호선": null
+    },
+    "searchKey": "무악재",
+    "aliases": []
+  },
+  {
+    "name": "문래",
+    "lines": [
+      "2호선"
+    ],
+    "odsayIds": {
+      "2호선": null
+    },
+    "searchKey": "문래",
+    "aliases": []
+  },
+  {
+    "name": "문산",
+    "lines": [
+      "경의중앙선"
+    ],
+    "odsayIds": {
+      "경의중앙선": null
+    },
+    "searchKey": "문산",
+    "aliases": []
+  },
+  {
+    "name": "문정",
+    "lines": [
+      "8호선"
+    ],
+    "odsayIds": {
+      "8호선": null
+    },
+    "searchKey": "문정",
+    "aliases": []
+  },
+  {
+    "name": "문학경기장",
+    "lines": [
+      "인천1호선"
+    ],
+    "odsayIds": {
+      "인천1호선": null
+    },
+    "searchKey": "문학경기장",
+    "aliases": []
+  },
+  {
+    "name": "미금",
+    "lines": [
+      "신분당선",
+      "수인분당선"
+    ],
+    "odsayIds": {
+      "신분당선": null,
+      "수인분당선": null
+    },
+    "searchKey": "미금",
+    "aliases": []
+  },
+  {
+    "name": "미사",
+    "lines": [
+      "5호선"
+    ],
+    "odsayIds": {
+      "5호선": null
+    },
+    "searchKey": "미사",
+    "aliases": []
+  },
+  {
+    "name": "미아",
+    "lines": [
+      "4호선"
+    ],
+    "odsayIds": {
+      "4호선": null
+    },
+    "searchKey": "미아",
+    "aliases": [
+      "서울사이버대학"
+    ]
+  },
+  {
+    "name": "미아사거리",
+    "lines": [
+      "4호선"
+    ],
+    "odsayIds": {
+      "4호선": null
+    },
+    "searchKey": "미아사거리",
+    "aliases": []
+  },
+  {
+    "name": "박촌",
+    "lines": [
+      "인천1호선"
+    ],
+    "odsayIds": {
+      "인천1호선": null
+    },
+    "searchKey": "박촌",
+    "aliases": []
+  },
+  {
+    "name": "반월",
+    "lines": [
+      "4호선"
+    ],
+    "odsayIds": {
+      "4호선": null
+    },
+    "searchKey": "반월",
+    "aliases": []
+  },
+  {
+    "name": "반포",
+    "lines": [
+      "7호선"
+    ],
+    "odsayIds": {
+      "7호선": null
+    },
+    "searchKey": "반포",
+    "aliases": []
+  },
+  {
+    "name": "발곡",
+    "lines": [
+      "의정부경전철"
+    ],
+    "odsayIds": {
+      "의정부경전철": null
+    },
+    "searchKey": "발곡",
+    "aliases": []
+  },
+  {
+    "name": "발산",
+    "lines": [
+      "5호선"
+    ],
+    "odsayIds": {
+      "5호선": null
+    },
+    "searchKey": "발산",
+    "aliases": []
+  },
+  {
+    "name": "방배",
+    "lines": [
+      "2호선"
+    ],
+    "odsayIds": {
+      "2호선": null
+    },
+    "searchKey": "방배",
+    "aliases": []
+  },
+  {
+    "name": "방이",
+    "lines": [
+      "5호선"
+    ],
+    "odsayIds": {
+      "5호선": null
+    },
+    "searchKey": "방이",
+    "aliases": []
+  },
+  {
+    "name": "방학",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "방학",
+    "aliases": []
+  },
+  {
+    "name": "방화",
+    "lines": [
+      "5호선"
+    ],
+    "odsayIds": {
+      "5호선": null
+    },
+    "searchKey": "방화",
+    "aliases": []
+  },
+  {
+    "name": "배방",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "배방",
+    "aliases": []
+  },
+  {
+    "name": "백마",
+    "lines": [
+      "경의중앙선",
+      "서해선"
+    ],
+    "odsayIds": {
+      "경의중앙선": null,
+      "서해선": null
+    },
+    "searchKey": "백마",
+    "aliases": []
+  },
+  {
+    "name": "백석",
+    "lines": [
+      "3호선"
+    ],
+    "odsayIds": {
+      "3호선": null
+    },
+    "searchKey": "백석",
+    "aliases": []
+  },
+  {
+    "name": "백양리",
+    "lines": [
+      "경춘선"
+    ],
+    "odsayIds": {
+      "경춘선": null
+    },
+    "searchKey": "백양리",
+    "aliases": []
+  },
+  {
+    "name": "백운",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "백운",
+    "aliases": []
+  },
+  {
+    "name": "버티고개",
+    "lines": [
+      "6호선"
+    ],
+    "odsayIds": {
+      "6호선": null
+    },
+    "searchKey": "버티고개",
+    "aliases": []
+  },
+  {
+    "name": "범계",
+    "lines": [
+      "4호선"
+    ],
+    "odsayIds": {
+      "4호선": null
+    },
+    "searchKey": "범계",
+    "aliases": []
+  },
+  {
+    "name": "범골",
+    "lines": [
+      "의정부경전철"
+    ],
+    "odsayIds": {
+      "의정부경전철": null
+    },
+    "searchKey": "범골",
+    "aliases": []
+  },
+  {
+    "name": "별내",
+    "lines": [
+      "8호선",
+      "경춘선"
+    ],
+    "odsayIds": {
+      "8호선": null,
+      "경춘선": null
+    },
+    "searchKey": "별내",
+    "aliases": []
+  },
+  {
+    "name": "별내별가람",
+    "lines": [
+      "4호선"
+    ],
+    "odsayIds": {
+      "4호선": null
+    },
+    "searchKey": "별내별가람",
+    "aliases": []
+  },
+  {
+    "name": "병점",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "병점",
+    "aliases": []
+  },
+  {
+    "name": "보라매",
+    "lines": [
+      "신림선",
+      "7호선"
+    ],
+    "odsayIds": {
+      "신림선": null,
+      "7호선": null
+    },
+    "searchKey": "보라매",
+    "aliases": []
+  },
+  {
+    "name": "보라매공원",
+    "lines": [
+      "신림선"
+    ],
+    "odsayIds": {
+      "신림선": null
+    },
+    "searchKey": "보라매공원",
+    "aliases": []
+  },
+  {
+    "name": "보라매병원",
+    "lines": [
+      "신림선"
+    ],
+    "odsayIds": {
+      "신림선": null
+    },
+    "searchKey": "보라매병원",
+    "aliases": []
+  },
+  {
+    "name": "보문",
+    "lines": [
+      "6호선",
+      "우이신설선"
+    ],
+    "odsayIds": {
+      "6호선": null,
+      "우이신설선": null
+    },
+    "searchKey": "보문",
+    "aliases": []
+  },
+  {
+    "name": "보산",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "보산",
+    "aliases": []
+  },
+  {
+    "name": "보정",
+    "lines": [
+      "수인분당선"
+    ],
+    "odsayIds": {
+      "수인분당선": null
+    },
+    "searchKey": "보정",
+    "aliases": []
+  },
+  {
+    "name": "보평",
+    "lines": [
+      "에버라인"
+    ],
+    "odsayIds": {
+      "에버라인": null
+    },
+    "searchKey": "보평",
+    "aliases": []
+  },
+  {
+    "name": "복정",
+    "lines": [
+      "8호선",
+      "수인분당선"
+    ],
+    "odsayIds": {
+      "8호선": null,
+      "수인분당선": null
+    },
+    "searchKey": "복정",
+    "aliases": []
+  },
+  {
+    "name": "봉명",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "봉명",
+    "aliases": []
+  },
+  {
+    "name": "봉은사",
+    "lines": [
+      "9호선"
+    ],
+    "odsayIds": {
+      "9호선": null
+    },
+    "searchKey": "봉은사",
+    "aliases": []
+  },
+  {
+    "name": "봉천",
+    "lines": [
+      "2호선"
+    ],
+    "odsayIds": {
+      "2호선": null
+    },
+    "searchKey": "봉천",
+    "aliases": []
+  },
+  {
+    "name": "봉화산",
+    "lines": [
+      "6호선"
+    ],
+    "odsayIds": {
+      "6호선": null
+    },
+    "searchKey": "봉화산",
+    "aliases": [
+      "서울의료원"
+    ]
+  },
+  {
+    "name": "부개",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "부개",
+    "aliases": []
+  },
+  {
+    "name": "부발",
+    "lines": [
+      "경강선"
+    ],
+    "odsayIds": {
+      "경강선": null
+    },
+    "searchKey": "부발",
+    "aliases": []
+  },
+  {
+    "name": "부천",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "부천",
+    "aliases": []
+  },
+  {
+    "name": "부천시청",
+    "lines": [
+      "7호선"
+    ],
+    "odsayIds": {
+      "7호선": null
+    },
+    "searchKey": "부천시청",
+    "aliases": []
+  },
+  {
+    "name": "부천종합운동장",
+    "lines": [
+      "7호선",
+      "서해선"
+    ],
+    "odsayIds": {
+      "7호선": null,
+      "서해선": null
+    },
+    "searchKey": "부천종합운동장",
+    "aliases": []
+  },
+  {
+    "name": "부평",
+    "lines": [
+      "인천1호선",
+      "1호선"
+    ],
+    "odsayIds": {
+      "인천1호선": null,
+      "1호선": null
+    },
+    "searchKey": "부평",
+    "aliases": []
+  },
+  {
+    "name": "부평구청",
+    "lines": [
+      "인천1호선",
+      "7호선"
+    ],
+    "odsayIds": {
+      "인천1호선": null,
+      "7호선": null
+    },
+    "searchKey": "부평구청",
+    "aliases": []
+  },
+  {
+    "name": "부평삼거리",
+    "lines": [
+      "인천1호선"
+    ],
+    "odsayIds": {
+      "인천1호선": null
+    },
+    "searchKey": "부평삼거리",
+    "aliases": []
+  },
+  {
+    "name": "부평시장",
+    "lines": [
+      "인천1호선"
+    ],
+    "odsayIds": {
+      "인천1호선": null
+    },
+    "searchKey": "부평시장",
+    "aliases": []
+  },
+  {
+    "name": "북한산보국문",
+    "lines": [
+      "우이신설선"
+    ],
+    "odsayIds": {
+      "우이신설선": null
+    },
+    "searchKey": "북한산보국문",
+    "aliases": []
+  },
+  {
+    "name": "북한산우이",
+    "lines": [
+      "우이신설선"
+    ],
+    "odsayIds": {
+      "우이신설선": null
+    },
+    "searchKey": "북한산우이",
+    "aliases": []
+  },
+  {
+    "name": "불광",
+    "lines": [
+      "3호선",
+      "6호선"
+    ],
+    "odsayIds": {
+      "3호선": null,
+      "6호선": null
+    },
+    "searchKey": "불광",
+    "aliases": []
+  },
+  {
+    "name": "불암산",
+    "lines": [
+      "4호선"
+    ],
+    "odsayIds": {
+      "4호선": null
+    },
+    "searchKey": "불암산",
+    "aliases": []
+  },
+  {
+    "name": "사가정",
+    "lines": [
+      "7호선"
+    ],
+    "odsayIds": {
+      "7호선": null
+    },
+    "searchKey": "사가정",
     "aliases": []
   },
   {
@@ -95,44 +3170,2369 @@
     "aliases": []
   },
   {
-    "name": "서울역",
+    "name": "사릉",
     "lines": [
-      "1호선",
+      "경춘선"
+    ],
+    "odsayIds": {
+      "경춘선": null
+    },
+    "searchKey": "사릉",
+    "aliases": []
+  },
+  {
+    "name": "사리",
+    "lines": [
+      "수인분당선"
+    ],
+    "odsayIds": {
+      "수인분당선": null
+    },
+    "searchKey": "사리",
+    "aliases": []
+  },
+  {
+    "name": "사우",
+    "lines": [
+      "김포골드라인"
+    ],
+    "odsayIds": {
+      "김포골드라인": null
+    },
+    "searchKey": "사우",
+    "aliases": []
+  },
+  {
+    "name": "사평",
+    "lines": [
+      "9호선"
+    ],
+    "odsayIds": {
+      "9호선": null
+    },
+    "searchKey": "사평",
+    "aliases": []
+  },
+  {
+    "name": "산곡",
+    "lines": [
+      "7호선"
+    ],
+    "odsayIds": {
+      "7호선": null
+    },
+    "searchKey": "산곡",
+    "aliases": []
+  },
+  {
+    "name": "산본",
+    "lines": [
+      "4호선"
+    ],
+    "odsayIds": {
+      "4호선": null
+    },
+    "searchKey": "산본",
+    "aliases": []
+  },
+  {
+    "name": "산성",
+    "lines": [
+      "8호선"
+    ],
+    "odsayIds": {
+      "8호선": null
+    },
+    "searchKey": "산성",
+    "aliases": []
+  },
+  {
+    "name": "삼가",
+    "lines": [
+      "에버라인"
+    ],
+    "odsayIds": {
+      "에버라인": null
+    },
+    "searchKey": "삼가",
+    "aliases": []
+  },
+  {
+    "name": "삼각지",
+    "lines": [
       "4호선",
-      "공항철도",
+      "6호선"
+    ],
+    "odsayIds": {
+      "4호선": null,
+      "6호선": null
+    },
+    "searchKey": "삼각지",
+    "aliases": [
+      "전쟁기념관"
+    ]
+  },
+  {
+    "name": "삼동",
+    "lines": [
+      "경강선"
+    ],
+    "odsayIds": {
+      "경강선": null
+    },
+    "searchKey": "삼동",
+    "aliases": []
+  },
+  {
+    "name": "삼산체육관",
+    "lines": [
+      "7호선"
+    ],
+    "odsayIds": {
+      "7호선": null
+    },
+    "searchKey": "삼산체육관",
+    "aliases": []
+  },
+  {
+    "name": "삼성",
+    "lines": [
+      "2호선"
+    ],
+    "odsayIds": {
+      "2호선": null
+    },
+    "searchKey": "삼성",
+    "aliases": [
+      "무역센터"
+    ]
+  },
+  {
+    "name": "삼성중앙",
+    "lines": [
+      "9호선"
+    ],
+    "odsayIds": {
+      "9호선": null
+    },
+    "searchKey": "삼성중앙",
+    "aliases": []
+  },
+  {
+    "name": "삼송",
+    "lines": [
+      "3호선"
+    ],
+    "odsayIds": {
+      "3호선": null
+    },
+    "searchKey": "삼송",
+    "aliases": []
+  },
+  {
+    "name": "삼양",
+    "lines": [
+      "우이신설선"
+    ],
+    "odsayIds": {
+      "우이신설선": null
+    },
+    "searchKey": "삼양",
+    "aliases": []
+  },
+  {
+    "name": "삼양사거리",
+    "lines": [
+      "우이신설선"
+    ],
+    "odsayIds": {
+      "우이신설선": null
+    },
+    "searchKey": "삼양사거리",
+    "aliases": []
+  },
+  {
+    "name": "삼전",
+    "lines": [
+      "9호선"
+    ],
+    "odsayIds": {
+      "9호선": null
+    },
+    "searchKey": "삼전",
+    "aliases": []
+  },
+  {
+    "name": "상갈",
+    "lines": [
+      "수인분당선"
+    ],
+    "odsayIds": {
+      "수인분당선": null
+    },
+    "searchKey": "상갈",
+    "aliases": []
+  },
+  {
+    "name": "상계",
+    "lines": [
+      "4호선"
+    ],
+    "odsayIds": {
+      "4호선": null
+    },
+    "searchKey": "상계",
+    "aliases": []
+  },
+  {
+    "name": "상도",
+    "lines": [
+      "7호선"
+    ],
+    "odsayIds": {
+      "7호선": null
+    },
+    "searchKey": "상도",
+    "aliases": []
+  },
+  {
+    "name": "상동",
+    "lines": [
+      "7호선"
+    ],
+    "odsayIds": {
+      "7호선": null
+    },
+    "searchKey": "상동",
+    "aliases": []
+  },
+  {
+    "name": "상록수",
+    "lines": [
+      "4호선"
+    ],
+    "odsayIds": {
+      "4호선": null
+    },
+    "searchKey": "상록수",
+    "aliases": []
+  },
+  {
+    "name": "상봉",
+    "lines": [
+      "7호선",
+      "경의중앙선",
+      "경춘선"
+    ],
+    "odsayIds": {
+      "7호선": null,
+      "경의중앙선": null,
+      "경춘선": null
+    },
+    "searchKey": "상봉",
+    "aliases": []
+  },
+  {
+    "name": "상수",
+    "lines": [
+      "6호선"
+    ],
+    "odsayIds": {
+      "6호선": null
+    },
+    "searchKey": "상수",
+    "aliases": []
+  },
+  {
+    "name": "상왕십리",
+    "lines": [
+      "2호선"
+    ],
+    "odsayIds": {
+      "2호선": null
+    },
+    "searchKey": "상왕십리",
+    "aliases": []
+  },
+  {
+    "name": "상월곡",
+    "lines": [
+      "6호선"
+    ],
+    "odsayIds": {
+      "6호선": null
+    },
+    "searchKey": "상월곡",
+    "aliases": [
+      "한국과학기술연구원"
+    ]
+  },
+  {
+    "name": "상일동",
+    "lines": [
+      "5호선"
+    ],
+    "odsayIds": {
+      "5호선": null
+    },
+    "searchKey": "상일동",
+    "aliases": []
+  },
+  {
+    "name": "상천",
+    "lines": [
+      "경춘선"
+    ],
+    "odsayIds": {
+      "경춘선": null
+    },
+    "searchKey": "상천",
+    "aliases": []
+  },
+  {
+    "name": "상현",
+    "lines": [
+      "신분당선"
+    ],
+    "odsayIds": {
+      "신분당선": null
+    },
+    "searchKey": "상현",
+    "aliases": []
+  },
+  {
+    "name": "새말",
+    "lines": [
+      "의정부경전철"
+    ],
+    "odsayIds": {
+      "의정부경전철": null
+    },
+    "searchKey": "새말",
+    "aliases": []
+  },
+  {
+    "name": "새절",
+    "lines": [
+      "6호선"
+    ],
+    "odsayIds": {
+      "6호선": null
+    },
+    "searchKey": "새절",
+    "aliases": [
+      "신사"
+    ]
+  },
+  {
+    "name": "샛강",
+    "lines": [
+      "신림선",
+      "9호선"
+    ],
+    "odsayIds": {
+      "신림선": null,
+      "9호선": null
+    },
+    "searchKey": "샛강",
+    "aliases": []
+  },
+  {
+    "name": "서강대",
+    "lines": [
       "경의중앙선"
     ],
     "odsayIds": {
+      "경의중앙선": null
+    },
+    "searchKey": "서강대",
+    "aliases": []
+  },
+  {
+    "name": "서구청",
+    "lines": [
+      "인천2호선"
+    ],
+    "odsayIds": {
+      "인천2호선": null
+    },
+    "searchKey": "서구청",
+    "aliases": []
+  },
+  {
+    "name": "서대문",
+    "lines": [
+      "5호선"
+    ],
+    "odsayIds": {
+      "5호선": null
+    },
+    "searchKey": "서대문",
+    "aliases": []
+  },
+  {
+    "name": "서동탄",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "서동탄",
+    "aliases": []
+  },
+  {
+    "name": "서부여성회관",
+    "lines": [
+      "인천2호선"
+    ],
+    "odsayIds": {
+      "인천2호선": null
+    },
+    "searchKey": "서부여성회관",
+    "aliases": []
+  },
+  {
+    "name": "서빙고",
+    "lines": [
+      "경의중앙선"
+    ],
+    "odsayIds": {
+      "경의중앙선": null
+    },
+    "searchKey": "서빙고",
+    "aliases": []
+  },
+  {
+    "name": "서울대벤처타운",
+    "lines": [
+      "신림선"
+    ],
+    "odsayIds": {
+      "신림선": null
+    },
+    "searchKey": "서울대벤처타운",
+    "aliases": []
+  },
+  {
+    "name": "서울대입구",
+    "lines": [
+      "2호선"
+    ],
+    "odsayIds": {
+      "2호선": null
+    },
+    "searchKey": "서울대입구",
+    "aliases": [
+      "관악구청"
+    ]
+  },
+  {
+    "name": "서울숲",
+    "lines": [
+      "수인분당선"
+    ],
+    "odsayIds": {
+      "수인분당선": null
+    },
+    "searchKey": "서울숲",
+    "aliases": []
+  },
+  {
+    "name": "서울역",
+    "lines": [
+      "공항철도",
+      "1호선",
+      "4호선",
+      "경의중앙선"
+    ],
+    "odsayIds": {
+      "공항철도": 4001,
       "1호선": 133,
       "4호선": 426,
-      "공항철도": 4001,
       "경의중앙선": 1610
     },
     "searchKey": "서울",
     "aliases": []
   },
   {
-    "name": "신도림",
+    "name": "서울지방병무청",
+    "lines": [
+      "신림선"
+    ],
+    "odsayIds": {
+      "신림선": null
+    },
+    "searchKey": "서울지방병무청",
+    "aliases": []
+  },
+  {
+    "name": "서원",
+    "lines": [
+      "신림선"
+    ],
+    "odsayIds": {
+      "신림선": null
+    },
+    "searchKey": "서원",
+    "aliases": []
+  },
+  {
+    "name": "서정리",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "서정리",
+    "aliases": []
+  },
+  {
+    "name": "서초",
+    "lines": [
+      "2호선"
+    ],
+    "odsayIds": {
+      "2호선": null
+    },
+    "searchKey": "서초",
+    "aliases": []
+  },
+  {
+    "name": "서현",
+    "lines": [
+      "수인분당선"
+    ],
+    "odsayIds": {
+      "수인분당선": null
+    },
+    "searchKey": "서현",
+    "aliases": []
+  },
+  {
+    "name": "석계",
+    "lines": [
+      "6호선",
+      "1호선"
+    ],
+    "odsayIds": {
+      "6호선": null,
+      "1호선": null
+    },
+    "searchKey": "석계",
+    "aliases": []
+  },
+  {
+    "name": "석남",
+    "lines": [
+      "인천2호선",
+      "7호선"
+    ],
+    "odsayIds": {
+      "인천2호선": null,
+      "7호선": null
+    },
+    "searchKey": "석남",
+    "aliases": [
+      "거북시장"
+    ]
+  },
+  {
+    "name": "석바위시장",
+    "lines": [
+      "인천2호선"
+    ],
+    "odsayIds": {
+      "인천2호선": null
+    },
+    "searchKey": "석바위시장",
+    "aliases": []
+  },
+  {
+    "name": "석수",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "석수",
+    "aliases": []
+  },
+  {
+    "name": "석천사거리",
+    "lines": [
+      "인천2호선"
+    ],
+    "odsayIds": {
+      "인천2호선": null
+    },
+    "searchKey": "석천사거리",
+    "aliases": []
+  },
+  {
+    "name": "석촌",
+    "lines": [
+      "8호선",
+      "9호선"
+    ],
+    "odsayIds": {
+      "8호선": null,
+      "9호선": null
+    },
+    "searchKey": "석촌",
+    "aliases": []
+  },
+  {
+    "name": "석촌고분",
+    "lines": [
+      "9호선"
+    ],
+    "odsayIds": {
+      "9호선": null
+    },
+    "searchKey": "석촌고분",
+    "aliases": []
+  },
+  {
+    "name": "선릉",
+    "lines": [
+      "2호선",
+      "수인분당선"
+    ],
+    "odsayIds": {
+      "2호선": null,
+      "수인분당선": null
+    },
+    "searchKey": "선릉",
+    "aliases": []
+  },
+  {
+    "name": "선바위",
+    "lines": [
+      "4호선"
+    ],
+    "odsayIds": {
+      "4호선": null
+    },
+    "searchKey": "선바위",
+    "aliases": []
+  },
+  {
+    "name": "선부",
+    "lines": [
+      "서해선"
+    ],
+    "odsayIds": {
+      "서해선": null
+    },
+    "searchKey": "선부",
+    "aliases": []
+  },
+  {
+    "name": "선유도",
+    "lines": [
+      "9호선"
+    ],
+    "odsayIds": {
+      "9호선": null
+    },
+    "searchKey": "선유도",
+    "aliases": []
+  },
+  {
+    "name": "선정릉",
+    "lines": [
+      "9호선",
+      "수인분당선"
+    ],
+    "odsayIds": {
+      "9호선": null,
+      "수인분당선": null
+    },
+    "searchKey": "선정릉",
+    "aliases": []
+  },
+  {
+    "name": "선학",
+    "lines": [
+      "인천1호선"
+    ],
+    "odsayIds": {
+      "인천1호선": null
+    },
+    "searchKey": "선학",
+    "aliases": []
+  },
+  {
+    "name": "성균관대",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "성균관대",
+    "aliases": []
+  },
+  {
+    "name": "성남",
+    "lines": [
+      "경강선"
+    ],
+    "odsayIds": {
+      "경강선": null
+    },
+    "searchKey": "성남",
+    "aliases": []
+  },
+  {
+    "name": "성복",
+    "lines": [
+      "신분당선"
+    ],
+    "odsayIds": {
+      "신분당선": null
+    },
+    "searchKey": "성복",
+    "aliases": []
+  },
+  {
+    "name": "성수",
+    "lines": [
+      "2호선"
+    ],
+    "odsayIds": {
+      "2호선": null
+    },
+    "searchKey": "성수",
+    "aliases": []
+  },
+  {
+    "name": "성신여대입구",
+    "lines": [
+      "4호선",
+      "우이신설선"
+    ],
+    "odsayIds": {
+      "4호선": null,
+      "우이신설선": null
+    },
+    "searchKey": "성신여대입구",
+    "aliases": [
+      "돈암"
+    ]
+  },
+  {
+    "name": "성환",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "성환",
+    "aliases": []
+  },
+  {
+    "name": "세류",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "세류",
+    "aliases": []
+  },
+  {
+    "name": "세마",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "세마",
+    "aliases": []
+  },
+  {
+    "name": "세종대왕릉",
+    "lines": [
+      "경강선"
+    ],
+    "odsayIds": {
+      "경강선": null
+    },
+    "searchKey": "세종대왕릉",
+    "aliases": []
+  },
+  {
+    "name": "센트럴파크",
+    "lines": [
+      "인천1호선"
+    ],
+    "odsayIds": {
+      "인천1호선": null
+    },
+    "searchKey": "센트럴파크",
+    "aliases": []
+  },
+  {
+    "name": "소래포구",
+    "lines": [
+      "수인분당선"
+    ],
+    "odsayIds": {
+      "수인분당선": null
+    },
+    "searchKey": "소래포구",
+    "aliases": []
+  },
+  {
+    "name": "소사",
+    "lines": [
+      "1호선",
+      "서해선"
+    ],
+    "odsayIds": {
+      "1호선": null,
+      "서해선": null
+    },
+    "searchKey": "소사",
+    "aliases": []
+  },
+  {
+    "name": "소새울",
+    "lines": [
+      "서해선"
+    ],
+    "odsayIds": {
+      "서해선": null
+    },
+    "searchKey": "소새울",
+    "aliases": []
+  },
+  {
+    "name": "소요산",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "소요산",
+    "aliases": []
+  },
+  {
+    "name": "솔밭공원",
+    "lines": [
+      "우이신설선"
+    ],
+    "odsayIds": {
+      "우이신설선": null
+    },
+    "searchKey": "솔밭공원",
+    "aliases": []
+  },
+  {
+    "name": "솔샘",
+    "lines": [
+      "우이신설선"
+    ],
+    "odsayIds": {
+      "우이신설선": null
+    },
+    "searchKey": "솔샘",
+    "aliases": []
+  },
+  {
+    "name": "송내",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "송내",
+    "aliases": []
+  },
+  {
+    "name": "송도",
+    "lines": [
+      "수인분당선"
+    ],
+    "odsayIds": {
+      "수인분당선": null
+    },
+    "searchKey": "송도",
+    "aliases": []
+  },
+  {
+    "name": "송도달빛축제공원",
+    "lines": [
+      "인천1호선"
+    ],
+    "odsayIds": {
+      "인천1호선": null
+    },
+    "searchKey": "송도달빛축제공원",
+    "aliases": []
+  },
+  {
+    "name": "송산",
+    "lines": [
+      "의정부경전철"
+    ],
+    "odsayIds": {
+      "의정부경전철": null
+    },
+    "searchKey": "송산",
+    "aliases": []
+  },
+  {
+    "name": "송정",
+    "lines": [
+      "5호선"
+    ],
+    "odsayIds": {
+      "5호선": null
+    },
+    "searchKey": "송정",
+    "aliases": []
+  },
+  {
+    "name": "송탄",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "송탄",
+    "aliases": []
+  },
+  {
+    "name": "송파",
+    "lines": [
+      "8호선"
+    ],
+    "odsayIds": {
+      "8호선": null
+    },
+    "searchKey": "송파",
+    "aliases": []
+  },
+  {
+    "name": "송파나루",
+    "lines": [
+      "9호선"
+    ],
+    "odsayIds": {
+      "9호선": null
+    },
+    "searchKey": "송파나루",
+    "aliases": []
+  },
+  {
+    "name": "수내",
+    "lines": [
+      "수인분당선"
+    ],
+    "odsayIds": {
+      "수인분당선": null
+    },
+    "searchKey": "수내",
+    "aliases": []
+  },
+  {
+    "name": "수락산",
+    "lines": [
+      "7호선"
+    ],
+    "odsayIds": {
+      "7호선": null
+    },
+    "searchKey": "수락산",
+    "aliases": []
+  },
+  {
+    "name": "수리산",
+    "lines": [
+      "4호선"
+    ],
+    "odsayIds": {
+      "4호선": null
+    },
+    "searchKey": "수리산",
+    "aliases": []
+  },
+  {
+    "name": "수색",
+    "lines": [
+      "경의중앙선"
+    ],
+    "odsayIds": {
+      "경의중앙선": null
+    },
+    "searchKey": "수색",
+    "aliases": []
+  },
+  {
+    "name": "수서",
+    "lines": [
+      "3호선",
+      "수인분당선"
+    ],
+    "odsayIds": {
+      "3호선": null,
+      "수인분당선": null
+    },
+    "searchKey": "수서",
+    "aliases": []
+  },
+  {
+    "name": "수원",
+    "lines": [
+      "1호선",
+      "수인분당선"
+    ],
+    "odsayIds": {
+      "1호선": null,
+      "수인분당선": null
+    },
+    "searchKey": "수원",
+    "aliases": []
+  },
+  {
+    "name": "수원시청",
+    "lines": [
+      "수인분당선"
+    ],
+    "odsayIds": {
+      "수인분당선": null
+    },
+    "searchKey": "수원시청",
+    "aliases": []
+  },
+  {
+    "name": "수유",
+    "lines": [
+      "4호선"
+    ],
+    "odsayIds": {
+      "4호선": null
+    },
+    "searchKey": "수유",
+    "aliases": [
+      "강북구청"
+    ]
+  },
+  {
+    "name": "수지구청",
+    "lines": [
+      "신분당선"
+    ],
+    "odsayIds": {
+      "신분당선": null
+    },
+    "searchKey": "수지구청",
+    "aliases": []
+  },
+  {
+    "name": "수진",
+    "lines": [
+      "8호선"
+    ],
+    "odsayIds": {
+      "8호선": null
+    },
+    "searchKey": "수진",
+    "aliases": []
+  },
+  {
+    "name": "숙대입구",
+    "lines": [
+      "4호선"
+    ],
+    "odsayIds": {
+      "4호선": null
+    },
+    "searchKey": "숙대입구",
+    "aliases": [
+      "갈월"
+    ]
+  },
+  {
+    "name": "숭실대입구",
+    "lines": [
+      "7호선"
+    ],
+    "odsayIds": {
+      "7호선": null
+    },
+    "searchKey": "숭실대입구",
+    "aliases": [
+      "살피재"
+    ]
+  },
+  {
+    "name": "숭의",
+    "lines": [
+      "수인분당선"
+    ],
+    "odsayIds": {
+      "수인분당선": null
+    },
+    "searchKey": "숭의",
+    "aliases": []
+  },
+  {
+    "name": "시민공원",
+    "lines": [
+      "인천2호선"
+    ],
+    "odsayIds": {
+      "인천2호선": null
+    },
+    "searchKey": "시민공원",
+    "aliases": []
+  },
+  {
+    "name": "시우",
+    "lines": [
+      "서해선"
+    ],
+    "odsayIds": {
+      "서해선": null
+    },
+    "searchKey": "시우",
+    "aliases": []
+  },
+  {
+    "name": "시청",
     "lines": [
       "1호선",
       "2호선"
     ],
     "odsayIds": {
-      "1호선": 140,
-      "2호선": 234
+      "1호선": null,
+      "2호선": null
+    },
+    "searchKey": "시청",
+    "aliases": []
+  },
+  {
+    "name": "시청·용인대",
+    "lines": [
+      "에버라인"
+    ],
+    "odsayIds": {
+      "에버라인": null
+    },
+    "searchKey": "시청용인대",
+    "aliases": []
+  },
+  {
+    "name": "시흥능곡",
+    "lines": [
+      "서해선"
+    ],
+    "odsayIds": {
+      "서해선": null
+    },
+    "searchKey": "시흥능곡",
+    "aliases": []
+  },
+  {
+    "name": "시흥대야",
+    "lines": [
+      "서해선"
+    ],
+    "odsayIds": {
+      "서해선": null
+    },
+    "searchKey": "시흥대야",
+    "aliases": []
+  },
+  {
+    "name": "시흥시청",
+    "lines": [
+      "서해선"
+    ],
+    "odsayIds": {
+      "서해선": null
+    },
+    "searchKey": "시흥시청",
+    "aliases": []
+  },
+  {
+    "name": "신갈",
+    "lines": [
+      "수인분당선"
+    ],
+    "odsayIds": {
+      "수인분당선": null
+    },
+    "searchKey": "신갈",
+    "aliases": []
+  },
+  {
+    "name": "신검단중앙",
+    "lines": [
+      "인천1호선"
+    ],
+    "odsayIds": {
+      "인천1호선": null
+    },
+    "searchKey": "신검단중앙",
+    "aliases": []
+  },
+  {
+    "name": "신금호",
+    "lines": [
+      "5호선"
+    ],
+    "odsayIds": {
+      "5호선": null
+    },
+    "searchKey": "신금호",
+    "aliases": []
+  },
+  {
+    "name": "신길",
+    "lines": [
+      "5호선",
+      "1호선"
+    ],
+    "odsayIds": {
+      "5호선": null,
+      "1호선": null
+    },
+    "searchKey": "신길",
+    "aliases": []
+  },
+  {
+    "name": "신내",
+    "lines": [
+      "6호선",
+      "경춘선"
+    ],
+    "odsayIds": {
+      "6호선": null,
+      "경춘선": null
+    },
+    "searchKey": "신내",
+    "aliases": []
+  },
+  {
+    "name": "신논현",
+    "lines": [
+      "신분당선",
+      "9호선"
+    ],
+    "odsayIds": {
+      "신분당선": null,
+      "9호선": null
+    },
+    "searchKey": "신논현",
+    "aliases": []
+  },
+  {
+    "name": "신답",
+    "lines": [
+      "2호선"
+    ],
+    "odsayIds": {
+      "2호선": null
+    },
+    "searchKey": "신답",
+    "aliases": []
+  },
+  {
+    "name": "신당",
+    "lines": [
+      "2호선",
+      "6호선"
+    ],
+    "odsayIds": {
+      "2호선": null,
+      "6호선": null
+    },
+    "searchKey": "신당",
+    "aliases": []
+  },
+  {
+    "name": "신대방",
+    "lines": [
+      "2호선"
+    ],
+    "odsayIds": {
+      "2호선": null
+    },
+    "searchKey": "신대방",
+    "aliases": []
+  },
+  {
+    "name": "신대방삼거리",
+    "lines": [
+      "7호선"
+    ],
+    "odsayIds": {
+      "7호선": null
+    },
+    "searchKey": "신대방삼거리",
+    "aliases": []
+  },
+  {
+    "name": "신도림",
+    "lines": [
+      "2호선",
+      "1호선"
+    ],
+    "odsayIds": {
+      "2호선": 234,
+      "1호선": 140
     },
     "searchKey": "신도림",
     "aliases": []
   },
   {
-    "name": "신촌",
+    "name": "신둔도예촌",
+    "lines": [
+      "경강선"
+    ],
+    "odsayIds": {
+      "경강선": null
+    },
+    "searchKey": "신둔도예촌",
+    "aliases": []
+  },
+  {
+    "name": "신림",
+    "lines": [
+      "신림선",
+      "2호선"
+    ],
+    "odsayIds": {
+      "신림선": null,
+      "2호선": null
+    },
+    "searchKey": "신림",
+    "aliases": []
+  },
+  {
+    "name": "신목동",
+    "lines": [
+      "9호선"
+    ],
+    "odsayIds": {
+      "9호선": null
+    },
+    "searchKey": "신목동",
+    "aliases": []
+  },
+  {
+    "name": "신반포",
+    "lines": [
+      "9호선"
+    ],
+    "odsayIds": {
+      "9호선": null
+    },
+    "searchKey": "신반포",
+    "aliases": []
+  },
+  {
+    "name": "신방화",
+    "lines": [
+      "9호선"
+    ],
+    "odsayIds": {
+      "9호선": null
+    },
+    "searchKey": "신방화",
+    "aliases": []
+  },
+  {
+    "name": "신사",
+    "lines": [
+      "신분당선",
+      "3호선"
+    ],
+    "odsayIds": {
+      "신분당선": null,
+      "3호선": null
+    },
+    "searchKey": "신사",
+    "aliases": []
+  },
+  {
+    "name": "신설동",
+    "lines": [
+      "1호선",
+      "2호선",
+      "우이신설선"
+    ],
+    "odsayIds": {
+      "1호선": null,
+      "2호선": null,
+      "우이신설선": null
+    },
+    "searchKey": "신설동",
+    "aliases": []
+  },
+  {
+    "name": "신연수",
+    "lines": [
+      "인천1호선"
+    ],
+    "odsayIds": {
+      "인천1호선": null
+    },
+    "searchKey": "신연수",
+    "aliases": []
+  },
+  {
+    "name": "신용산",
+    "lines": [
+      "4호선"
+    ],
+    "odsayIds": {
+      "4호선": null
+    },
+    "searchKey": "신용산",
+    "aliases": []
+  },
+  {
+    "name": "신원",
+    "lines": [
+      "경의중앙선"
+    ],
+    "odsayIds": {
+      "경의중앙선": null
+    },
+    "searchKey": "신원",
+    "aliases": []
+  },
+  {
+    "name": "신이문",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "신이문",
+    "aliases": []
+  },
+  {
+    "name": "신정",
+    "lines": [
+      "5호선"
+    ],
+    "odsayIds": {
+      "5호선": null
+    },
+    "searchKey": "신정",
+    "aliases": [
+      "은행정"
+    ]
+  },
+  {
+    "name": "신정네거리",
     "lines": [
       "2호선"
     ],
     "odsayIds": {
-      "2호선": 240
+      "2호선": null
+    },
+    "searchKey": "신정네거리",
+    "aliases": []
+  },
+  {
+    "name": "신중동",
+    "lines": [
+      "7호선"
+    ],
+    "odsayIds": {
+      "7호선": null
+    },
+    "searchKey": "신중동",
+    "aliases": []
+  },
+  {
+    "name": "신창",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "신창",
+    "aliases": [
+      "순천향대"
+    ]
+  },
+  {
+    "name": "신천",
+    "lines": [
+      "서해선"
+    ],
+    "odsayIds": {
+      "서해선": null
+    },
+    "searchKey": "신천",
+    "aliases": []
+  },
+  {
+    "name": "신촌",
+    "lines": [
+      "2호선",
+      "경의중앙선"
+    ],
+    "odsayIds": {
+      "2호선": 240,
+      "경의중앙선": 1611
     },
     "searchKey": "신촌",
+    "aliases": []
+  },
+  {
+    "name": "신포",
+    "lines": [
+      "수인분당선"
+    ],
+    "odsayIds": {
+      "수인분당선": null
+    },
+    "searchKey": "신포",
+    "aliases": []
+  },
+  {
+    "name": "신풍",
+    "lines": [
+      "7호선"
+    ],
+    "odsayIds": {
+      "7호선": null
+    },
+    "searchKey": "신풍",
+    "aliases": []
+  },
+  {
+    "name": "신현",
+    "lines": [
+      "서해선"
+    ],
+    "odsayIds": {
+      "서해선": null
+    },
+    "searchKey": "신현",
+    "aliases": []
+  },
+  {
+    "name": "신흥",
+    "lines": [
+      "8호선"
+    ],
+    "odsayIds": {
+      "8호선": null
+    },
+    "searchKey": "신흥",
+    "aliases": []
+  },
+  {
+    "name": "쌍문",
+    "lines": [
+      "4호선"
+    ],
+    "odsayIds": {
+      "4호선": null
+    },
+    "searchKey": "쌍문",
+    "aliases": []
+  },
+  {
+    "name": "쌍용",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "쌍용",
+    "aliases": [
+      "나사렛대"
+    ]
+  },
+  {
+    "name": "아라",
+    "lines": [
+      "인천1호선"
+    ],
+    "odsayIds": {
+      "인천1호선": null
+    },
+    "searchKey": "아라",
+    "aliases": [
+      "북부법원, 검찰청"
+    ]
+  },
+  {
+    "name": "아산",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "아산",
+    "aliases": []
+  },
+  {
+    "name": "아시아드경기장",
+    "lines": [
+      "인천2호선"
+    ],
+    "odsayIds": {
+      "인천2호선": null
+    },
+    "searchKey": "아시아드경기장",
+    "aliases": []
+  },
+  {
+    "name": "아신",
+    "lines": [
+      "경의중앙선"
+    ],
+    "odsayIds": {
+      "경의중앙선": null
+    },
+    "searchKey": "아신",
+    "aliases": []
+  },
+  {
+    "name": "아차산",
+    "lines": [
+      "5호선"
+    ],
+    "odsayIds": {
+      "5호선": null
+    },
+    "searchKey": "아차산",
+    "aliases": [
+      "어린이대공원후문"
+    ]
+  },
+  {
+    "name": "아현",
+    "lines": [
+      "2호선"
+    ],
+    "odsayIds": {
+      "2호선": null
+    },
+    "searchKey": "아현",
+    "aliases": []
+  },
+  {
+    "name": "안국",
+    "lines": [
+      "3호선"
+    ],
+    "odsayIds": {
+      "3호선": null
+    },
+    "searchKey": "안국",
+    "aliases": []
+  },
+  {
+    "name": "안산",
+    "lines": [
+      "수인분당선",
+      "4호선"
+    ],
+    "odsayIds": {
+      "수인분당선": null,
+      "4호선": null
+    },
+    "searchKey": "안산",
+    "aliases": []
+  },
+  {
+    "name": "안암",
+    "lines": [
+      "6호선"
+    ],
+    "odsayIds": {
+      "6호선": null
+    },
+    "searchKey": "안암",
+    "aliases": [
+      "고대병원앞"
+    ]
+  },
+  {
+    "name": "안양",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "안양",
+    "aliases": []
+  },
+  {
+    "name": "암사",
+    "lines": [
+      "8호선"
+    ],
+    "odsayIds": {
+      "8호선": null
+    },
+    "searchKey": "암사",
+    "aliases": []
+  },
+  {
+    "name": "암사역사공원",
+    "lines": [
+      "8호선"
+    ],
+    "odsayIds": {
+      "8호선": null
+    },
+    "searchKey": "암사역사공원",
+    "aliases": []
+  },
+  {
+    "name": "압구정",
+    "lines": [
+      "3호선"
+    ],
+    "odsayIds": {
+      "3호선": null
+    },
+    "searchKey": "압구정",
+    "aliases": []
+  },
+  {
+    "name": "압구정로데오",
+    "lines": [
+      "수인분당선"
+    ],
+    "odsayIds": {
+      "수인분당선": null
+    },
+    "searchKey": "압구정로데오",
+    "aliases": []
+  },
+  {
+    "name": "애오개",
+    "lines": [
+      "5호선"
+    ],
+    "odsayIds": {
+      "5호선": null
+    },
+    "searchKey": "애오개",
+    "aliases": []
+  },
+  {
+    "name": "야당",
+    "lines": [
+      "경의중앙선"
+    ],
+    "odsayIds": {
+      "경의중앙선": null
+    },
+    "searchKey": "야당",
+    "aliases": []
+  },
+  {
+    "name": "야목",
+    "lines": [
+      "수인분당선"
+    ],
+    "odsayIds": {
+      "수인분당선": null
+    },
+    "searchKey": "야목",
+    "aliases": []
+  },
+  {
+    "name": "야탑",
+    "lines": [
+      "수인분당선"
+    ],
+    "odsayIds": {
+      "수인분당선": null
+    },
+    "searchKey": "야탑",
+    "aliases": []
+  },
+  {
+    "name": "약수",
+    "lines": [
+      "3호선",
+      "6호선"
+    ],
+    "odsayIds": {
+      "3호선": null,
+      "6호선": null
+    },
+    "searchKey": "약수",
+    "aliases": []
+  },
+  {
+    "name": "양수",
+    "lines": [
+      "경의중앙선"
+    ],
+    "odsayIds": {
+      "경의중앙선": null
+    },
+    "searchKey": "양수",
+    "aliases": []
+  },
+  {
+    "name": "양원",
+    "lines": [
+      "경의중앙선"
+    ],
+    "odsayIds": {
+      "경의중앙선": null
+    },
+    "searchKey": "양원",
+    "aliases": []
+  },
+  {
+    "name": "양재",
+    "lines": [
+      "신분당선",
+      "3호선"
+    ],
+    "odsayIds": {
+      "신분당선": null,
+      "3호선": null
+    },
+    "searchKey": "양재",
+    "aliases": [
+      "서초구청"
+    ]
+  },
+  {
+    "name": "양재시민의숲",
+    "lines": [
+      "신분당선"
+    ],
+    "odsayIds": {
+      "신분당선": null
+    },
+    "searchKey": "양재시민의숲",
+    "aliases": [
+      "매헌"
+    ]
+  },
+  {
+    "name": "양정",
+    "lines": [
+      "경의중앙선"
+    ],
+    "odsayIds": {
+      "경의중앙선": null
+    },
+    "searchKey": "양정",
+    "aliases": []
+  },
+  {
+    "name": "양주",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "양주",
+    "aliases": []
+  },
+  {
+    "name": "양천구청",
+    "lines": [
+      "2호선"
+    ],
+    "odsayIds": {
+      "2호선": null
+    },
+    "searchKey": "양천구청",
+    "aliases": []
+  },
+  {
+    "name": "양천향교",
+    "lines": [
+      "9호선"
+    ],
+    "odsayIds": {
+      "9호선": null
+    },
+    "searchKey": "양천향교",
+    "aliases": []
+  },
+  {
+    "name": "양촌",
+    "lines": [
+      "김포골드라인"
+    ],
+    "odsayIds": {
+      "김포골드라인": null
+    },
+    "searchKey": "양촌",
+    "aliases": []
+  },
+  {
+    "name": "양평",
+    "lines": [
+      "5호선",
+      "경의중앙선"
+    ],
+    "odsayIds": {
+      "5호선": null,
+      "경의중앙선": null
+    },
+    "searchKey": "양평",
+    "aliases": []
+  },
+  {
+    "name": "어룡",
+    "lines": [
+      "의정부경전철"
+    ],
+    "odsayIds": {
+      "의정부경전철": null
+    },
+    "searchKey": "어룡",
+    "aliases": []
+  },
+  {
+    "name": "어린이대공원",
+    "lines": [
+      "7호선"
+    ],
+    "odsayIds": {
+      "7호선": null
+    },
+    "searchKey": "어린이대공원",
+    "aliases": [
+      "세종대"
+    ]
+  },
+  {
+    "name": "어정",
+    "lines": [
+      "에버라인"
+    ],
+    "odsayIds": {
+      "에버라인": null
+    },
+    "searchKey": "어정",
+    "aliases": []
+  },
+  {
+    "name": "어천",
+    "lines": [
+      "수인분당선"
+    ],
+    "odsayIds": {
+      "수인분당선": null
+    },
+    "searchKey": "어천",
+    "aliases": []
+  },
+  {
+    "name": "언주",
+    "lines": [
+      "9호선"
+    ],
+    "odsayIds": {
+      "9호선": null
+    },
+    "searchKey": "언주",
+    "aliases": []
+  },
+  {
+    "name": "여의나루",
+    "lines": [
+      "5호선"
+    ],
+    "odsayIds": {
+      "5호선": null
+    },
+    "searchKey": "여의나루",
+    "aliases": []
+  },
+  {
+    "name": "여의도",
+    "lines": [
+      "5호선",
+      "9호선"
+    ],
+    "odsayIds": {
+      "5호선": null,
+      "9호선": null
+    },
+    "searchKey": "여의도",
+    "aliases": []
+  },
+  {
+    "name": "여주",
+    "lines": [
+      "경강선"
+    ],
+    "odsayIds": {
+      "경강선": null
+    },
+    "searchKey": "여주",
+    "aliases": []
+  },
+  {
+    "name": "역곡",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "역곡",
+    "aliases": []
+  },
+  {
+    "name": "역삼",
+    "lines": [
+      "2호선"
+    ],
+    "odsayIds": {
+      "2호선": null
+    },
+    "searchKey": "역삼",
+    "aliases": []
+  },
+  {
+    "name": "역촌",
+    "lines": [
+      "6호선"
+    ],
+    "odsayIds": {
+      "6호선": null
+    },
+    "searchKey": "역촌",
+    "aliases": []
+  },
+  {
+    "name": "연수",
+    "lines": [
+      "수인분당선"
+    ],
+    "odsayIds": {
+      "수인분당선": null
+    },
+    "searchKey": "연수",
+    "aliases": []
+  },
+  {
+    "name": "연신내",
+    "lines": [
+      "3호선",
+      "6호선"
+    ],
+    "odsayIds": {
+      "3호선": null,
+      "6호선": null
+    },
+    "searchKey": "연신내",
+    "aliases": []
+  },
+  {
+    "name": "연천",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "연천",
+    "aliases": []
+  },
+  {
+    "name": "염창",
+    "lines": [
+      "9호선"
+    ],
+    "odsayIds": {
+      "9호선": null
+    },
+    "searchKey": "염창",
+    "aliases": []
+  },
+  {
+    "name": "영등포",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "영등포",
+    "aliases": []
+  },
+  {
+    "name": "영등포구청",
+    "lines": [
+      "2호선",
+      "5호선"
+    ],
+    "odsayIds": {
+      "2호선": null,
+      "5호선": null
+    },
+    "searchKey": "영등포구청",
+    "aliases": []
+  },
+  {
+    "name": "영등포시장",
+    "lines": [
+      "5호선"
+    ],
+    "odsayIds": {
+      "5호선": null
+    },
+    "searchKey": "영등포시장",
+    "aliases": []
+  },
+  {
+    "name": "영종",
+    "lines": [
+      "공항철도"
+    ],
+    "odsayIds": {
+      "공항철도": null
+    },
+    "searchKey": "영종",
+    "aliases": []
+  },
+  {
+    "name": "영통",
+    "lines": [
+      "수인분당선"
+    ],
+    "odsayIds": {
+      "수인분당선": null
+    },
+    "searchKey": "영통",
+    "aliases": []
+  },
+  {
+    "name": "예술회관",
+    "lines": [
+      "인천1호선"
+    ],
+    "odsayIds": {
+      "인천1호선": null
+    },
+    "searchKey": "예술회관",
+    "aliases": []
+  },
+  {
+    "name": "오금",
+    "lines": [
+      "3호선",
+      "5호선"
+    ],
+    "odsayIds": {
+      "3호선": null,
+      "5호선": null
+    },
+    "searchKey": "오금",
+    "aliases": []
+  },
+  {
+    "name": "오남",
+    "lines": [
+      "4호선"
+    ],
+    "odsayIds": {
+      "4호선": null
+    },
+    "searchKey": "오남",
+    "aliases": []
+  },
+  {
+    "name": "오류동",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "오류동",
+    "aliases": []
+  },
+  {
+    "name": "오리",
+    "lines": [
+      "수인분당선"
+    ],
+    "odsayIds": {
+      "수인분당선": null
+    },
+    "searchKey": "오리",
+    "aliases": []
+  },
+  {
+    "name": "오목교",
+    "lines": [
+      "5호선"
+    ],
+    "odsayIds": {
+      "5호선": null
+    },
+    "searchKey": "오목교",
+    "aliases": [
+      "목동운동장앞"
+    ]
+  },
+  {
+    "name": "오목천",
+    "lines": [
+      "수인분당선"
+    ],
+    "odsayIds": {
+      "수인분당선": null
+    },
+    "searchKey": "오목천",
+    "aliases": []
+  },
+  {
+    "name": "오빈",
+    "lines": [
+      "경의중앙선"
+    ],
+    "odsayIds": {
+      "경의중앙선": null
+    },
+    "searchKey": "오빈",
+    "aliases": []
+  },
+  {
+    "name": "오산",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "오산",
+    "aliases": []
+  },
+  {
+    "name": "오산대",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "오산대",
+    "aliases": []
+  },
+  {
+    "name": "오이도",
+    "lines": [
+      "수인분당선",
+      "4호선"
+    ],
+    "odsayIds": {
+      "수인분당선": null,
+      "4호선": null
+    },
+    "searchKey": "오이도",
+    "aliases": []
+  },
+  {
+    "name": "옥수",
+    "lines": [
+      "3호선",
+      "경의중앙선"
+    ],
+    "odsayIds": {
+      "3호선": null,
+      "경의중앙선": null
+    },
+    "searchKey": "옥수",
+    "aliases": []
+  },
+  {
+    "name": "온수",
+    "lines": [
+      "7호선",
+      "1호선"
+    ],
+    "odsayIds": {
+      "7호선": null,
+      "1호선": null
+    },
+    "searchKey": "온수",
+    "aliases": [
+      "성공회대입구"
+    ]
+  },
+  {
+    "name": "온양온천",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "온양온천",
+    "aliases": []
+  },
+  {
+    "name": "올림픽공원",
+    "lines": [
+      "5호선",
+      "9호선"
+    ],
+    "odsayIds": {
+      "5호선": null,
+      "9호선": null
+    },
+    "searchKey": "올림픽공원",
+    "aliases": [
+      "한국체대"
+    ]
+  },
+  {
+    "name": "완정",
+    "lines": [
+      "인천2호선"
+    ],
+    "odsayIds": {
+      "인천2호선": null
+    },
+    "searchKey": "완정",
+    "aliases": []
+  },
+  {
+    "name": "왕길",
+    "lines": [
+      "인천2호선"
+    ],
+    "odsayIds": {
+      "인천2호선": null
+    },
+    "searchKey": "왕길",
     "aliases": []
   },
   {
@@ -150,6 +5550,884 @@
       "수인분당선": 1510
     },
     "searchKey": "왕십리",
+    "aliases": [
+      "성동구청"
+    ]
+  },
+  {
+    "name": "외대앞",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "외대앞",
+    "aliases": []
+  },
+  {
+    "name": "용답",
+    "lines": [
+      "2호선"
+    ],
+    "odsayIds": {
+      "2호선": null
+    },
+    "searchKey": "용답",
+    "aliases": []
+  },
+  {
+    "name": "용두",
+    "lines": [
+      "2호선"
+    ],
+    "odsayIds": {
+      "2호선": null
+    },
+    "searchKey": "용두",
+    "aliases": [
+      "동대문구청"
+    ]
+  },
+  {
+    "name": "용마산",
+    "lines": [
+      "7호선"
+    ],
+    "odsayIds": {
+      "7호선": null
+    },
+    "searchKey": "용마산",
+    "aliases": [
+      "용마폭포공원"
+    ]
+  },
+  {
+    "name": "용문",
+    "lines": [
+      "경의중앙선"
+    ],
+    "odsayIds": {
+      "경의중앙선": null
+    },
+    "searchKey": "용문",
+    "aliases": []
+  },
+  {
+    "name": "용산",
+    "lines": [
+      "1호선",
+      "경의중앙선"
+    ],
+    "odsayIds": {
+      "1호선": null,
+      "경의중앙선": null
+    },
+    "searchKey": "용산",
+    "aliases": []
+  },
+  {
+    "name": "용인중앙시장",
+    "lines": [
+      "에버라인"
+    ],
+    "odsayIds": {
+      "에버라인": null
+    },
+    "searchKey": "용인중앙시장",
+    "aliases": [
+      "용인예술과학대"
+    ]
+  },
+  {
+    "name": "우장산",
+    "lines": [
+      "5호선"
+    ],
+    "odsayIds": {
+      "5호선": null
+    },
+    "searchKey": "우장산",
+    "aliases": []
+  },
+  {
+    "name": "운길산",
+    "lines": [
+      "경의중앙선"
+    ],
+    "odsayIds": {
+      "경의중앙선": null
+    },
+    "searchKey": "운길산",
+    "aliases": []
+  },
+  {
+    "name": "운서",
+    "lines": [
+      "공항철도"
+    ],
+    "odsayIds": {
+      "공항철도": null
+    },
+    "searchKey": "운서",
+    "aliases": []
+  },
+  {
+    "name": "운양",
+    "lines": [
+      "김포골드라인"
+    ],
+    "odsayIds": {
+      "김포골드라인": null
+    },
+    "searchKey": "운양",
+    "aliases": []
+  },
+  {
+    "name": "운연",
+    "lines": [
+      "인천2호선"
+    ],
+    "odsayIds": {
+      "인천2호선": null
+    },
+    "searchKey": "운연",
+    "aliases": []
+  },
+  {
+    "name": "운정",
+    "lines": [
+      "경의중앙선"
+    ],
+    "odsayIds": {
+      "경의중앙선": null
+    },
+    "searchKey": "운정",
+    "aliases": []
+  },
+  {
+    "name": "운천",
+    "lines": [
+      "경의중앙선"
+    ],
+    "odsayIds": {
+      "경의중앙선": null
+    },
+    "searchKey": "운천",
+    "aliases": []
+  },
+  {
+    "name": "원당",
+    "lines": [
+      "3호선"
+    ],
+    "odsayIds": {
+      "3호선": null
+    },
+    "searchKey": "원당",
+    "aliases": []
+  },
+  {
+    "name": "원덕",
+    "lines": [
+      "경의중앙선"
+    ],
+    "odsayIds": {
+      "경의중앙선": null
+    },
+    "searchKey": "원덕",
+    "aliases": []
+  },
+  {
+    "name": "원시",
+    "lines": [
+      "서해선"
+    ],
+    "odsayIds": {
+      "서해선": null
+    },
+    "searchKey": "원시",
+    "aliases": []
+  },
+  {
+    "name": "원인재",
+    "lines": [
+      "인천1호선",
+      "수인분당선"
+    ],
+    "odsayIds": {
+      "인천1호선": null,
+      "수인분당선": null
+    },
+    "searchKey": "원인재",
+    "aliases": []
+  },
+  {
+    "name": "원종",
+    "lines": [
+      "서해선"
+    ],
+    "odsayIds": {
+      "서해선": null
+    },
+    "searchKey": "원종",
+    "aliases": []
+  },
+  {
+    "name": "원흥",
+    "lines": [
+      "3호선"
+    ],
+    "odsayIds": {
+      "3호선": null
+    },
+    "searchKey": "원흥",
+    "aliases": []
+  },
+  {
+    "name": "월계",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "월계",
+    "aliases": []
+  },
+  {
+    "name": "월곡",
+    "lines": [
+      "6호선"
+    ],
+    "odsayIds": {
+      "6호선": null
+    },
+    "searchKey": "월곡",
+    "aliases": [
+      "동덕여대"
+    ]
+  },
+  {
+    "name": "월곶",
+    "lines": [
+      "수인분당선"
+    ],
+    "odsayIds": {
+      "수인분당선": null
+    },
+    "searchKey": "월곶",
+    "aliases": []
+  },
+  {
+    "name": "월드컵경기장",
+    "lines": [
+      "6호선"
+    ],
+    "odsayIds": {
+      "6호선": null
+    },
+    "searchKey": "월드컵경기장",
+    "aliases": [
+      "성산"
+    ]
+  },
+  {
+    "name": "월롱",
+    "lines": [
+      "경의중앙선"
+    ],
+    "odsayIds": {
+      "경의중앙선": null
+    },
+    "searchKey": "월롱",
+    "aliases": []
+  },
+  {
+    "name": "을지로3가",
+    "lines": [
+      "2호선",
+      "3호선"
+    ],
+    "odsayIds": {
+      "2호선": null,
+      "3호선": null
+    },
+    "searchKey": "을지로3가",
+    "aliases": []
+  },
+  {
+    "name": "을지로4가",
+    "lines": [
+      "2호선",
+      "5호선"
+    ],
+    "odsayIds": {
+      "2호선": null,
+      "5호선": null
+    },
+    "searchKey": "을지로4가",
+    "aliases": []
+  },
+  {
+    "name": "을지로입구",
+    "lines": [
+      "2호선"
+    ],
+    "odsayIds": {
+      "2호선": null
+    },
+    "searchKey": "을지로입구",
+    "aliases": []
+  },
+  {
+    "name": "응봉",
+    "lines": [
+      "경의중앙선"
+    ],
+    "odsayIds": {
+      "경의중앙선": null
+    },
+    "searchKey": "응봉",
+    "aliases": []
+  },
+  {
+    "name": "응암",
+    "lines": [
+      "6호선"
+    ],
+    "odsayIds": {
+      "6호선": null
+    },
+    "searchKey": "응암",
+    "aliases": []
+  },
+  {
+    "name": "의왕",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "의왕",
+    "aliases": []
+  },
+  {
+    "name": "의정부",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "의정부",
+    "aliases": []
+  },
+  {
+    "name": "의정부시청",
+    "lines": [
+      "의정부경전철"
+    ],
+    "odsayIds": {
+      "의정부경전철": null
+    },
+    "searchKey": "의정부시청",
+    "aliases": []
+  },
+  {
+    "name": "의정부중앙",
+    "lines": [
+      "의정부경전철"
+    ],
+    "odsayIds": {
+      "의정부경전철": null
+    },
+    "searchKey": "의정부중앙",
+    "aliases": []
+  },
+  {
+    "name": "이대",
+    "lines": [
+      "2호선"
+    ],
+    "odsayIds": {
+      "2호선": null
+    },
+    "searchKey": "이대",
+    "aliases": []
+  },
+  {
+    "name": "이매",
+    "lines": [
+      "경강선",
+      "수인분당선"
+    ],
+    "odsayIds": {
+      "경강선": null,
+      "수인분당선": null
+    },
+    "searchKey": "이매",
+    "aliases": []
+  },
+  {
+    "name": "이천",
+    "lines": [
+      "경강선"
+    ],
+    "odsayIds": {
+      "경강선": null
+    },
+    "searchKey": "이천",
+    "aliases": []
+  },
+  {
+    "name": "이촌",
+    "lines": [
+      "4호선",
+      "경의중앙선"
+    ],
+    "odsayIds": {
+      "4호선": null,
+      "경의중앙선": null
+    },
+    "searchKey": "이촌",
+    "aliases": [
+      "국립중앙박물관"
+    ]
+  },
+  {
+    "name": "이태원",
+    "lines": [
+      "6호선"
+    ],
+    "odsayIds": {
+      "6호선": null
+    },
+    "searchKey": "이태원",
+    "aliases": []
+  },
+  {
+    "name": "인덕원",
+    "lines": [
+      "4호선"
+    ],
+    "odsayIds": {
+      "4호선": null
+    },
+    "searchKey": "인덕원",
+    "aliases": []
+  },
+  {
+    "name": "인천",
+    "lines": [
+      "1호선",
+      "수인분당선"
+    ],
+    "odsayIds": {
+      "1호선": null,
+      "수인분당선": null
+    },
+    "searchKey": "인천",
+    "aliases": []
+  },
+  {
+    "name": "인천가좌",
+    "lines": [
+      "인천2호선"
+    ],
+    "odsayIds": {
+      "인천2호선": null
+    },
+    "searchKey": "인천가좌",
+    "aliases": []
+  },
+  {
+    "name": "인천공항1터미널",
+    "lines": [
+      "공항철도"
+    ],
+    "odsayIds": {
+      "공항철도": null
+    },
+    "searchKey": "인천공항1터미널",
+    "aliases": []
+  },
+  {
+    "name": "인천공항2터미널",
+    "lines": [
+      "공항철도"
+    ],
+    "odsayIds": {
+      "공항철도": null
+    },
+    "searchKey": "인천공항2터미널",
+    "aliases": []
+  },
+  {
+    "name": "인천논현",
+    "lines": [
+      "수인분당선"
+    ],
+    "odsayIds": {
+      "수인분당선": null
+    },
+    "searchKey": "인천논현",
+    "aliases": []
+  },
+  {
+    "name": "인천대공원",
+    "lines": [
+      "인천2호선"
+    ],
+    "odsayIds": {
+      "인천2호선": null
+    },
+    "searchKey": "인천대공원",
+    "aliases": []
+  },
+  {
+    "name": "인천대입구",
+    "lines": [
+      "인천1호선"
+    ],
+    "odsayIds": {
+      "인천1호선": null
+    },
+    "searchKey": "인천대입구",
+    "aliases": []
+  },
+  {
+    "name": "인천시청",
+    "lines": [
+      "인천1호선",
+      "인천2호선"
+    ],
+    "odsayIds": {
+      "인천1호선": null,
+      "인천2호선": null
+    },
+    "searchKey": "인천시청",
+    "aliases": []
+  },
+  {
+    "name": "인천터미널",
+    "lines": [
+      "인천1호선"
+    ],
+    "odsayIds": {
+      "인천1호선": null
+    },
+    "searchKey": "인천터미널",
+    "aliases": []
+  },
+  {
+    "name": "인하대",
+    "lines": [
+      "수인분당선"
+    ],
+    "odsayIds": {
+      "수인분당선": null
+    },
+    "searchKey": "인하대",
+    "aliases": []
+  },
+  {
+    "name": "일산",
+    "lines": [
+      "경의중앙선",
+      "서해선"
+    ],
+    "odsayIds": {
+      "경의중앙선": null,
+      "서해선": null
+    },
+    "searchKey": "일산",
+    "aliases": []
+  },
+  {
+    "name": "일원",
+    "lines": [
+      "3호선"
+    ],
+    "odsayIds": {
+      "3호선": null
+    },
+    "searchKey": "일원",
+    "aliases": []
+  },
+  {
+    "name": "임진강",
+    "lines": [
+      "경의중앙선"
+    ],
+    "odsayIds": {
+      "경의중앙선": null
+    },
+    "searchKey": "임진강",
+    "aliases": []
+  },
+  {
+    "name": "임학",
+    "lines": [
+      "인천1호선"
+    ],
+    "odsayIds": {
+      "인천1호선": null
+    },
+    "searchKey": "임학",
+    "aliases": []
+  },
+  {
+    "name": "자양",
+    "lines": [
+      "7호선"
+    ],
+    "odsayIds": {
+      "7호선": null
+    },
+    "searchKey": "자양",
+    "aliases": [
+      "뚝섬한강공원"
+    ]
+  },
+  {
+    "name": "작전",
+    "lines": [
+      "인천1호선"
+    ],
+    "odsayIds": {
+      "인천1호선": null
+    },
+    "searchKey": "작전",
+    "aliases": []
+  },
+  {
+    "name": "잠실",
+    "lines": [
+      "2호선",
+      "8호선"
+    ],
+    "odsayIds": {
+      "2호선": null,
+      "8호선": null
+    },
+    "searchKey": "잠실",
+    "aliases": [
+      "송파구청"
+    ]
+  },
+  {
+    "name": "잠실나루",
+    "lines": [
+      "2호선"
+    ],
+    "odsayIds": {
+      "2호선": null
+    },
+    "searchKey": "잠실나루",
+    "aliases": []
+  },
+  {
+    "name": "잠실새내",
+    "lines": [
+      "2호선"
+    ],
+    "odsayIds": {
+      "2호선": null
+    },
+    "searchKey": "잠실새내",
+    "aliases": []
+  },
+  {
+    "name": "잠원",
+    "lines": [
+      "3호선"
+    ],
+    "odsayIds": {
+      "3호선": null
+    },
+    "searchKey": "잠원",
+    "aliases": []
+  },
+  {
+    "name": "장기",
+    "lines": [
+      "김포골드라인"
+    ],
+    "odsayIds": {
+      "김포골드라인": null
+    },
+    "searchKey": "장기",
+    "aliases": []
+  },
+  {
+    "name": "장승배기",
+    "lines": [
+      "7호선"
+    ],
+    "odsayIds": {
+      "7호선": null
+    },
+    "searchKey": "장승배기",
+    "aliases": []
+  },
+  {
+    "name": "장암",
+    "lines": [
+      "7호선"
+    ],
+    "odsayIds": {
+      "7호선": null
+    },
+    "searchKey": "장암",
+    "aliases": []
+  },
+  {
+    "name": "장자호수공원",
+    "lines": [
+      "8호선"
+    ],
+    "odsayIds": {
+      "8호선": null
+    },
+    "searchKey": "장자호수공원",
+    "aliases": []
+  },
+  {
+    "name": "장지",
+    "lines": [
+      "8호선"
+    ],
+    "odsayIds": {
+      "8호선": null
+    },
+    "searchKey": "장지",
+    "aliases": []
+  },
+  {
+    "name": "장한평",
+    "lines": [
+      "5호선"
+    ],
+    "odsayIds": {
+      "5호선": null
+    },
+    "searchKey": "장한평",
+    "aliases": []
+  },
+  {
+    "name": "전곡",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "전곡",
+    "aliases": []
+  },
+  {
+    "name": "전대·에버랜드",
+    "lines": [
+      "에버라인"
+    ],
+    "odsayIds": {
+      "에버라인": null
+    },
+    "searchKey": "전대에버랜드",
+    "aliases": []
+  },
+  {
+    "name": "정릉",
+    "lines": [
+      "우이신설선"
+    ],
+    "odsayIds": {
+      "우이신설선": null
+    },
+    "searchKey": "정릉",
+    "aliases": []
+  },
+  {
+    "name": "정발산",
+    "lines": [
+      "3호선"
+    ],
+    "odsayIds": {
+      "3호선": null
+    },
+    "searchKey": "정발산",
+    "aliases": []
+  },
+  {
+    "name": "정부과천청사",
+    "lines": [
+      "4호선"
+    ],
+    "odsayIds": {
+      "4호선": null
+    },
+    "searchKey": "정부과천청사",
+    "aliases": []
+  },
+  {
+    "name": "정왕",
+    "lines": [
+      "수인분당선",
+      "4호선"
+    ],
+    "odsayIds": {
+      "수인분당선": null,
+      "4호선": null
+    },
+    "searchKey": "정왕",
+    "aliases": []
+  },
+  {
+    "name": "정자",
+    "lines": [
+      "신분당선",
+      "수인분당선"
+    ],
+    "odsayIds": {
+      "신분당선": null,
+      "수인분당선": null
+    },
+    "searchKey": "정자",
+    "aliases": []
+  },
+  {
+    "name": "제기동",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "제기동",
+    "aliases": []
+  },
+  {
+    "name": "제물포",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "제물포",
+    "aliases": []
+  },
+  {
+    "name": "종각",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "종각",
     "aliases": []
   },
   {
@@ -165,6 +6443,522 @@
       "5호선": 534
     },
     "searchKey": "종로3가",
+    "aliases": [
+      "탑골공원"
+    ]
+  },
+  {
+    "name": "종로5가",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "종로5가",
+    "aliases": []
+  },
+  {
+    "name": "종합운동장",
+    "lines": [
+      "2호선",
+      "9호선"
+    ],
+    "odsayIds": {
+      "2호선": null,
+      "9호선": null
+    },
+    "searchKey": "종합운동장",
+    "aliases": []
+  },
+  {
+    "name": "주안",
+    "lines": [
+      "인천2호선",
+      "1호선"
+    ],
+    "odsayIds": {
+      "인천2호선": null,
+      "1호선": null
+    },
+    "searchKey": "주안",
+    "aliases": []
+  },
+  {
+    "name": "주안국가산단",
+    "lines": [
+      "인천2호선"
+    ],
+    "odsayIds": {
+      "인천2호선": null
+    },
+    "searchKey": "주안국가산단",
+    "aliases": []
+  },
+  {
+    "name": "주엽",
+    "lines": [
+      "3호선"
+    ],
+    "odsayIds": {
+      "3호선": null
+    },
+    "searchKey": "주엽",
+    "aliases": []
+  },
+  {
+    "name": "죽전",
+    "lines": [
+      "수인분당선"
+    ],
+    "odsayIds": {
+      "수인분당선": null
+    },
+    "searchKey": "죽전",
+    "aliases": []
+  },
+  {
+    "name": "중계",
+    "lines": [
+      "7호선"
+    ],
+    "odsayIds": {
+      "7호선": null
+    },
+    "searchKey": "중계",
+    "aliases": []
+  },
+  {
+    "name": "중곡",
+    "lines": [
+      "7호선"
+    ],
+    "odsayIds": {
+      "7호선": null
+    },
+    "searchKey": "중곡",
+    "aliases": []
+  },
+  {
+    "name": "중동",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "중동",
+    "aliases": []
+  },
+  {
+    "name": "중랑",
+    "lines": [
+      "경의중앙선",
+      "경춘선"
+    ],
+    "odsayIds": {
+      "경의중앙선": null,
+      "경춘선": null
+    },
+    "searchKey": "중랑",
+    "aliases": []
+  },
+  {
+    "name": "중앙",
+    "lines": [
+      "수인분당선",
+      "4호선"
+    ],
+    "odsayIds": {
+      "수인분당선": null,
+      "4호선": null
+    },
+    "searchKey": "중앙",
+    "aliases": []
+  },
+  {
+    "name": "중앙보훈병원",
+    "lines": [
+      "9호선"
+    ],
+    "odsayIds": {
+      "9호선": null
+    },
+    "searchKey": "중앙보훈병원",
+    "aliases": []
+  },
+  {
+    "name": "중화",
+    "lines": [
+      "7호선"
+    ],
+    "odsayIds": {
+      "7호선": null
+    },
+    "searchKey": "중화",
+    "aliases": []
+  },
+  {
+    "name": "증미",
+    "lines": [
+      "9호선"
+    ],
+    "odsayIds": {
+      "9호선": null
+    },
+    "searchKey": "증미",
+    "aliases": []
+  },
+  {
+    "name": "증산",
+    "lines": [
+      "6호선"
+    ],
+    "odsayIds": {
+      "6호선": null
+    },
+    "searchKey": "증산",
+    "aliases": [
+      "명지대앞"
+    ]
+  },
+  {
+    "name": "지석",
+    "lines": [
+      "에버라인"
+    ],
+    "odsayIds": {
+      "에버라인": null
+    },
+    "searchKey": "지석",
+    "aliases": []
+  },
+  {
+    "name": "지식정보단지",
+    "lines": [
+      "인천1호선"
+    ],
+    "odsayIds": {
+      "인천1호선": null
+    },
+    "searchKey": "지식정보단지",
+    "aliases": []
+  },
+  {
+    "name": "지축",
+    "lines": [
+      "3호선"
+    ],
+    "odsayIds": {
+      "3호선": null
+    },
+    "searchKey": "지축",
+    "aliases": []
+  },
+  {
+    "name": "지평",
+    "lines": [
+      "경의중앙선"
+    ],
+    "odsayIds": {
+      "경의중앙선": null
+    },
+    "searchKey": "지평",
+    "aliases": []
+  },
+  {
+    "name": "지행",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "지행",
+    "aliases": []
+  },
+  {
+    "name": "직산",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "직산",
+    "aliases": []
+  },
+  {
+    "name": "진위",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "진위",
+    "aliases": []
+  },
+  {
+    "name": "진접",
+    "lines": [
+      "4호선"
+    ],
+    "odsayIds": {
+      "4호선": null
+    },
+    "searchKey": "진접",
+    "aliases": []
+  },
+  {
+    "name": "창동",
+    "lines": [
+      "4호선",
+      "1호선"
+    ],
+    "odsayIds": {
+      "4호선": null,
+      "1호선": null
+    },
+    "searchKey": "창동",
+    "aliases": []
+  },
+  {
+    "name": "창신",
+    "lines": [
+      "6호선"
+    ],
+    "odsayIds": {
+      "6호선": null
+    },
+    "searchKey": "창신",
+    "aliases": []
+  },
+  {
+    "name": "천마산",
+    "lines": [
+      "경춘선"
+    ],
+    "odsayIds": {
+      "경춘선": null
+    },
+    "searchKey": "천마산",
+    "aliases": []
+  },
+  {
+    "name": "천안",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "천안",
+    "aliases": []
+  },
+  {
+    "name": "천왕",
+    "lines": [
+      "7호선"
+    ],
+    "odsayIds": {
+      "7호선": null
+    },
+    "searchKey": "천왕",
+    "aliases": []
+  },
+  {
+    "name": "천호",
+    "lines": [
+      "5호선",
+      "8호선"
+    ],
+    "odsayIds": {
+      "5호선": null,
+      "8호선": null
+    },
+    "searchKey": "천호",
+    "aliases": [
+      "풍납토성"
+    ]
+  },
+  {
+    "name": "철산",
+    "lines": [
+      "7호선"
+    ],
+    "odsayIds": {
+      "7호선": null
+    },
+    "searchKey": "철산",
+    "aliases": []
+  },
+  {
+    "name": "청계산입구",
+    "lines": [
+      "신분당선"
+    ],
+    "odsayIds": {
+      "신분당선": null
+    },
+    "searchKey": "청계산입구",
+    "aliases": []
+  },
+  {
+    "name": "청구",
+    "lines": [
+      "5호선",
+      "6호선"
+    ],
+    "odsayIds": {
+      "5호선": null,
+      "6호선": null
+    },
+    "searchKey": "청구",
+    "aliases": []
+  },
+  {
+    "name": "청담",
+    "lines": [
+      "7호선"
+    ],
+    "odsayIds": {
+      "7호선": null
+    },
+    "searchKey": "청담",
+    "aliases": []
+  },
+  {
+    "name": "청라국제도시",
+    "lines": [
+      "공항철도"
+    ],
+    "odsayIds": {
+      "공항철도": null
+    },
+    "searchKey": "청라국제도시",
+    "aliases": []
+  },
+  {
+    "name": "청량리",
+    "lines": [
+      "1호선",
+      "경의중앙선"
+    ],
+    "odsayIds": {
+      "1호선": null,
+      "경의중앙선": null
+    },
+    "searchKey": "청량리",
+    "aliases": [
+      "서울시립대입구"
+    ]
+  },
+  {
+    "name": "청명",
+    "lines": [
+      "수인분당선"
+    ],
+    "odsayIds": {
+      "수인분당선": null
+    },
+    "searchKey": "청명",
+    "aliases": []
+  },
+  {
+    "name": "청산",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "청산",
+    "aliases": []
+  },
+  {
+    "name": "청평",
+    "lines": [
+      "경춘선"
+    ],
+    "odsayIds": {
+      "경춘선": null
+    },
+    "searchKey": "청평",
+    "aliases": []
+  },
+  {
+    "name": "초당",
+    "lines": [
+      "에버라인"
+    ],
+    "odsayIds": {
+      "에버라인": null
+    },
+    "searchKey": "초당",
+    "aliases": []
+  },
+  {
+    "name": "초월",
+    "lines": [
+      "경강선"
+    ],
+    "odsayIds": {
+      "경강선": null
+    },
+    "searchKey": "초월",
+    "aliases": []
+  },
+  {
+    "name": "초지",
+    "lines": [
+      "수인분당선",
+      "4호선",
+      "서해선"
+    ],
+    "odsayIds": {
+      "수인분당선": null,
+      "4호선": null,
+      "서해선": null
+    },
+    "searchKey": "초지",
+    "aliases": []
+  },
+  {
+    "name": "총신대입구",
+    "lines": [
+      "4호선",
+      "7호선"
+    ],
+    "odsayIds": {
+      "4호선": null,
+      "7호선": null
+    },
+    "searchKey": "총신대입구",
+    "aliases": [
+      "이수"
+    ]
+  },
+  {
+    "name": "춘의",
+    "lines": [
+      "7호선"
+    ],
+    "odsayIds": {
+      "7호선": null
+    },
+    "searchKey": "춘의",
+    "aliases": []
+  },
+  {
+    "name": "춘천",
+    "lines": [
+      "경춘선"
+    ],
+    "odsayIds": {
+      "경춘선": null
+    },
+    "searchKey": "춘천",
     "aliases": []
   },
   {
@@ -181,6 +6975,374 @@
     "aliases": []
   },
   {
+    "name": "충정로",
+    "lines": [
+      "2호선",
+      "5호선"
+    ],
+    "odsayIds": {
+      "2호선": null,
+      "5호선": null
+    },
+    "searchKey": "충정로",
+    "aliases": [
+      "경기대입구"
+    ]
+  },
+  {
+    "name": "캠퍼스타운",
+    "lines": [
+      "인천1호선"
+    ],
+    "odsayIds": {
+      "인천1호선": null
+    },
+    "searchKey": "캠퍼스타운",
+    "aliases": []
+  },
+  {
+    "name": "탄현",
+    "lines": [
+      "경의중앙선"
+    ],
+    "odsayIds": {
+      "경의중앙선": null
+    },
+    "searchKey": "탄현",
+    "aliases": []
+  },
+  {
+    "name": "탑석",
+    "lines": [
+      "의정부경전철"
+    ],
+    "odsayIds": {
+      "의정부경전철": null
+    },
+    "searchKey": "탑석",
+    "aliases": []
+  },
+  {
+    "name": "탕정",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "탕정",
+    "aliases": []
+  },
+  {
+    "name": "태릉입구",
+    "lines": [
+      "6호선",
+      "7호선"
+    ],
+    "odsayIds": {
+      "6호선": null,
+      "7호선": null
+    },
+    "searchKey": "태릉입구",
+    "aliases": []
+  },
+  {
+    "name": "태평",
+    "lines": [
+      "수인분당선"
+    ],
+    "odsayIds": {
+      "수인분당선": null
+    },
+    "searchKey": "태평",
+    "aliases": []
+  },
+  {
+    "name": "테크노파크",
+    "lines": [
+      "인천1호선"
+    ],
+    "odsayIds": {
+      "인천1호선": null
+    },
+    "searchKey": "테크노파크",
+    "aliases": []
+  },
+  {
+    "name": "퇴계원",
+    "lines": [
+      "경춘선"
+    ],
+    "odsayIds": {
+      "경춘선": null
+    },
+    "searchKey": "퇴계원",
+    "aliases": []
+  },
+  {
+    "name": "파주",
+    "lines": [
+      "경의중앙선"
+    ],
+    "odsayIds": {
+      "경의중앙선": null
+    },
+    "searchKey": "파주",
+    "aliases": []
+  },
+  {
+    "name": "판교",
+    "lines": [
+      "신분당선",
+      "경강선"
+    ],
+    "odsayIds": {
+      "신분당선": null,
+      "경강선": null
+    },
+    "searchKey": "판교",
+    "aliases": []
+  },
+  {
+    "name": "팔당",
+    "lines": [
+      "경의중앙선"
+    ],
+    "odsayIds": {
+      "경의중앙선": null
+    },
+    "searchKey": "팔당",
+    "aliases": []
+  },
+  {
+    "name": "평내호평",
+    "lines": [
+      "경춘선"
+    ],
+    "odsayIds": {
+      "경춘선": null
+    },
+    "searchKey": "평내호평",
+    "aliases": []
+  },
+  {
+    "name": "평촌",
+    "lines": [
+      "4호선"
+    ],
+    "odsayIds": {
+      "4호선": null
+    },
+    "searchKey": "평촌",
+    "aliases": []
+  },
+  {
+    "name": "평택",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "평택",
+    "aliases": []
+  },
+  {
+    "name": "평택지제",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "평택지제",
+    "aliases": []
+  },
+  {
+    "name": "풍무",
+    "lines": [
+      "김포골드라인"
+    ],
+    "odsayIds": {
+      "김포골드라인": null
+    },
+    "searchKey": "풍무",
+    "aliases": []
+  },
+  {
+    "name": "풍산",
+    "lines": [
+      "경의중앙선",
+      "서해선"
+    ],
+    "odsayIds": {
+      "경의중앙선": null,
+      "서해선": null
+    },
+    "searchKey": "풍산",
+    "aliases": []
+  },
+  {
+    "name": "하계",
+    "lines": [
+      "7호선"
+    ],
+    "odsayIds": {
+      "7호선": null
+    },
+    "searchKey": "하계",
+    "aliases": []
+  },
+  {
+    "name": "하남검단산",
+    "lines": [
+      "5호선"
+    ],
+    "odsayIds": {
+      "5호선": null
+    },
+    "searchKey": "하남검단산",
+    "aliases": []
+  },
+  {
+    "name": "하남시청",
+    "lines": [
+      "5호선"
+    ],
+    "odsayIds": {
+      "5호선": null
+    },
+    "searchKey": "하남시청",
+    "aliases": [
+      "덕풍∙신장"
+    ]
+  },
+  {
+    "name": "하남풍산",
+    "lines": [
+      "5호선"
+    ],
+    "odsayIds": {
+      "5호선": null
+    },
+    "searchKey": "하남풍산",
+    "aliases": []
+  },
+  {
+    "name": "학동",
+    "lines": [
+      "7호선"
+    ],
+    "odsayIds": {
+      "7호선": null
+    },
+    "searchKey": "학동",
+    "aliases": []
+  },
+  {
+    "name": "학여울",
+    "lines": [
+      "3호선"
+    ],
+    "odsayIds": {
+      "3호선": null
+    },
+    "searchKey": "학여울",
+    "aliases": []
+  },
+  {
+    "name": "한강진",
+    "lines": [
+      "6호선"
+    ],
+    "odsayIds": {
+      "6호선": null
+    },
+    "searchKey": "한강진",
+    "aliases": []
+  },
+  {
+    "name": "한국항공대",
+    "lines": [
+      "경의중앙선"
+    ],
+    "odsayIds": {
+      "경의중앙선": null
+    },
+    "searchKey": "한국항공대",
+    "aliases": []
+  },
+  {
+    "name": "한남",
+    "lines": [
+      "경의중앙선"
+    ],
+    "odsayIds": {
+      "경의중앙선": null
+    },
+    "searchKey": "한남",
+    "aliases": []
+  },
+  {
+    "name": "한대앞",
+    "lines": [
+      "수인분당선",
+      "4호선"
+    ],
+    "odsayIds": {
+      "수인분당선": null,
+      "4호선": null
+    },
+    "searchKey": "한대앞",
+    "aliases": []
+  },
+  {
+    "name": "한성대입구",
+    "lines": [
+      "4호선"
+    ],
+    "odsayIds": {
+      "4호선": null
+    },
+    "searchKey": "한성대입구",
+    "aliases": [
+      "삼선교"
+    ]
+  },
+  {
+    "name": "한성백제",
+    "lines": [
+      "9호선"
+    ],
+    "odsayIds": {
+      "9호선": null
+    },
+    "searchKey": "한성백제",
+    "aliases": []
+  },
+  {
+    "name": "한양대",
+    "lines": [
+      "2호선"
+    ],
+    "odsayIds": {
+      "2호선": null
+    },
+    "searchKey": "한양대",
+    "aliases": []
+  },
+  {
+    "name": "한티",
+    "lines": [
+      "수인분당선"
+    ],
+    "odsayIds": {
+      "수인분당선": null
+    },
+    "searchKey": "한티",
+    "aliases": []
+  },
+  {
     "name": "합정",
     "lines": [
       "2호선",
@@ -194,20 +7356,219 @@
     "aliases": []
   },
   {
-    "name": "홍대입구",
+    "name": "행당",
     "lines": [
-      "2호선",
-      "공항철도",
+      "5호선"
+    ],
+    "odsayIds": {
+      "5호선": null
+    },
+    "searchKey": "행당",
+    "aliases": []
+  },
+  {
+    "name": "행신",
+    "lines": [
       "경의중앙선"
     ],
     "odsayIds": {
-      "2호선": 239,
+      "경의중앙선": null
+    },
+    "searchKey": "행신",
+    "aliases": []
+  },
+  {
+    "name": "혜화",
+    "lines": [
+      "4호선"
+    ],
+    "odsayIds": {
+      "4호선": null
+    },
+    "searchKey": "혜화",
+    "aliases": []
+  },
+  {
+    "name": "호구포",
+    "lines": [
+      "수인분당선"
+    ],
+    "odsayIds": {
+      "수인분당선": null
+    },
+    "searchKey": "호구포",
+    "aliases": []
+  },
+  {
+    "name": "홍대입구",
+    "lines": [
+      "공항철도",
+      "2호선",
+      "경의중앙선"
+    ],
+    "odsayIds": {
       "공항철도": 4003,
+      "2호선": 239,
       "경의중앙선": 1609
     },
     "searchKey": "홍대입구",
     "aliases": [
       "홍대"
     ]
+  },
+  {
+    "name": "홍제",
+    "lines": [
+      "3호선"
+    ],
+    "odsayIds": {
+      "3호선": null
+    },
+    "searchKey": "홍제",
+    "aliases": []
+  },
+  {
+    "name": "화계",
+    "lines": [
+      "우이신설선"
+    ],
+    "odsayIds": {
+      "우이신설선": null
+    },
+    "searchKey": "화계",
+    "aliases": []
+  },
+  {
+    "name": "화곡",
+    "lines": [
+      "5호선"
+    ],
+    "odsayIds": {
+      "5호선": null
+    },
+    "searchKey": "화곡",
+    "aliases": []
+  },
+  {
+    "name": "화랑대",
+    "lines": [
+      "6호선"
+    ],
+    "odsayIds": {
+      "6호선": null
+    },
+    "searchKey": "화랑대",
+    "aliases": [
+      "서울여대입구"
+    ]
+  },
+  {
+    "name": "화서",
+    "lines": [
+      "1호선"
+    ],
+    "odsayIds": {
+      "1호선": null
+    },
+    "searchKey": "화서",
+    "aliases": []
+  },
+  {
+    "name": "화정",
+    "lines": [
+      "3호선"
+    ],
+    "odsayIds": {
+      "3호선": null
+    },
+    "searchKey": "화정",
+    "aliases": []
+  },
+  {
+    "name": "회기",
+    "lines": [
+      "1호선",
+      "경의중앙선"
+    ],
+    "odsayIds": {
+      "1호선": null,
+      "경의중앙선": null
+    },
+    "searchKey": "회기",
+    "aliases": []
+  },
+  {
+    "name": "회룡",
+    "lines": [
+      "의정부경전철",
+      "1호선"
+    ],
+    "odsayIds": {
+      "의정부경전철": null,
+      "1호선": null
+    },
+    "searchKey": "회룡",
+    "aliases": []
+  },
+  {
+    "name": "회현",
+    "lines": [
+      "4호선"
+    ],
+    "odsayIds": {
+      "4호선": null
+    },
+    "searchKey": "회현",
+    "aliases": [
+      "남대문시장"
+    ]
+  },
+  {
+    "name": "효자",
+    "lines": [
+      "의정부경전철"
+    ],
+    "odsayIds": {
+      "의정부경전철": null
+    },
+    "searchKey": "효자",
+    "aliases": []
+  },
+  {
+    "name": "효창공원앞",
+    "lines": [
+      "6호선",
+      "경의중앙선"
+    ],
+    "odsayIds": {
+      "6호선": null,
+      "경의중앙선": null
+    },
+    "searchKey": "효창공원앞",
+    "aliases": []
+  },
+  {
+    "name": "흑석",
+    "lines": [
+      "9호선"
+    ],
+    "odsayIds": {
+      "9호선": null
+    },
+    "searchKey": "흑석",
+    "aliases": [
+      "중앙대입구"
+    ]
+  },
+  {
+    "name": "흥선",
+    "lines": [
+      "의정부경전철"
+    ],
+    "odsayIds": {
+      "의정부경전철": null
+    },
+    "searchKey": "흥선",
+    "aliases": []
   }
 ]

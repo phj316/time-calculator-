@@ -16,13 +16,14 @@ STATIONS_PATH = Path(__file__).resolve().parent.parent / "resources" / "stations
 
 def search_stations(query: str) -> list[dict]:
     """역 이름 일부·줄임말로 후보 찾기. '홍대', '홍대입구역', '고터' 모두 된다.
-    이름이 검색어로 시작하는 역을 먼저, 그다음 가나다순."""
+    이름이 똑같은 역, 검색어로 시작하는 역, 나머지 순서. 각각 가나다순."""
     q = search_key(query)
     if not q:
         return []
     found = [s for s in _load()
              if q in s["searchKey"] or any(q in search_key(a) for a in s["aliases"])]
-    found.sort(key=lambda s: (not s["searchKey"].startswith(q), s["name"]))
+    # 이름이 똑같은 역 → 검색어로 시작하는 역 → 나머지, 각각 가나다순 ('서울역' 검색 시 서울대입구보다 서울역이 먼저)
+    found.sort(key=lambda s: (s["searchKey"] != q, not s["searchKey"].startswith(q), s["name"]))
     return [{"name": s["name"], "lines": s["lines"]} for s in found]
 
 

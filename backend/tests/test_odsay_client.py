@@ -113,3 +113,21 @@ def test_성공하면_캐시에_저장(monkeypatch, tmp_path):
     monkeypatch.setattr(odsay_client.requests, "get", lambda *a, **k: Resp())
     assert find_route(239, 310, cache_dir=tmp_path)["ok"] is True
     assert (tmp_path / "subwayPath_239_310_sopt1.json").exists()
+
+
+def test_역_검색_결과를_역이름으로_저장하고_다시_씀(monkeypatch, tmp_path):
+    monkeypatch.setenv("ODSAY_API_KEY", "dummy")
+    raw = {"result": {"station": [{"stationName": "대화", "stationID": 310, "laneName": "수도권 3호선"}]}}
+    calls = []
+
+    class Resp:
+        def raise_for_status(self): pass
+        def json(self): return raw
+
+    monkeypatch.setattr(odsay_client.requests, "get", lambda url, params, timeout: calls.append(params) or Resp())
+    assert odsay_client.search_station("대화", cache_dir=tmp_path)["raw"] == raw
+    assert (tmp_path / "searchStation" / "대화.json").exists()  # scripts/build_stations.py 와 같은 저장 위치
+    assert calls[0]["stationName"] == "대화" and calls[0]["CID"] == 1000
+
+    assert odsay_client.search_station("대화", cache_dir=tmp_path)["ok"] is True
+    assert len(calls) == 1  # 두 번째는 저장본

@@ -1,0 +1,307 @@
+{
+  "result": {
+    "globalStartName": "천안",
+    "globalEndName": "서울역",
+    "globalTravelTime": 113,
+    "globalDistance": 94.9,
+    "globalStationCount": 37,
+    "fare": 3250,
+    "cashFare": 3350,
+    "driveInfoSet": {
+      "driveInfo": [
+        {
+          "laneID": "1",
+          "laneName": "1호선",
+          "startName": "천안",
+          "stationCount": 20,
+          "wayCode": 1,
+          "wayName": "연천"
+        },
+        {
+          "laneID": "4",
+          "laneName": "4호선",
+          "startName": "금정",
+          "stationCount": 17,
+          "wayCode": 1,
+          "wayName": "진접"
+        }
+      ]
+    },
+    "exChangeInfoSet": {
+      "exChangeInfo": [
+        {
+          "laneName": "1호선",
+          "startName": "천안",
+          "exName": "금정",
+          "exSID": 443,
+          "fastTrain": 0,
+          "fastDoor": 0,
+          "exWalkTime": 0
+        }
+      ]
+    },
+    "stationSet": {
+      "stations": [
+        {
+          "startID": 1408,
+          "startName": "천안",
+          "endSID": 1407,
+          "endName": "두정",
+          "travelTime": 3
+        },
+        {
+          "startID": 1407,
+          "startName": "두정",
+          "endSID": 1406,
+          "endName": "직산",
+          "travelTime": 7
+        },
+        {
+          "startID": 1406,
+          "startName": "직산",
+          "endSID": 1405,
+          "endName": "성환",
+          "travelTime": 12
+        },
+        {
+          "startID": 1405,
+          "startName": "성환",
+          "endSID": 1404,
+          "endName": "평택",
+          "travelTime": 19
+        },
+        {
+          "startID": 1404,
+          "startName": "평택",
+          "endSID": 1403,
+          "endName": "평택지제",
+          "travelTime": 23
+        },
+        {
+          "startID": 1403,
+          "startName": "평택지제",
+          "endSID": 1402,
+          "endName": "서정리",
+          "travelTime": 27
+        },
+        {
+          "startID": 1402,
+          "startName": "서정리",
+          "endSID": 1401,
+          "endName": "송탄",
+          "travelTime": 30
+        },
+        {
+          "startID": 1401,
+          "startName": "송탄",
+          "endSID": 190,
+          "endName": "진위",
+          "travelTime": 34
+        },
+        {
+          "startID": 190,
+          "startName": "진위",
+          "endSID": 189,
+          "endName": "오산",
+          "travelTime": 37
+        },
+        {
+          "startID": 189,
+          "startName": "오산",
+          "endSID": 188,
+          "endName": "오산대",
+          "travelTime": 41
+        },
+        {
+          "startID": 188,
+          "startName": "오산대",
+          "endSID": 187,
+          "endName": "세마",
+          "travelTime": 45
+        },
+        {
+          "startID": 187,
+          "startName": "세마",
+          "endSID": 186,
+          "endName": "병점",
+          "travelTime": 49
+        },
+        {
+          "startID": 186,
+          "startName": "병점",
+          "endSID": 185,
+          "endName": "세류",
+          "travelTime": 53
+        },
+        {
+          "startID": 185,
+          "startName": "세류",
+          "endSID": 184,
+          "endName": "수원",
+          "travelTime": 57
+        },
+        {
+          "startID": 184,
+          "startName": "수원",
+          "endSID": 183,
+          "endName": "화서",
+          "travelTime": 61
+        },
+        {
+          "startID": 183,
+          "startName": "화서",
+          "endSID": 182,
+          "endName": "성균관대",
+          "travelTime": 64
+        },
+        {
+          "startID": 182,
+          "startName": "성균관대",
+          "endSID": 181,
+          "endName": "의왕",
+          "travelTime": 68
+        },
+        {
+          "startID": 181,
+          "startName": "의왕",
+          "endSID": 1181,
+          "endName": "당정",
+          "travelTime": 70
+        },
+        {
+          "startID": 1181,
+          "startName": "당정",
+          "endSID": 180,
+          "endName": "군포",
+          "travelTime": 71
+        },
+        {
+          "startID": 180,
+          "startName": "군포",
+          "endSID": 179,
+          "endName": "금정",
+          "travelTime": 74
+        },
+        {
+          "startID": 443,
+          "startName": "금정",
+          "endSID": 442,
+          "endName": "범계",
+          "travelTime": 77
+        },
+        {
+          "startID": 442,
+          "startName": "범계",
+          "endSID": 441,
+          "endName": "평촌",
+          "travelTime": 79
+        },
+        {
+          "startID": 441,
+          "startName": "평촌",
+          "endSID": 440,
+          "endName": "인덕원",
+          "travelTime": 81
+        },
+        {
+          "startID": 440,
+          "startName": "인덕원",
+          "endSID": 439,
+          "endName": "정부과천청사",
+          "travelTime": 84
+        },
+        {
+          "startID": 439,
+          "startName": "정부과천청사",
+          "endSID": 438,
+          "endName": "과천",
+          "travelTime": 86
+        },
+        {
+          "startID": 438,
+          "startName": "과천",
+          "endSID": 437,
+          "endName": "대공원",
+          "travelTime": 88
+        },
+        {
+          "startID": 437,
+          "startName": "대공원",
+          "endSID": 436,
+          "endName": "경마공원",
+          "travelTime": 90
+        },
+        {
+          "startID": 436,
+          "startName": "경마공원",
+          "endSID": 435,
+          "endName": "선바위",
+          "travelTime": 93
+        },
+        {
+          "startID": 435,
+          "startName": "선바위",
+          "endSID": 434,
+          "endName": "남태령",
+          "travelTime": 96
+        },
+        {
+          "startID": 434,
+          "startName": "남태령",
+          "endSID": 433,
+          "endName": "사당",
+          "travelTime": 97
+        },
+        {
+          "startID": 433,
+          "startName": "사당",
+          "endSID": 432,
+          "endName": "총신대입구(이수)",
+          "travelTime": 99
+        },
+        {
+          "startID": 432,
+          "startName": "총신대입구(이수)",
+          "endSID": 431,
+          "endName": "동작",
+          "travelTime": 102
+        },
+        {
+          "startID": 431,
+          "startName": "동작",
+          "endSID": 430,
+          "endName": "이촌",
+          "travelTime": 106
+        },
+        {
+          "startID": 430,
+          "startName": "이촌",
+          "endSID": 429,
+          "endName": "신용산",
+          "travelTime": 108
+        },
+        {
+          "startID": 429,
+          "startName": "신용산",
+          "endSID": 428,
+          "endName": "삼각지",
+          "travelTime": 109
+        },
+        {
+          "startID": 428,
+          "startName": "삼각지",
+          "endSID": 427,
+          "endName": "숙대입구",
+          "travelTime": 111
+        },
+        {
+          "startID": 427,
+          "startName": "숙대입구",
+          "endSID": 426,
+          "endName": "서울역",
+          "travelTime": 113
+        }
+      ]
+    }
+  }
+}
