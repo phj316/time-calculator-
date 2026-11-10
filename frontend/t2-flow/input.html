@@ -104,6 +104,45 @@
           <input type="hidden" id="prep" name="prep" value="10" data-min="0" data-max="20">
         </div>
       </div>
+
+      <!-- 요일 구분: 오늘 날짜(공휴일 포함)로 자동 선택, 직접 바꿀 수 있음 (#8) -->
+      <div class="card">
+        <div class="row day-row">
+          <span class="label" id="day-label">
+            <!-- 달력 -->
+            <svg class="icon" viewBox="0 0 34 34" aria-hidden="true">
+              <circle cx="17" cy="17" r="17" fill="#2A2547"/>
+              <rect x="9" y="11" width="16" height="14" rx="4" fill="#C9B8FF"/>
+              <rect x="9" y="11" width="16" height="5" rx="2.5" fill="#8E73F0"/>
+              <rect x="12" y="8" width="2.5" height="5" rx="1.25" fill="#EEF2FA"/>
+              <rect x="19.5" y="8" width="2.5" height="5" rx="1.25" fill="#EEF2FA"/>
+            </svg>
+            <span>시간표<small id="day-hint">오늘 날짜로 골랐어</small></span>
+          </span>
+          <div class="seg" role="radiogroup" aria-labelledby="day-label">
+            <label><input type="radio" name="day" value="WEEKDAY" checked><span>평일</span></label>
+            <label><input type="radio" name="day" value="SATURDAY"><span>토</span></label>
+            <label><input type="radio" name="day" value="HOLIDAY"><span>휴일</span></label>
+          </div>
+        </div>
+      </div>
+
+      <!-- 시연 모드: 발표·테스트할 때만 펼쳐서 씀 -->
+      <details class="card demo" id="demo">
+        <summary>시연 모드 <small>발표·테스트용</small></summary>
+        <div class="row">
+          <label class="label" for="now">지금 시각 정하기<small>비우면 진짜 지금 시각</small></label>
+          <input class="time-input" type="time" id="now" name="now">
+        </div>
+        <div class="row">
+          <label class="label" for="fail">경로 조회 실패 흉내<small>[다시 시도]하면 정상 계산</small></label>
+          <input class="toggle" type="checkbox" id="fail" name="fail" value="1">
+        </div>
+        <div class="row">
+          <label class="label" for="dummy">예시 시간표로 계산<small>홍대입구 → 대화 더미 경로, API 안 씀</small></label>
+          <input class="toggle" type="checkbox" id="dummy" name="dummy" value="1">
+        </div>
+      </details>
     </form>
 
     <div class="spacer"></div>
@@ -345,6 +384,49 @@
     fromField.restore(params.get('from') || document.getElementById('from').value);
     toField.restore(params.get('to') || document.getElementById('to').value);
     updateButton();
+
+    // ----- 요일 구분 -----
+    // 공휴일 판정은 서버(/api/default-day-type)가 한다. 응답 전·실패 때는 요일로만 정함.
+    // [다시 입력]으로 돌아왔거나 직접 고른 값은 덮어쓰지 않음
+    const DAY_NAMES = { WEEKDAY: '평일', SATURDAY: '토요일', HOLIDAY: '휴일' };
+    const dayHint = document.getElementById('day-hint');
+    let dayTouched = false;
+    function setDay(value, hint) {
+      const radio = form.querySelector('input[name="day"][value="' + value + '"]');
+      if (radio) radio.checked = true;
+      if (hint !== undefined) dayHint.textContent = hint;
+    }
+    form.querySelectorAll('input[name="day"]').forEach(r => r.addEventListener('change', () => {
+      dayTouched = true;
+      dayHint.textContent = DAY_NAMES[r.value] + ' 시간표로 계산해';
+    }));
+    if (params.get('day') in DAY_NAMES) {
+      setDay(params.get('day'), DAY_NAMES[params.get('day')] + ' 시간표로 계산해');
+    } else {
+      const d = new Date();
+      if (d.getHours() < 4) d.setDate(d.getDate() - 1); // 새벽 4시 전은 전날 운행
+      setDay(d.getDay() === 0 ? 'HOLIDAY' : d.getDay() === 6 ? 'SATURDAY' : 'WEEKDAY');
+      fetch('/api/default-day-type')
+        .then(res => res.ok ? res.json() : Promise.reject())
+        .then(body => {
+          if (dayTouched || !(body.dayType in DAY_NAMES)) return;
+          setDay(body.dayType, body.dayType === 'HOLIDAY' && d.getDay() !== 0
+            ? '오늘은 공휴일이라 휴일로 골랐어' : '오늘 날짜로 골랐어');
+        })
+        .catch(() => {});
+    }
+
+    // ----- 시연 모드 값 되살리기 -----
+    if (params.get('now')) document.getElementById('now').value = params.get('now');
+    document.getElementById('fail').checked = params.get('fail') === '1';
+    document.getElementById('dummy').checked = params.get('dummy') === '1';
+    if (params.get('now') || params.get('fail') || params.get('dummy')) document.getElementById('demo').open = true;
+    // 시연 모드를 안 쓰면 주소에 빈 now= 가 붙지 않게
+    form.addEventListener('submit', () => {
+      const now = document.getElementById('now');
+      now.disabled = !now.value;
+    });
+    window.addEventListener('pageshow', () => { document.getElementById('now').disabled = false; });
   </script>
 </body>
 </html>
