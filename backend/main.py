@@ -1,7 +1,8 @@
 # 계산 API 라우트, 시연 모드(now 지정) 처리
 #
 # 실행: .venv\Scripts\python -m uvicorn main:app --app-dir backend --reload
-# 브라우저: http://localhost:8000  (frontend/ 를 같이 서빙)
+# 브라우저: http://localhost:8000  (frontend/ 를 같이 서빙, / 는 t2 화면 frontend/t2-flow/ 로 보냄)
+#          예전 React 화면은 http://localhost:8000/index.html
 #
 # /api/calculate 는 실제 경로(ODsay)·시간표(CSV/TAGO)로 계산한다 (route_service.py).
 # 요청에 useDummy=true 를 넣으면 아래 더미 시간표로 계산한다 (API 없이 화면 확인용).
@@ -12,6 +13,7 @@ from datetime import datetime
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -136,6 +138,12 @@ def _find_dummy_last_route(transfer_buffer_minutes: int = 0) -> tuple[dict | Non
     if chain is None:
         return None, excluded
     return {"segments": chain, "transfers": [s["to"] for s in chain[:-1]]}, excluded
+
+
+# 첫 화면은 t2 화면 (팀 결정: 시연은 t2로 함)
+@app.get("/", include_in_schema=False)
+def root():
+    return RedirectResponse("/t2-flow/")
 
 
 # API 라우트 뒤에 마운트해야 /api/* 가 가려지지 않는다
