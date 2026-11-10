@@ -193,7 +193,7 @@
       segments.forEach((seg, i) => {
         const where = i === 0 ? seg.from + '역' : seg.from + '에서 환승';
         const dest = seg.destination ? seg.destination + '행 · ' : '';
-        addStep(list, { title: where + ' ' + seg.line + ' 탑승', sub: dest + seg.rideMinutes + '분 타기', time: seg.depart, cls: 'ride' });
+        addStep(list, { title: where + ' ' + seg.line + ' 탑승', sub: dest + seg.rideMinutes + '분 소요', time: seg.depart, cls: 'ride' });
       });
       const last = segments[segments.length - 1];
       addStep(list, { title: last.to + '역 도착', time: last.arrive, cls: 'last' });
