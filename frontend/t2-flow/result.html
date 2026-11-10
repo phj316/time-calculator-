@@ -23,9 +23,9 @@
 
     <section class="card" id="result-card" aria-live="polite">
       <div class="result-main">
-        <div class="result-label">이때 일어나면 막차 OK!</div>
+        <div class="result-label" id="result-label">이때 일어나면 막차 OK!</div>
         <div class="result-time" id="standup">--:--</div>
-        <div class="result-meta">막차 <b id="train">--:--</b> 기준 · <b id="total">0분</b> 전</div>
+        <div class="result-meta" id="result-meta">막차 <b id="train">--:--</b> 기준 · <b id="total">0분</b> 전</div>
       </div>
       <!-- 남은 시간만큼 달려가는 열차 -->
       <div class="track" aria-hidden="true">
@@ -153,12 +153,16 @@
     };
 
     // 3. 시각 계산 도우미
-    // "HH:MM"을 실제 날짜로. 6시간 넘게 지난 시각이면 다음 날로 잡음 (밤에 내일 새벽 막차 보는 경우)
+    // "HH:MM"을 지금과 가장 가까운 실제 날짜로 (지금 기준 6시간 전 ~ 18시간 뒤 사이)
+    // - 밤 22시에 새벽 00:30 보기 → 내일 00:30
+    // - 새벽 00:20에 어젯밤 23:44 보기 → 어제 23:44 (이미 지남)
     function toDate(hhmm) {
       const [h, m] = hhmm.split(':').map(Number);
       const now = new Date();
       const d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0);
-      if (d.getTime() < now.getTime() - 6 * 60 * 60 * 1000) d.setDate(d.getDate() + 1);
+      const HOUR = 60 * 60 * 1000;
+      if (d.getTime() < now.getTime() - 6 * HOUR) d.setDate(d.getDate() + 1);
+      else if (d.getTime() > now.getTime() + 18 * HOUR) d.setDate(d.getDate() - 1);
       return d;
     }
     function fmt(d) {
@@ -201,8 +205,22 @@
 
     // 5. 남은 시간 카운트다운 + 열차 위치
     let timer = null;
-    function startCountdown(standUp) {
-      const remainEl = $('remain'), boxEl = $('countdown');
+
+    // 막차 출발 시각이 지나면: 시각 대신 '놓쳤어' 표시 (#11 MISSED)
+    function showMissed(trainHHMM) {
+      $('result-card').classList.add('missed');
+      $('result-label').textContent = '어떡해…';
+      $('standup').textContent = '오늘 막차를 놓쳤어';
+      $('result-meta').textContent = '막차 ' + trainHHMM + '가 이미 떠났어';
+      $('remain').textContent = '막차 떠남';
+      $('countdown').classList.add('missed');
+      $('mover').style.left = 'calc(100% - 60px)';
+      $('rail-fill').style.width = '100%';
+      $('notice-text').textContent = '택시나 심야버스를 알아봐 줘. 다음엔 조금 더 일찍 일어나자!';
+    }
+
+    function startCountdown(standUp, trainAt, trainHHMM) {
+      const remainEl = $('remain');
       $('goal-label').textContent = fmt(standUp) + ' 일어나기';
 
       // 이 결과를 처음 연 시각을 기억해 두고, 그때부터 일어날 시각까지를 선로 전체 길이로 봄
@@ -216,6 +234,11 @@
       $('start-label').textContent = fmt(new Date(startAt)) + ' 확인';
 
       function tick() {
+        if (Date.now() >= trainAt.getTime()) {
+          showMissed(trainHHMM);
+          clearInterval(timer);
+          return;
+        }
         const span = standUp.getTime() - startAt;
         const p = span > 0 ? Math.min(1, Math.max(0, (Date.now() - startAt) / span)) : 1;
         $('mover').style.left = 'calc(' + (p * 100) + '% - ' + (p * 60) + 'px)';
@@ -224,15 +247,12 @@
         const diff = standUp.getTime() - Date.now();
         if (diff <= 0) {
           remainEl.textContent = '지금 일어나!';
-          boxEl.classList.add('urgent');
-          clearInterval(timer);
-          return;
+          return; // 막차가 떠날 때까지는 계속 확인 (떠나면 위에서 '놓쳤어'로 바뀜)
         }
         const h = Math.floor(diff / 3600000);
         const m = Math.floor((diff % 3600000) / 60000);
         const s = Math.floor((diff % 60000) / 1000);
         remainEl.textContent = (h > 0 ? h + '시간 ' : '') + m + '분 ' + String(s).padStart(2, '0') + '초';
-        boxEl.classList.toggle('urgent', diff < 10 * 60000);
       }
       clearInterval(timer);
       timer = setInterval(tick, 1000);
@@ -261,6 +281,10 @@
     let shareText = '';
     async function load() {
       $('error-card').hidden = true;
+      $('result-card').classList.remove('missed');
+      $('result-label').textContent = '이때 일어나면 막차 OK!';
+      $('result-meta').innerHTML = '막차 <b id="train">--:--</b> 기준 · <b id="total">0분</b> 전';
+      $('countdown').classList.remove('missed');
       $('result-card').hidden = false;
       $('timeline-card').hidden = false;
       $('notice').hidden = false;
@@ -297,7 +321,9 @@
         shareText = '[막차시계] ' + from + ' → ' + to +
           '\n막차 ' + trainHHMM + ' / ' + data.wakeUpTime + '에 일어나기';
         $('share').disabled = false;
-        startCountdown(standUp);
+        // 일어날 시각 + 준비 + 이동 = 첫 열차 출발
+        const trainAt = new Date(standUp.getTime() + (prep + walk) * 60000);
+        startCountdown(standUp, trainAt, trainHHMM);
       } catch (err) {
         showError(err);
       } finally {
