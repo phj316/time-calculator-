@@ -1,0 +1,55 @@
+{
+  "result": {
+    "globalStartName": "강남",
+    "globalEndName": "사당",
+    "globalTravelTime": 9,
+    "globalDistance": 5.2,
+    "globalStationCount": 4,
+    "fare": 1550,
+    "cashFare": 1650,
+    "driveInfoSet": {
+      "driveInfo": [
+        {
+          "laneID": "2",
+          "laneName": "2호선",
+          "startName": "강남",
+          "stationCount": 4,
+          "wayCode": 2,
+          "wayName": "내선순환"
+        }
+      ]
+    },
+    "stationSet": {
+      "stations": [
+        {
+          "startID": 222,
+          "startName": "강남",
+          "endSID": 223,
+          "endName": "교대",
+          "travelTime": 2
+        },
+        {
+          "startID": 223,
+          "startName": "교대",
+          "endSID": 224,
+          "endName": "서초",
+          "travelTime": 4
+        },
+        {
+          "startID": 224,
+          "startName": "서초",
+          "endSID": 225,
+          "endName": "방배",
+          "travelTime": 6
+        },
+        {
+          "startID": 225,
+          "startName": "방배",
+          "endSID": 226,
+          "endName": "사당",
+          "travelTime": 9
+        }
+      ]
+    }
+  }
+}

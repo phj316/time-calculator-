@@ -1,0 +1,90 @@
+{
+  "result": {
+    "globalStartName": "신촌",
+    "globalEndName": "종로3가",
+    "globalTravelTime": 15,
+    "globalDistance": 5.4,
+    "globalStationCount": 6,
+    "fare": 1550,
+    "cashFare": 1650,
+    "driveInfoSet": {
+      "driveInfo": [
+        {
+          "laneID": "2",
+          "laneName": "2호선",
+          "startName": "신촌",
+          "stationCount": 4,
+          "wayCode": 2,
+          "wayName": "내선순환"
+        },
+        {
+          "laneID": "1",
+          "laneName": "1호선",
+          "startName": "시청",
+          "stationCount": 2,
+          "wayCode": 1,
+          "wayName": "연천"
+        }
+      ]
+    },
+    "exChangeInfoSet": {
+      "exChangeInfo": [
+        {
+          "laneName": "2호선",
+          "startName": "신촌",
+          "exName": "시청",
+          "exSID": 132,
+          "fastTrain": 1,
+          "fastDoor": 1,
+          "exWalkTime": 120
+        }
+      ]
+    },
+    "stationSet": {
+      "stations": [
+        {
+          "startID": 240,
+          "startName": "신촌",
+          "endSID": 241,
+          "endName": "이대",
+          "travelTime": 2
+        },
+        {
+          "startID": 241,
+          "startName": "이대",
+          "endSID": 242,
+          "endName": "아현",
+          "travelTime": 4
+        },
+        {
+          "startID": 242,
+          "startName": "아현",
+          "endSID": 243,
+          "endName": "충정로",
+          "travelTime": 6
+        },
+        {
+          "startID": 243,
+          "startName": "충정로",
+          "endSID": 201,
+          "endName": "시청",
+          "travelTime": 9
+        },
+        {
+          "startID": 132,
+          "startName": "시청",
+          "endSID": 131,
+          "endName": "종각",
+          "travelTime": 14
+        },
+        {
+          "startID": 131,
+          "startName": "종각",
+          "endSID": 130,
+          "endName": "종로3가",
+          "travelTime": 15
+        }
+      ]
+    }
+  }
+}

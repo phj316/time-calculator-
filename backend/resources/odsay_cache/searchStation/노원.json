@@ -1,0 +1,49 @@
+{
+  "result": {
+    "totalCityList": {
+      "includeCity": [
+        {
+          "cityName": "서울",
+          "CID": 1000
+        }
+      ]
+    },
+    "totalCount": 2,
+    "station": [
+      {
+        "stationClass": 2,
+        "stationName": "노원",
+        "stationID": 411,
+        "x": 127.063413,
+        "y": 37.656365,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "411",
+        "do": "서울특별시",
+        "gu": "노원구",
+        "dong": "상계동",
+        "type": 4,
+        "laneName": "수도권 4호선",
+        "laneCity": "수도권",
+        "ebid": "411"
+      },
+      {
+        "stationClass": 2,
+        "stationName": "노원",
+        "stationID": 713,
+        "x": 127.060523,
+        "y": 37.654693,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "713",
+        "do": "서울특별시",
+        "gu": "노원구",
+        "dong": "상계동",
+        "type": 7,
+        "laneName": "수도권 7호선",
+        "laneCity": "수도권",
+        "ebid": "713"
+      }
+    ]
+  }
+}

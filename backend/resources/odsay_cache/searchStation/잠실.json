@@ -1,0 +1,83 @@
+{
+  "result": {
+    "totalCityList": {
+      "includeCity": [
+        {
+          "cityName": "서울",
+          "CID": 1000
+        }
+      ]
+    },
+    "totalCount": 4,
+    "station": [
+      {
+        "stationClass": 2,
+        "stationName": "잠실",
+        "stationID": 216,
+        "x": 127.100171,
+        "y": 37.51335,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "216",
+        "do": "서울특별시",
+        "gu": "송파구",
+        "dong": "신천동",
+        "type": 2,
+        "laneName": "수도권 2호선",
+        "laneCity": "수도권",
+        "ebid": "216"
+      },
+      {
+        "stationClass": 2,
+        "stationName": "잠실",
+        "stationID": 814,
+        "x": 127.104666,
+        "y": 37.514774,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "814",
+        "do": "서울특별시",
+        "gu": "송파구",
+        "dong": "잠실6동",
+        "type": 8,
+        "laneName": "수도권 8호선",
+        "laneCity": "수도권",
+        "ebid": "814"
+      },
+      {
+        "stationClass": 2,
+        "stationName": "잠실나루",
+        "stationID": 215,
+        "x": 127.103811,
+        "y": 37.52066,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "215",
+        "do": "서울특별시",
+        "gu": "송파구",
+        "dong": "신천동",
+        "type": 2,
+        "laneName": "수도권 2호선",
+        "laneCity": "수도권",
+        "ebid": "215"
+      },
+      {
+        "stationClass": 2,
+        "stationName": "잠실새내",
+        "stationID": 217,
+        "x": 127.086893,
+        "y": 37.511574,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "217",
+        "do": "서울특별시",
+        "gu": "송파구",
+        "dong": "잠실2동",
+        "type": 2,
+        "laneName": "수도권 2호선",
+        "laneCity": "수도권",
+        "ebid": "217"
+      }
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "result": {
+    "totalCityList": {
+      "includeCity": [
+        {
+          "cityName": "서울",
+          "CID": 1000
+        }
+      ]
+    },
+    "totalCount": 1,
+    "station": [
+      {
+        "stationClass": 2,
+        "stationName": "여의나루",
+        "stationID": 527,
+        "x": 126.93301,
+        "y": 37.527131,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "527",
+        "do": "서울특별시",
+        "gu": "영등포구",
+        "dong": "여의도동",
+        "type": 5,
+        "laneName": "수도권 5호선",
+        "laneCity": "수도권",
+        "ebid": "527"
+      }
+    ]
+  }
+}

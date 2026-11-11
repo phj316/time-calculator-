@@ -1,0 +1,205 @@
+{
+  "result": {
+    "globalStartName": "여의나루",
+    "globalEndName": "중앙",
+    "globalTravelTime": 61,
+    "globalDistance": 36.2,
+    "globalStationCount": 20,
+    "fare": 2150,
+    "cashFare": 2250,
+    "driveInfoSet": {
+      "driveInfo": [
+        {
+          "laneID": "5",
+          "laneName": "5호선",
+          "startName": "여의나루",
+          "stationCount": 2,
+          "wayCode": 1,
+          "wayName": "방화"
+        },
+        {
+          "laneID": "1",
+          "laneName": "1호선",
+          "startName": "신길",
+          "stationCount": 11,
+          "wayCode": 2,
+          "wayName": "신창"
+        },
+        {
+          "laneID": "4",
+          "laneName": "4호선",
+          "startName": "금정",
+          "stationCount": 7,
+          "wayCode": 2,
+          "wayName": "오이도"
+        }
+      ]
+    },
+    "exChangeInfoSet": {
+      "exChangeInfo": [
+        {
+          "laneName": "5호선",
+          "startName": "여의나루",
+          "exName": "신길",
+          "exSID": 138,
+          "fastTrain": 7,
+          "fastDoor": 3,
+          "exWalkTime": 300
+        },
+        {
+          "laneName": "1호선",
+          "startName": "신길",
+          "exName": "금정",
+          "exSID": 443,
+          "fastTrain": 0,
+          "fastDoor": 0,
+          "exWalkTime": 0
+        }
+      ]
+    },
+    "stationSet": {
+      "stations": [
+        {
+          "startID": 527,
+          "startName": "여의나루",
+          "endSID": 526,
+          "endName": "여의도",
+          "travelTime": 2
+        },
+        {
+          "startID": 526,
+          "startName": "여의도",
+          "endSID": 525,
+          "endName": "신길",
+          "travelTime": 4
+        },
+        {
+          "startID": 138,
+          "startName": "신길",
+          "endSID": 139,
+          "endName": "영등포",
+          "travelTime": 11
+        },
+        {
+          "startID": 139,
+          "startName": "영등포",
+          "endSID": 140,
+          "endName": "신도림",
+          "travelTime": 14
+        },
+        {
+          "startID": 140,
+          "startName": "신도림",
+          "endSID": 141,
+          "endName": "구로",
+          "travelTime": 15
+        },
+        {
+          "startID": 141,
+          "startName": "구로",
+          "endSID": 172,
+          "endName": "가산디지털단지",
+          "travelTime": 20
+        },
+        {
+          "startID": 172,
+          "startName": "가산디지털단지",
+          "endSID": 173,
+          "endName": "독산",
+          "travelTime": 24
+        },
+        {
+          "startID": 173,
+          "startName": "독산",
+          "endSID": 174,
+          "endName": "금천구청",
+          "travelTime": 27
+        },
+        {
+          "startID": 174,
+          "startName": "금천구청",
+          "endSID": 175,
+          "endName": "석수",
+          "travelTime": 30
+        },
+        {
+          "startID": 175,
+          "startName": "석수",
+          "endSID": 176,
+          "endName": "관악",
+          "travelTime": 32
+        },
+        {
+          "startID": 176,
+          "startName": "관악",
+          "endSID": 177,
+          "endName": "안양",
+          "travelTime": 35
+        },
+        {
+          "startID": 177,
+          "startName": "안양",
+          "endSID": 178,
+          "endName": "명학",
+          "travelTime": 38
+        },
+        {
+          "startID": 178,
+          "startName": "명학",
+          "endSID": 179,
+          "endName": "금정",
+          "travelTime": 41
+        },
+        {
+          "startID": 443,
+          "startName": "금정",
+          "endSID": 444,
+          "endName": "산본",
+          "travelTime": 45
+        },
+        {
+          "startID": 444,
+          "startName": "산본",
+          "endSID": 445,
+          "endName": "수리산",
+          "travelTime": 47
+        },
+        {
+          "startID": 445,
+          "startName": "수리산",
+          "endSID": 446,
+          "endName": "대야미",
+          "travelTime": 50
+        },
+        {
+          "startID": 446,
+          "startName": "대야미",
+          "endSID": 447,
+          "endName": "반월",
+          "travelTime": 53
+        },
+        {
+          "startID": 447,
+          "startName": "반월",
+          "endSID": 448,
+          "endName": "상록수",
+          "travelTime": 57
+        },
+        {
+          "startID": 448,
+          "startName": "상록수",
+          "endSID": 449,
+          "endName": "한대앞",
+          "travelTime": 59
+        },
+        {
+          "startID": 449,
+          "startName": "한대앞",
+          "endSID": 450,
+          "endName": "중앙",
+          "travelTime": 61
+        }
+      ]
+    }
+  }
+}
