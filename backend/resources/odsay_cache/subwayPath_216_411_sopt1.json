@@ -1,0 +1,174 @@
+{
+  "result": {
+    "globalStartName": "잠실",
+    "globalEndName": "노원",
+    "globalTravelTime": 39,
+    "globalDistance": 18.7,
+    "globalStationCount": 18,
+    "fare": 1750,
+    "cashFare": 1850,
+    "driveInfoSet": {
+      "driveInfo": [
+        {
+          "laneID": "2",
+          "laneName": "2호선",
+          "startName": "잠실",
+          "stationCount": 4,
+          "wayCode": 1,
+          "wayName": "외선순환"
+        },
+        {
+          "laneID": "7",
+          "laneName": "7호선",
+          "startName": "건대입구",
+          "stationCount": 14,
+          "wayCode": 1,
+          "wayName": "장암"
+        }
+      ]
+    },
+    "exChangeInfoSet": {
+      "exChangeInfo": [
+        {
+          "laneName": "2호선",
+          "startName": "잠실",
+          "exName": "건대입구",
+          "exSID": 727,
+          "fastTrain": 7,
+          "fastDoor": 3,
+          "exWalkTime": 240
+        }
+      ]
+    },
+    "stationSet": {
+      "stations": [
+        {
+          "startID": 216,
+          "startName": "잠실",
+          "endSID": 215,
+          "endName": "잠실나루",
+          "travelTime": 3
+        },
+        {
+          "startID": 215,
+          "startName": "잠실나루",
+          "endSID": 214,
+          "endName": "강변",
+          "travelTime": 5
+        },
+        {
+          "startID": 214,
+          "startName": "강변",
+          "endSID": 213,
+          "endName": "구의",
+          "travelTime": 6
+        },
+        {
+          "startID": 213,
+          "startName": "구의",
+          "endSID": 212,
+          "endName": "건대입구",
+          "travelTime": 9
+        },
+        {
+          "startID": 727,
+          "startName": "건대입구",
+          "endSID": 726,
+          "endName": "어린이대공원",
+          "travelTime": 15
+        },
+        {
+          "startID": 726,
+          "startName": "어린이대공원",
+          "endSID": 725,
+          "endName": "군자",
+          "travelTime": 17
+        },
+        {
+          "startID": 725,
+          "startName": "군자",
+          "endSID": 724,
+          "endName": "중곡",
+          "travelTime": 19
+        },
+        {
+          "startID": 724,
+          "startName": "중곡",
+          "endSID": 723,
+          "endName": "용마산",
+          "travelTime": 21
+        },
+        {
+          "startID": 723,
+          "startName": "용마산",
+          "endSID": 722,
+          "endName": "사가정",
+          "travelTime": 22
+        },
+        {
+          "startID": 722,
+          "startName": "사가정",
+          "endSID": 721,
+          "endName": "면목",
+          "travelTime": 24
+        },
+        {
+          "startID": 721,
+          "startName": "면목",
+          "endSID": 720,
+          "endName": "상봉",
+          "travelTime": 26
+        },
+        {
+          "startID": 720,
+          "startName": "상봉",
+          "endSID": 719,
+          "endName": "중화",
+          "travelTime": 28
+        },
+        {
+          "startID": 719,
+          "startName": "중화",
+          "endSID": 718,
+          "endName": "먹골",
+          "travelTime": 30
+        },
+        {
+          "startID": 718,
+          "startName": "먹골",
+          "endSID": 717,
+          "endName": "태릉입구",
+          "travelTime": 32
+        },
+        {
+          "startID": 717,
+          "startName": "태릉입구",
+          "endSID": 716,
+          "endName": "공릉",
+          "travelTime": 33
+        },
+        {
+          "startID": 716,
+          "startName": "공릉",
+          "endSID": 715,
+          "endName": "하계",
+          "travelTime": 35
+        },
+        {
+          "startID": 715,
+          "startName": "하계",
+          "endSID": 714,
+          "endName": "중계",
+          "travelTime": 37
+        },
+        {
+          "startID": 714,
+          "startName": "중계",
+          "endSID": 713,
+          "endName": "노원",
+          "travelTime": 39
+        }
+      ]
+    }
+  }
+}

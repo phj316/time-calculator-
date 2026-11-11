@@ -1,0 +1,49 @@
+{
+  "result": {
+    "totalCityList": {
+      "includeCity": [
+        {
+          "cityName": "서울",
+          "CID": 1000
+        }
+      ]
+    },
+    "totalCount": 2,
+    "station": [
+      {
+        "stationClass": 2,
+        "stationName": "한대앞",
+        "stationID": 449,
+        "x": 126.853883,
+        "y": 37.309484,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "449",
+        "do": "경기도",
+        "gu": "안산시 상록구",
+        "dong": "이동",
+        "type": 4,
+        "laneName": "수도권 4호선",
+        "laneCity": "수도권",
+        "ebid": "449"
+      },
+      {
+        "stationClass": 2,
+        "stationName": "한대앞",
+        "stationID": 11114,
+        "x": 126.853144,
+        "y": 37.310225,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "K251",
+        "do": "경기도",
+        "gu": "안산시 상록구",
+        "dong": "이동",
+        "type": 116,
+        "laneName": "수도권 수인.분당선",
+        "laneCity": "수도권",
+        "ebid": "K251"
+      }
+    ]
+  }
+}
