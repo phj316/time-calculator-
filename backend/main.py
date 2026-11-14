@@ -10,18 +10,21 @@
 #
 # 도착 목표 시각(arriveBy)을 주면 진짜 막차 결과는 그대로 두고,
 # '도착역에 그 시각까지 닿는 가장 늦은 열차' 기준 결과를 target에 같이 담는다.
+#
+# 위치로 출발역 찾기: /api/nearest-stations(좌표 → 가까운 역), /api/places(장소 이름 → 좌표, 카카오),
+# /api/recommend-departure(가까운 역마다 막차를 계산해 가장 늦게 일어나도 되는 역 추천)
 
 from contextlib import asynccontextmanager
 from datetime import datetime
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 import route_service
-from data import station_repo, timetable_repo
+from data import kakao_client, station_repo, timetable_repo
 from data.env import load_env
 from logic.reverse_calc import find_last_train_chain, reverse_calc
 from logic.status_judge import judge_status
@@ -72,6 +75,7 @@ DUMMY_SEGMENTS = [
     },
 ]
 DUMMY_TRANSFER_WALK_MINUTES = [3]  # 대곡 환승 도보
+RECOMMEND_CANDIDATES = 3  # 출발역 추천 때 막차를 계산해 볼 가까운 역 수 (역마다 ODsay 경로 1번, 저장본 있으면 0번)
 
 
 class CalcRequest(BaseModel):
@@ -95,6 +99,59 @@ def search_stations(q: str = ""):
 @app.get("/api/default-day-type")
 def default_day_type():
     return timetable_repo.day_type_for(datetime.now())
+
+
+@app.get("/api/nearest-stations")
+def nearest_stations(lat: float = Query(ge=33, le=39), lng: float = Query(ge=124, le=132),
+                     limit: int = Query(default=3, ge=1, le=5), exclude: str | None = None):
+    """좌표(위도·경도)에서 가까운 역. 거리(m)·걷는 시간(분, 추정) 포함."""
+    return station_repo.nearest_stations(lat, lng, limit, exclude=exclude)
+
+
+@app.get("/api/places")
+def search_places(q: str = ""):
+    """장소 이름 → 후보 장소와 좌표 (카카오 로컬). 키가 없으면 503 PLACE_NO_KEY."""
+    if not q.strip():
+        return []
+    res = kakao_client.search_places(q.strip())
+    if not res["ok"]:
+        status = 503 if res["error"] == "NO_KEY" else 502
+        raise HTTPException(status_code=status, detail={"code": "PLACE_" + res["error"], "message": res["message"]})
+    return res["places"]
+
+
+class RecommendRequest(BaseModel):
+    lat: float = Field(ge=33, le=39)
+    lng: float = Field(ge=124, le=132)
+    arrival: str
+    dayType: str = "WEEKDAY"
+    bufferMinutes: int = Field(default=5, ge=0)
+    transferBufferMinutes: int = Field(default=2, ge=0)
+    now: str | None = None  # 시연 모드
+
+
+@app.post("/api/recommend-departure")
+def recommend_departure(req: RecommendRequest):
+    """가까운 역마다 그 역까지 걷는 시간으로 막차를 계산해, 가장 늦게 일어나도 되는 역을 추천한다.
+    일어날 시각이 같으면 더 가까운 역. 계산이 안 되는 역은 error를 달고 후보에 남긴다 (화면에서 고를 수는 있게)."""
+    candidates = station_repo.nearest_stations(req.lat, req.lng, RECOMMEND_CANDIDATES, exclude=req.arrival)
+    now = to_minutes(req.now or datetime.now().strftime("%H:%M"))
+    for c in candidates:
+        found = route_service.find_last_route(c["name"], req.arrival, req.dayType, req.transferBufferMinutes)
+        if found.error:
+            c["error"] = found.error
+            continue
+        segments = found.route["segments"]
+        result = reverse_calc(segments, c["walkMinutes"], req.bufferMinutes)
+        c.update({
+            "wakeUpTime": to_hhmm(result.wake_up_minutes),
+            "wakeUpMinutes": result.wake_up_minutes,
+            "lastTrain": segments[0]["depart"],
+            "status": judge_status(result.wake_up_minutes, now),
+        })
+    ok = [c for c in candidates if "wakeUpMinutes" in c]
+    recommended = max(ok, key=lambda c: c["wakeUpMinutes"]) if ok else (candidates[0] if candidates else None)
+    return {"candidates": candidates, "recommended": recommended["name"] if recommended else None}
 
 
 @app.post("/api/calculate")

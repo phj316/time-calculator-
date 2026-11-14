@@ -11,7 +11,10 @@ import re
 from functools import lru_cache
 from pathlib import Path
 
+from logic.geo import distance_m, walk_minutes
+
 STATIONS_PATH = Path(__file__).resolve().parent.parent / "resources" / "stations.json"
+NEAR_DISTANCE_M = 1500  # 이보다 먼 역은 '가까운 역' 후보로 보지 않는다 (걸어서 약 28분)
 
 
 def search_stations(query: str) -> list[dict]:
@@ -36,6 +39,28 @@ def get_odsay_id(name: str, line: str) -> int | None:
     """역 이름 + 노선 → ODsay 역 ID. 환승역은 노선마다 ID가 다르다."""
     station = get_station(name)
     return station["odsayIds"].get(line) if station else None
+
+
+def nearest_stations(lat: float, lng: float, limit: int = 3, max_distance_m: float = NEAR_DISTANCE_M,
+                     exclude: str | None = None) -> list[dict]:
+    """좌표에서 가까운 역 순서로 최대 limit개. max_distance_m 안에 역이 없으면 가장 가까운 역 하나만.
+
+    환승역은 노선마다 출입구 위치가 달라 노선별 좌표 중 가장 가까운 것을 쓴다.
+    같은 이름이 다른 곳에 있는 역(5호선 양평 / 경의중앙선 양평)도 가까운 쪽으로 계산된다.
+    exclude: 빼고 찾을 역 이름 (예: 도착역)
+    반환: [{"name", "lines", "distanceM", "walkMinutes"}, ...]
+    """
+    found = []
+    for s in _load():
+        coords = s.get("coords") or {}
+        if not coords or s["name"] == exclude:
+            continue
+        d = min(distance_m(lat, lng, c[0], c[1]) for c in coords.values())
+        found.append((d, s))
+    found.sort(key=lambda x: x[0])
+    near = [x for x in found[:limit] if x[0] <= max_distance_m] or found[:1]
+    return [{"name": s["name"], "lines": s["lines"], "distanceM": round(d), "walkMinutes": walk_minutes(d)}
+            for d, s in near]
 
 
 def search_key(text: str) -> str:

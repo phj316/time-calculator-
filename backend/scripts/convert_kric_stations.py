@@ -1,5 +1,6 @@
 """
 국가철도공단 '전국 도시철도 역사정보' 엑셀 → resources/stations_source.csv (수도권만, 승객이 아는 노선 이름으로)
+열: name, line, lat, lng  (lat·lng는 그 노선 역사의 위도·경도. 위치로 출발역 찾기에 씀)
 
 받는 곳: 공공데이터포털 '전국도시철도역사정보표준데이터' (https://www.data.go.kr/data/15013205/standard.do)
          → 철도산업정보센터(data.kric.go.kr)에서 xlsx 내려받기 (예: 전체_도시철도역사정보_20260630.xlsx)
@@ -59,6 +60,13 @@ NAME_FIX = {
     "서울": "서울역",               # 공항철도만 '서울'로 적음
     "이수": "총신대입구(이수)",      # 7호선은 '이수', 4호선은 '총신대입구(이수)' — 같은 환승역
 }
+
+# 원본 좌표가 틀린 역 → 직접 넣은 좌표 (위도, 경도)
+# 양원(경의중앙선, 서울 중랑구)에 경북 봉화 양원역 좌표가 들어 있음 (2026-06-30 데이터, 2026-11-15 확인)
+COORD_FIX = {
+    ("양원", "경의중앙선"): (37.606596, 127.107208),
+}
+METRO_LAT, METRO_LNG = (36.5, 38.5), (126.0, 128.0)  # 수도권 범위 (벗어나면 원본 오류로 봄)
 
 # 괄호 안 이름 중 줄임말로 쓰면 안 되는 것 ('신촌(지하)', '서울역(경의선)', '수원역(분당)')
 BAD_ALIASES = {"지하", "경의선", "분당"}
@@ -146,21 +154,59 @@ def convert(rows: list[dict]) -> tuple[list[tuple[str, str]], dict]:
     return pairs, skipped
 
 
+def station_coords(rows: list[dict]) -> dict[tuple[str, str], tuple[float, float]]:
+    """(역 이름(괄호 앞), 데이터 노선명) → (위도, 경도). 같은 이름이 다른 곳에 있을 수 있어서
+    (예: 5호선 양평 / 경의중앙선 양평) 역 이름만이 아니라 노선까지 묶어서 기억한다. 좌표가 없거나 이상하면 뺀다."""
+    coords = {}
+    for r in rows:
+        try:
+            lat, lng = float(r.get("역위도") or ""), float(r.get("역경도") or "")
+        except ValueError:
+            continue
+        if not (METRO_LAT[0] < lat < METRO_LAT[1] and METRO_LNG[0] < lng < METRO_LNG[1]):
+            continue  # 수도권 밖 좌표: 원본 오류 (필요하면 COORD_FIX 에 직접 넣는다)
+        key = (base_name(clean_name(r.get("역사명") or "")), (r.get("노선명") or "").strip())
+        coords.setdefault(key, (round(lat, 6), round(lng, 6)))
+    return coords
+
+
+def coords_for(name: str, line: str, rows_coords: dict, line_raws: dict) -> tuple[float, float] | None:
+    """변환된 (역, 승객용 노선)의 좌표. 그 노선이 된 원래 노선명들 중 좌표가 있는 것을 쓴다."""
+    for raw in line_raws.get(line, []):
+        found = rows_coords.get((base_name(name), raw))
+        if found:
+            return found
+    return None
+
+
 def main():
     if len(sys.argv) < 2:
         sys.exit("사용법: python scripts/convert_kric_stations.py 받은파일.xlsx")
     rows = read_xlsx(Path(sys.argv[1]))
     pairs, skipped = convert(rows)
+    coords = station_coords(rows)
+    line_raws = {}  # 승객용 노선 → 원래 노선명들 (경원선은 경의중앙선이 되기도 함)
+    for raw, line in LINE_MAP.items():
+        if line:
+            line_raws.setdefault(line, []).append(raw)
+    line_raws["경의중앙선"].append("경원선")
 
+    no_coords = []
     with open(OUTPUT, "w", encoding="utf-8", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["name", "line"])
-        w.writerows(pairs)
+        w.writerow(["name", "line", "lat", "lng"])
+        for name, line in pairs:
+            found = COORD_FIX.get((base_name(name), line)) or coords_for(name, line, coords, line_raws)
+            if not found:
+                no_coords.append(f"{name} {line}")
+            w.writerow([name, line, *(found or ("", ""))])
 
     print(f"원본 {len(rows)}행 → 수도권 역·노선 {len(pairs)}개, 역 {len({base_name(n) for n, _ in pairs})}개")
     print(f"저장: {OUTPUT}")
     if skipped:
         print("[확인 필요] LINE_MAP 에 없는 노선 (뺐음):", ", ".join(f"{k}({v})" for k, v in skipped.items()))
+    if no_coords:
+        print(f"[확인 필요] 좌표가 없는 역 {len(no_coords)}개:", ", ".join(no_coords))
 
 
 if __name__ == "__main__":

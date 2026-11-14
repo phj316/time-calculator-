@@ -1,0 +1,32 @@
+{
+  "result": {
+    "totalCityList": {
+      "includeCity": [
+        {
+          "cityName": "서울",
+          "CID": 1000
+        }
+      ]
+    },
+    "totalCount": 1,
+    "station": [
+      {
+        "stationClass": 2,
+        "stationName": "자양",
+        "stationID": 728,
+        "x": 127.066706,
+        "y": 37.531551,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "728",
+        "do": "서울특별시",
+        "gu": "광진구",
+        "dong": "자양3동",
+        "type": 7,
+        "laneName": "수도권 7호선",
+        "laneCity": "수도권",
+        "ebid": "728"
+      }
+    ]
+  }
+}
