@@ -67,6 +67,28 @@
       </ol>
     </section>
 
+    <!-- 집 도착 목표를 넣었을 때만: 위는 목표 기준, 여기는 진짜 막차 기준 -->
+    <section class="card last-card" id="last-card" hidden>
+      <div class="result-main">
+        <div class="card-title">진짜 막차 기준</div>
+        <div class="result-label" id="last-label">막차까지 버티면</div>
+        <div class="result-time" id="last-standup">--:--</div>
+        <div class="result-meta" id="last-meta">막차 <b id="last-train">--:--</b> 기준 · <b id="last-total">0분</b> 전</div>
+        <div class="result-meta" id="last-trip-meta">예상 소요 시간 <b id="last-trip">--분</b> · <b id="last-arrive">--:--</b> 도착</div>
+      </div>
+      <div class="countdown" id="last-countdown">
+        <span>남은 시간</span>
+        <b id="last-remain">계산 중</b>
+      </div>
+      <ol class="timeline" id="last-timeline"></ol>
+    </section>
+
+    <!-- 집 도착 목표에 맞는 열차가 없거나 막차와 같을 때 안내 -->
+    <p class="notice goal-note" id="goal-note" hidden>
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="flex: none; margin-top: 2px"><circle cx="8" cy="8" r="7" fill="#FFB6C6"/><rect x="7" y="4" width="2" height="5" rx="1" fill="#3A2433"/><circle cx="8" cy="11.5" r="1.1" fill="#3A2433"/></svg>
+      <span id="goal-note-text"></span>
+    </p>
+
     <!-- 못 타는 열차 (중간에 끝나는 열차 등) -->
     <section class="card excluded-card" id="excluded-card" hidden>
       <div class="card-title">이 열차는 타면 안 돼</div>
@@ -115,6 +137,8 @@
     const demoNow = /^\d{2}:\d{2}$/.test(params.get('now') || '') ? params.get('now') : null;
     let simulateFailure = params.get('fail') === '1'; // 첫 요청만 실패. [다시 시도]하면 끔 (T10)
     const useDummy = params.get('dummy') === '1';
+    // 집 도착 목표 (선택): 없으면 진짜 막차 기준. 도착역에 이 시각까지 닿는 열차로 계산
+    const goal = /^\d{2}:\d{2}$/.test(params.get('goal') || '') ? params.get('goal') : null;
 
     const $ = id => document.getElementById(id);
     const API_TIMEOUT_MS = 5000; // AC-5: 5초 안에 응답이 없으면 실패로 봄
@@ -128,6 +152,7 @@
     if (demoNow) back.now = demoNow;
     if (params.get('fail') === '1') back.fail = '1';
     if (useDummy) back.dummy = '1';
+    if (goal) back.goal = goal;
     const backHref = 'input.html?' + new URLSearchParams(back);
     document.querySelectorAll('a[href="input.html"]').forEach(a => { a.href = backHref; });
 
@@ -160,6 +185,7 @@
       if (demoNow) body.now = demoNow;
       if (simulateFailure) body.simulateFailure = true;
       if (useDummy) body.useDummy = true;
+      if (goal) body.arriveBy = goal;
       return fetchJson('/api/calculate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -224,8 +250,7 @@
       list.appendChild(li);
     }
 
-    function renderTimeline(segments, standUp, leave) {
-      const list = $('timeline');
+    function renderTimeline(list, segments, standUp, leave) {
       list.innerHTML = '';
       addStep(list, { title: '자리에서 일어나기', sub: '준비 ' + prep + '분', time: fmt(standUp), cls: 'first' });
       addStep(list, { title: segments[0].from + '역으로 출발', sub: '이동 ' + walk + '분', time: fmt(leave) });
@@ -242,10 +267,20 @@
     let timer = null;
 
     // 막차 출발 시각이 지나면: 시각 대신 '놓쳤어' 표시 (#11 MISSED)
-    function showMissed(trainHHMM) {
+    function showMissed(trainHHMM, isTarget) {
       $('result-card').classList.add('missed');
       $('badge').hidden = true;
       $('trip-meta').hidden = true;
+      if (isTarget) {
+        $('result-label').textContent = '아쉽다…';
+        $('standup').textContent = goal + ' 도착 열차는 놓쳤어';
+        $('result-meta').textContent = trainHHMM + ' 열차가 이미 떠났어. 아래 진짜 막차를 확인해 줘';
+        $('remain').textContent = '열차 떠남';
+        $('countdown').classList.add('missed');
+        $('mover').style.left = 'calc(100% - 60px)';
+        $('rail-fill').style.width = '100%';
+        return;
+      }
       $('result-label').textContent = '어떡해…';
       $('standup').textContent = '오늘 막차를 놓쳤어';
       $('result-meta').textContent = '막차 ' + trainHHMM + '가 이미 떠났어';
@@ -256,7 +291,7 @@
       $('notice-text').textContent = '택시나 심야버스를 알아봐 줘. 다음엔 조금 더 일찍 일어나자!';
     }
 
-    function startCountdown(standUp, trainAt, trainHHMM) {
+    function startCountdown(standUp, trainAt, trainHHMM, isTarget) {
       const remainEl = $('remain');
       $('goal-label').textContent = fmt(standUp) + ' 일어나기';
 
@@ -273,8 +308,8 @@
 
       function tick() {
         if (clockNow() >= trainAt.getTime()) {
-          showMissed(trainHHMM);
           clearInterval(timer);
+          showMissed(trainHHMM, isTarget);
           return;
         }
         const span = standUp.getTime() - startAt;
@@ -314,6 +349,8 @@
       $('result-card').hidden = true;
       $('timeline-card').hidden = true;
       $('excluded-card').hidden = true;
+      $('last-card').hidden = true;
+      $('goal-note').hidden = true;
       $('notice').hidden = true;
       $('error-card').hidden = false;
       $('share').disabled = true;
@@ -352,11 +389,87 @@
       $('result-label').textContent = s.label;
     }
 
-    // 7. 계산 → 화면 표시
+    // 7. 결과 하나(진짜 막차 / 목표 기준)를 화면 형식으로
+    function viewFrom(r, kind) {
+      const segments = r.selectedRoute.segments;
+      return {
+        kind, segments, status: r.status, wakeUpTime: r.wakeUpTime, totalMinutes: r.totalMinutes,
+        train: segments[0].depart,
+        arrive: segments[segments.length - 1].arrive,
+      };
+    }
+    // 일어날 시각 + 준비 + 이동 = 첫 열차 출발
+    const trainTime = standUp => new Date(standUp.getTime() + (prep + walk) * 60000);
+    function remainText(ms) {
+      const h = Math.floor(ms / 3600000);
+      const m = Math.floor((ms % 3600000) / 60000);
+      const s = Math.floor((ms % 60000) / 1000);
+      return (h > 0 ? h + '시간 ' : '') + m + '분 ' + String(s).padStart(2, '0') + '초';
+    }
+
+    // 위 큰 카드 + 타임라인 (목표를 넣었으면 목표 기준, 아니면 막차 기준)
+    function showMain(v) {
+      const isTarget = v.kind === 'target';
+      STATUS.OK.label = isTarget ? '이때 일어나면 ' + goal + ' 전에 도착!' : '이때 일어나면 막차 OK!';
+      renderStatus(v.status === 'MISSED' ? 'NOW' : v.status);
+      $('standup').textContent = v.wakeUpTime;
+      $('result-meta').innerHTML = (isTarget ? '' : '막차 ') + '<b id="train"></b>' + (isTarget ? ' 열차' : '') +
+        ' 기준 · <b id="total"></b> 전';
+      $('train').textContent = v.train;
+      $('total').textContent = (walk + prep) + '분';
+      $('trip').textContent = v.totalMinutes + '분';
+      $('arrive').textContent = v.arrive;
+
+      const standUp = toDate(v.wakeUpTime);
+      renderTimeline($('timeline'), v.segments, standUp, new Date(standUp.getTime() + prep * 60000));
+      startCountdown(standUp, trainTime(standUp), v.train, isTarget);
+    }
+
+    // 아래 진짜 막차 카드 (목표 기준이 위에 있을 때만)
+    let lastTimer = null;
+    function showLastCard(v) {
+      $('last-standup').textContent = v.wakeUpTime;
+      $('last-train').textContent = v.train;
+      $('last-total').textContent = (walk + prep) + '분';
+      $('last-trip').textContent = v.totalMinutes + '분';
+      $('last-arrive').textContent = v.arrive;
+      const standUp = toDate(v.wakeUpTime);
+      const trainAt = trainTime(standUp);
+      renderTimeline($('last-timeline'), v.segments, standUp, new Date(standUp.getTime() + prep * 60000));
+
+      const gap = Math.round((standUp - toDate(lastCardFor.wakeUpTime)) / 60000);
+      function tick() {
+        const card = $('last-card');
+        if (clockNow() >= trainAt.getTime()) {
+          clearInterval(lastTimer);
+          card.classList.add('missed');
+          $('last-label').textContent = '어떡해…';
+          $('last-standup').textContent = '오늘 막차를 놓쳤어';
+          $('last-meta').textContent = '막차 ' + v.train + '가 이미 떠났어';
+          $('last-trip-meta').hidden = true;
+          $('last-remain').textContent = '막차 떠남';
+          $('last-countdown').classList.add('missed');
+          $('notice-text').textContent = '택시나 심야버스를 알아봐 줘. 다음엔 조금 더 일찍 일어나자!';
+          return;
+        }
+        const diff = standUp.getTime() - clockNow();
+        $('last-label').textContent = diff <= 0 ? '지금 바로 일어나야 막차 OK!'
+          : gap > 0 ? '막차까지 버티면 ' + gap + '분 더 있을 수 있어' : '이때 일어나면 막차 OK!';
+        $('last-remain').textContent = diff <= 0 ? '지금 일어나!' : remainText(diff);
+      }
+      clearInterval(lastTimer);
+      lastTimer = setInterval(tick, 1000);
+      tick();
+      $('last-card').hidden = false;
+    }
+    let lastCardFor = null; // 위에 보여 주는 목표 기준 결과 (아래 카드에서 몇 분 차이인지 계산용)
+
+    // 8. 계산 → 화면 표시
     let shareText = '';
     async function load() {
       // 이전 결과가 남지 않게 비우고 시작 (AC-5)
       clearInterval(timer);
+      clearInterval(lastTimer);
       $('error-card').hidden = true;
       $('result-card').classList.remove('missed');
       $('result-label').textContent = '이때 일어나면 막차 OK!';
@@ -364,6 +477,12 @@
       $('countdown').classList.remove('missed');
       $('trip-meta').hidden = false;
       $('excluded-card').hidden = true;
+      $('last-card').hidden = true;
+      $('last-card').classList.remove('missed');
+      $('last-countdown').classList.remove('missed');
+      $('last-trip-meta').hidden = false;
+      $('last-meta').innerHTML = '막차 <b id="last-train">--:--</b> 기준 · <b id="last-total">0분</b> 전';
+      $('goal-note').hidden = true;
       $('result-card').hidden = false;
       $('timeline-card').hidden = false;
       $('notice').hidden = false;
@@ -385,9 +504,18 @@
       try {
         const dayType = await getDayType();
         const data = await calculate(dayType);
-        const segments = data.selectedRoute.segments;
-        const trainHHMM = segments[0].depart;
-        const lastArrive = segments[segments.length - 1].arrive;
+        const lastView = viewFrom(data, 'last');
+        let targetView = null;
+        let goalNote = '';
+        if (data.target) {
+          if (!data.target.found) {
+            goalNote = goal + '까지 도착하는 열차는 없어. 막차 기준으로 보여 줄게.';
+          } else if (data.target.sameAsLastTrain) {
+            goalNote = '막차를 타도 ' + goal + ' 전에 도착해! 막차 기준으로 보여 줄게.';
+          } else {
+            targetView = viewFrom(data.target, 'target');
+          }
+        }
 
         // 시연 모드면 서버가 기준으로 쓴 시각(data.now)에 화면 시계를 맞춤
         clockOffset = 0;
@@ -402,27 +530,27 @@
         renderExcluded(data.excludedTrains || []);
 
         let note = '시간표 기준 막차예요. 실제 운행은 조금 다를 수 있어요.';
+        if (goal) note = '시간표 기준이에요. 도착 시각은 평균 소요 시간으로 계산해서 몇 분 다를 수 있어요.';
         if (data.isDummy) note = '시연 모드: 예시 시간표(홍대입구 → 대화)로 계산했어요.';
         if (demoNow) note += ' 지금 시각을 ' + data.now + '으로 정해 두었어요.';
         $('notice-text').textContent = note;
 
-        const standUp = toDate(data.wakeUpTime);
-        const leave = new Date(standUp.getTime() + prep * 60000);
-
-        renderStatus(data.status === 'MISSED' ? 'NOW' : data.status);
-        $('standup').textContent = data.wakeUpTime;
-        $('train').textContent = trainHHMM;
-        $('total').textContent = (walk + prep) + '분';
-        $('trip').textContent = data.totalMinutes + '분';
-        $('arrive').textContent = lastArrive;
-        renderTimeline(segments, standUp, leave);
-
-        shareText = '[막차시계] ' + from + ' → ' + to +
-          '\n막차 ' + trainHHMM + ' / ' + data.wakeUpTime + '에 일어나기';
+        // 목표를 넣었으면 위: 목표 기준, 아래: 진짜 막차 기준. 아니면 지금처럼 막차만
+        if (targetView) {
+          lastCardFor = targetView;
+          showMain(targetView);
+          showLastCard(lastView);
+          shareText = '[막차시계] ' + from + ' → ' + to +
+            '\n' + goal + '까지 도착: ' + targetView.train + ' 열차 / ' + targetView.wakeUpTime + '에 일어나기' +
+            '\n진짜 막차: ' + lastView.train + ' / ' + lastView.wakeUpTime + '에 일어나기';
+        } else {
+          showMain(lastView);
+          shareText = '[막차시계] ' + from + ' → ' + to +
+            '\n막차 ' + lastView.train + ' / ' + lastView.wakeUpTime + '에 일어나기';
+        }
+        $('goal-note-text').textContent = goalNote;
+        $('goal-note').hidden = !goalNote;
         $('share').disabled = false;
-        // 일어날 시각 + 준비 + 이동 = 첫 열차 출발
-        const trainAt = new Date(standUp.getTime() + (prep + walk) * 60000);
-        startCountdown(standUp, trainAt, trainHHMM);
       } catch (err) {
         showError(err);
       } finally {
@@ -435,7 +563,7 @@
       load();
     });
 
-    // 8. 공유하기: 폰에서는 공유 창, 안 되면 복사
+    // 9. 공유하기: 폰에서는 공유 창, 안 되면 복사
     $('share').addEventListener('click', async () => {
       if (!shareText) return;
       if (navigator.share) {

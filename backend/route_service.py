@@ -29,6 +29,7 @@ class RouteResult:
     excluded: list[dict] = field(default_factory=list)
     error: str | None = None             # UNKNOWN_STATION | ROUTE_NOT_CACHED | ROUTE_FAILED | TIMETABLE_FAILED | NO_CONNECTING_TRAIN
     message: str = ""
+    target_route: dict | None = None     # arrive_by를 줬을 때 그 시각까지 도착하는 가장 늦은 열차 조합 (없으면 None)
 
 
 def warm_up() -> None:
@@ -38,7 +39,10 @@ def warm_up() -> None:
         timetable_repo._load_csv(str(timetable_repo.CSV_PATH))
 
 
-def find_last_route(departure: str, arrival: str, day_type: str, transfer_buffer_minutes: int = 0) -> RouteResult:
+def find_last_route(departure: str, arrival: str, day_type: str, transfer_buffer_minutes: int = 0,
+                    arrive_by: str | int | None = None) -> RouteResult:
+    """진짜 막차 조합(route)을 찾는다. arrive_by("HH:MM" 또는 운행일 기준 분, 도착역 기준)를 주면
+    그 시각까지 도착하는 가장 늦은 조합(target_route)도 같은 시간표로 함께 찾는다."""
     odsay_route = _find_odsay_route(departure, arrival)
     if isinstance(odsay_route, RouteResult):
         return odsay_route
@@ -69,13 +73,24 @@ def find_last_route(departure: str, arrival: str, day_type: str, transfer_buffer
         return RouteResult(error="NO_CONNECTING_TRAIN", message="목적지까지 이어지는 열차가 없습니다",
                            excluded=[t for ex in excluded_by_leg for t in ex])
 
-    for seg, kept in zip(chain, kept_by_leg):
-        seg["destination"] = next((t["destination"] for t in kept if t["depart"] == seg["depart"]), None)
+    target = None
+    if arrive_by is not None:
+        target_chain = find_last_train_chain(segments, walks, transfer_buffer_minutes, arrive_by)
+        if target_chain is not None:
+            target = _route_from_chain(target_chain, kept_by_leg)
 
     return RouteResult(
-        route={"segments": chain, "transfers": [s["to"] for s in chain[:-1]]},
+        route=_route_from_chain(chain, kept_by_leg),
         excluded=_relevant_excluded(chain, excluded_by_leg),
+        target_route=target,
     )
+
+
+def _route_from_chain(chain: list[dict], kept_by_leg: list[list[dict]]) -> dict:
+    """열차 조합에 행선지를 붙여 화면에 넘길 경로 형식으로."""
+    for seg, kept in zip(chain, kept_by_leg):
+        seg["destination"] = next((t["destination"] for t in kept if t["depart"] == seg["depart"]), None)
+    return {"segments": chain, "transfers": [s["to"] for s in chain[:-1]]}
 
 
 def _find_odsay_route(departure: str, arrival: str) -> dict | RouteResult:
