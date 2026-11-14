@@ -1,0 +1,32 @@
+{
+  "result": {
+    "totalCityList": {
+      "includeCity": [
+        {
+          "cityName": "서울",
+          "CID": 1000
+        }
+      ]
+    },
+    "totalCount": 1,
+    "station": [
+      {
+        "stationClass": 2,
+        "stationName": "상수",
+        "stationID": 623,
+        "x": 126.922305,
+        "y": 37.547766,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "623",
+        "do": "서울특별시",
+        "gu": "마포구",
+        "dong": "서강동",
+        "type": 6,
+        "laneName": "수도권 6호선",
+        "laneCity": "수도권",
+        "ebid": "623"
+      }
+    ]
+  }
+}

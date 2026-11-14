@@ -1,0 +1,177 @@
+{
+  "result": {
+    "globalStartName": "상수",
+    "globalEndName": "대화",
+    "globalTravelTime": 44,
+    "globalDistance": 22.7,
+    "globalStationCount": 16,
+    "fare": 1850,
+    "cashFare": 1950,
+    "driveInfoSet": {
+      "driveInfo": [
+        {
+          "laneID": "6",
+          "laneName": "6호선",
+          "startName": "상수",
+          "stationCount": 5,
+          "wayCode": 1,
+          "wayName": "응암"
+        },
+        {
+          "laneID": "104",
+          "laneName": "경의중앙선",
+          "startName": "디지털미디어시티",
+          "stationCount": 6,
+          "wayCode": 1,
+          "wayName": "문산"
+        },
+        {
+          "laneID": "3",
+          "laneName": "3호선",
+          "startName": "대곡",
+          "stationCount": 5,
+          "wayCode": 1,
+          "wayName": "대화"
+        }
+      ]
+    },
+    "exChangeInfoSet": {
+      "exChangeInfo": [
+        {
+          "laneName": "6호선",
+          "startName": "상수",
+          "exName": "디지털미디어시티",
+          "exSID": 1613,
+          "fastTrain": 2,
+          "fastDoor": 2,
+          "exWalkTime": 180
+        },
+        {
+          "laneName": "경의중앙선",
+          "startName": "디지털미디어시티",
+          "exName": "대곡",
+          "exSID": 315,
+          "fastTrain": 4,
+          "fastDoor": 2,
+          "exWalkTime": 240
+        }
+      ]
+    },
+    "stationSet": {
+      "stations": [
+        {
+          "startID": 623,
+          "startName": "상수",
+          "endSID": 622,
+          "endName": "합정",
+          "travelTime": 2
+        },
+        {
+          "startID": 622,
+          "startName": "합정",
+          "endSID": 621,
+          "endName": "망원",
+          "travelTime": 4
+        },
+        {
+          "startID": 621,
+          "startName": "망원",
+          "endSID": 620,
+          "endName": "마포구청",
+          "travelTime": 6
+        },
+        {
+          "startID": 620,
+          "startName": "마포구청",
+          "endSID": 619,
+          "endName": "월드컵경기장",
+          "travelTime": 7
+        },
+        {
+          "startID": 619,
+          "startName": "월드컵경기장",
+          "endSID": 618,
+          "endName": "디지털미디어시티",
+          "travelTime": 9
+        },
+        {
+          "startID": 1613,
+          "startName": "디지털미디어시티",
+          "endSID": 1614,
+          "endName": "수색",
+          "travelTime": 14
+        },
+        {
+          "startID": 1614,
+          "startName": "수색",
+          "endSID": 1615,
+          "endName": "한국항공대",
+          "travelTime": 18
+        },
+        {
+          "startID": 1615,
+          "startName": "한국항공대",
+          "endSID": 1635,
+          "endName": "강매",
+          "travelTime": 20
+        },
+        {
+          "startID": 1635,
+          "startName": "강매",
+          "endSID": 1616,
+          "endName": "행신",
+          "travelTime": 22
+        },
+        {
+          "startID": 1616,
+          "startName": "행신",
+          "endSID": 1617,
+          "endName": "능곡",
+          "travelTime": 25
+        },
+        {
+          "startID": 1617,
+          "startName": "능곡",
+          "endSID": 1618,
+          "endName": "대곡",
+          "travelTime": 27
+        },
+        {
+          "startID": 315,
+          "startName": "대곡",
+          "endSID": 314,
+          "endName": "백석",
+          "travelTime": 35
+        },
+        {
+          "startID": 314,
+          "startName": "백석",
+          "endSID": 313,
+          "endName": "마두",
+          "travelTime": 37
+        },
+        {
+          "startID": 313,
+          "startName": "마두",
+          "endSID": 312,
+          "endName": "정발산",
+          "travelTime": 39
+        },
+        {
+          "startID": 312,
+          "startName": "정발산",
+          "endSID": 311,
+          "endName": "주엽",
+          "travelTime": 42
+        },
+        {
+          "startID": 311,
+          "startName": "주엽",
+          "endSID": 310,
+          "endName": "대화",
+          "travelTime": 44
+        }
+      ]
+    }
+  }
+}
