@@ -39,3 +39,15 @@ def test_non_metro_lines_are_dropped():
 def test_same_station_same_line_once():
     pairs, _ = ck.convert([row("주안역", "경인선"), row("주안역", "경인선")])
     assert pairs == [("주안", "1호선")]
+
+
+def test_station_coords_by_name_and_line():
+    rows = [{"역사명": "양평역", "노선명": "5호선", "역위도": "37.525614", "역경도": "126.886177"},
+            {"역사명": "양평역", "노선명": "경의중앙선", "역위도": "37.492674", "역경도": "127.491858"},
+            {"역사명": "어딘가역", "노선명": "1호선", "역위도": "", "역경도": ""},             # 좌표 없음
+            {"역사명": "양원역", "노선명": "경원선", "역위도": "36.96", "역경도": "129.09"}]     # 수도권 밖 = 원본 오류
+    coords = ck.station_coords(rows)
+    assert coords[("양평", "5호선")] == (37.525614, 126.886177)
+    assert coords[("양평", "경의중앙선")] == (37.492674, 127.491858)
+    assert ("어딘가", "1호선") not in coords
+    assert ("양원", "경원선") not in coords

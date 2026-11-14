@@ -14,7 +14,8 @@ stations.json 항목 모양 (화면·main.py가 쓰는 name/lines 형식을 그�
     "lines": ["2호선", "공항철도", "경의중앙선"],
     "odsayIds": {"2호선": 239, "공항철도": 4206, "경의중앙선": 1263},
     "searchKey": "홍대입구",
-    "aliases": ["홍대"]
+    "aliases": ["홍대"],
+    "coords": {"2호선": [37.557, 126.924], ...}   ← 노선별 [위도, 경도] (원본 CSV에 lat·lng 열이 있을 때)
   }
 
 실행 방법 (backend 폴더에서)
@@ -136,6 +137,21 @@ def read_source(path: Path):
     return pairs
 
 
+def read_coords(path: Path) -> dict[tuple[str, str], list[float]]:
+    """원본 CSV에 lat·lng 열이 있으면 (역명, 노선) → [위도, 경도]. 열이 없으면 빈 dict.
+    같은 이름이 다른 곳에 있을 수 있어서(5호선 양평 / 경의중앙선 양평) 노선별로 따로 둔다."""
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        rows = list(csv.DictReader(f))
+    coords = {}
+    for r in rows:
+        try:
+            lat, lng = float(r.get("lat") or ""), float(r.get("lng") or "")
+        except ValueError:
+            continue
+        coords[((r.get("name") or "").strip(), normalize_line(r.get("line") or ""))] = [lat, lng]
+    return coords
+
+
 # ---------------------------------------------------------------- ODsay 호출 (+캐시)
 
 def load_env():
@@ -200,7 +216,8 @@ def build(source: Path, offline: bool):
         print("[안내] ODSAY_API_KEY가 없어서 캐시에 있는 역만 ID를 채워요. backend/.env 를 확인해 주세요.\n")
 
     pairs = read_source(source)
-    print(f"원본: {source.name} — 역·노선 {len(pairs)}개\n")
+    coords = read_coords(source)
+    print(f"원본: {source.name} — 역·노선 {len(pairs)}개, 좌표 {len(coords)}개\n")
 
     grouped = {}   # 역명 → 항목
     missing = []   # ID를 못 찾은 (역, 노선)
@@ -222,6 +239,8 @@ def build(source: Path, offline: bool):
             missing.append(f"{base} {line}")
         item["lines"].append(line)
         item["odsayIds"][line] = odsay_id
+        if (name, line) in coords:
+            item.setdefault("coords", {})[line] = coords[(name, line)]
 
     stations = sorted(grouped.values(), key=lambda s: s["name"])
     OUTPUT.write_text(json.dumps(stations, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

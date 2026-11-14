@@ -57,6 +57,15 @@ def main():
     total = sum(len(s["lines"]) for s in stations)
     print(f"[안내] ODsay 역 ID 있음 {total - len(no_id)}/{total}개 노선 - 나머지는 처음 계산할 때 받음")
 
+    # 위치로 출발역 찾기에 쓰는 좌표 (노선별 [위도, 경도], 수도권 범위 안)
+    no_coords = [f'{s["name"]} {line}' for s in stations for line in s["lines"]
+                 if line not in (s.get("coords") or {})]
+    bad_coords = [s["name"] for s in stations for lat, lng in (s.get("coords") or {}).values()
+                  if not (36.5 < lat < 38.5 and 126 < lng < 128)]
+    report(not no_coords, f"좌표 있음 {total - len(no_coords)}/{total}개 노선"
+           + (f" — 없음: {', '.join(no_coords[:10])}" if no_coords else ""))
+    report(not bad_coords, "좌표가 수도권 범위 안" + (f" — 벗어남: {', '.join(bad_coords)}" if bad_coords else ""))
+
     for query, expected in SEARCH_CASES:
         found = [s["name"] for s in search(stations, query)]
         report(expected in found, f'"{query}" 검색 → {found or "결과 없음"}')
