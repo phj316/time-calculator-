@@ -53,7 +53,7 @@ def reverse_calc(segments: list[dict], walk_minutes: int, buffer_minutes: int) -
 
 
 def find_last_train_chain(segments: list[dict], transfer_walk_minutes: list[int] | None = None,
-                          transfer_buffer_minutes: int = 0) -> list[dict] | None:
+                          transfer_buffer_minutes: int = 0, arrive_by: str | int | None = None) -> list[dict] | None:
     """구간별 시간표로 '목적지까지 이어지는 가장 늦은 열차 조합'을 뒤에서부터 고른다.
 
     segments: [{"line", "from", "to", "rideMinutes", "departures": ["HH:MM", ...]}, ...]
@@ -61,6 +61,8 @@ def find_last_train_chain(segments: list[dict], transfer_walk_minutes: list[int]
     transfer_walk_minutes: 구간 i → i+1 환승 도보 시간(분). 없으면 0분
     transfer_buffer_minutes: 환승마다 더 두는 여유(분). 열차 지연·혼잡으로 환승을 놓치지 않도록
                              '도보만으로 빠듯하게 갈아타는' 조합은 고르지 않는다
+    arrive_by: "HH:MM" 또는 운행일 기준 분. 주면 마지막 구간 도착이 이 시각 이하인 열차 중에서 고른다 (원하는 귀가 시각 기준).
+               없으면 진짜 막차. 운행일 기준(04:00 시작)으로 비교하므로 "00:30"은 "23:50"보다 늦다
 
     마지막 구간의 막차를 고른 뒤, 앞 구간은 '도착 + 환승 도보 + 환승 여유 ≤ 다음 구간 출발'을
     만족하는 가장 늦은 열차를 고른다. 그렇게 정해진 첫 열차를 타고, 환승역에서는 바로 오는
@@ -77,6 +79,10 @@ def find_last_train_chain(segments: list[dict], transfer_walk_minutes: list[int]
         raise ValueError(f"환승 여유 시간은 0 이상이어야 함: {transfer_buffer_minutes}")
 
     departures = [[to_minutes(d) for d in seg["departures"]] for seg in segments]
+    if arrive_by is not None:
+        limit = to_minutes(arrive_by) if isinstance(arrive_by, str) else arrive_by
+        last_ride = segments[-1]["rideMinutes"]
+        departures[-1] = [d for d in departures[-1] if d + last_ride <= limit]
     gap = [w + transfer_buffer_minutes for w in walks]  # 환승마다 필요한 최소 연결 시간
 
     # 1) 뒤에서부터: 각 구간에서 '다음 구간 막차에 이어지는' 가장 늦은 열차 → 첫 구간 열차가 정해진다
@@ -93,6 +99,7 @@ def find_last_train_chain(segments: list[dict], transfer_walk_minutes: list[int]
 
     # 2) 앞에서부터: 첫 열차는 그대로 두고, 갈아탈 때는 바로 오는 열차를 탄다.
     #    (뒤 구간까지 막차로 두면 환승역에서 막차까지 기다리는 것으로 계산돼 도착·소요 시간이 늘어난다)
+    #    바로 오는 열차는 1)에서 고른 열차보다 늦지 않으므로 arrive_by도 그대로 지켜진다
     for i in range(1, len(segments)):
         ready = departs[i - 1] + segments[i - 1]["rideMinutes"] + gap[i - 1]
         departs[i] = min(d for d in departures[i] if d >= ready)  # 1)에서 고른 열차가 있으므로 비지 않는다

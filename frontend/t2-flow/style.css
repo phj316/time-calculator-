@@ -338,3 +338,21 @@ body {
 .excluded b { display: block; font-size: 15px; }
 .excluded small { font-size: 13px; color: var(--sub); }
 
+
+/* ----- 입력 화면: 집 도착 목표 ----- */
+.row[hidden] { display: none; }
+.goal-box { display: flex; align-items: center; gap: 6px; }
+.goal-box .time-input { width: 132px; }
+.goal-clear {
+  width: 36px; height: 36px; border-radius: 18px; border: 0;
+  background: var(--soft); color: var(--sub); font-size: 20px; line-height: 1; cursor: pointer;
+}
+.goal-clear[hidden] { display: none; }
+.goal-clear:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+
+/* ----- 결과 화면: 집 도착 목표를 넣었을 때 아래에 보이는 진짜 막차 카드 ----- */
+.last-card[hidden], .goal-note[hidden] { display: none; }
+.last-card .card-title { padding: 0 0 4px; color: var(--accent); }
+.last-card .result-time { font-size: 44px; color: var(--ink); }
+.last-card.missed .result-time { font-size: 32px; color: #E02424; }
+.last-card .result-meta[hidden] { display: none; }

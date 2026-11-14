@@ -152,6 +152,41 @@ def test_last_train_chain_takes_next_connecting_train_after_transfer():
     assert chain[0]["transferMinutes"] == 5
 
 
+# --- 원하는 귀가 시각(arrive_by): 마지막 구간 도착이 그 시각 이하인 조합 중 가장 늦은 것 ---
+
+def test_arrive_by_picks_latest_chain_arriving_in_time():
+    # 막차 조합은 23:50 대화 도착. 23:40까지 도착하는 3호선 중 가장 늦은 건 23:10(23:24 도착)
+    # → 경의중앙선은 출발 + 22 + 도보 3 ≤ 23:10 인 22:28 (22:48은 23:13이라 탈락)
+    # → 22:28을 타면 대곡 22:50 + 3 = 22:53 이후 바로 오는 22:55 3호선을 탄다 (23:09 도착)
+    segments = [
+        {"line": "경의중앙선", "rideMinutes": 22, "departures": ["22:28", "22:48", "23:08", "23:28"]},
+        {"line": "3호선", "rideMinutes": 14, "departures": ["22:55", "23:10", "23:36", "23:52"]},
+    ]
+    chain = find_last_train_chain(segments, [3], arrive_by="23:40")
+    assert [(s["depart"], s["arrive"]) for s in chain] == [("22:28", "22:50"), ("22:55", "23:09")]
+
+
+def test_arrive_by_boundary_is_inclusive():
+    segments = [{"line": "A", "rideMinutes": 10, "departures": ["23:00", "23:20", "23:30"]}]
+    assert find_last_train_chain(segments, arrive_by="23:30")[0]["depart"] == "23:20"
+    assert find_last_train_chain(segments, arrive_by="23:29")[0]["depart"] == "23:00"
+
+
+def test_arrive_by_later_than_last_train_gives_last_train():
+    assert find_last_train_chain(HONGIK_DAEHWA, [3], arrive_by="01:00") == find_last_train_chain(HONGIK_DAEHWA, [3])
+
+
+def test_arrive_by_across_midnight():
+    # 운행일 기준이라 00:20은 23:50보다 늦은 시각
+    segments = [{"line": "A", "rideMinutes": 10, "departures": ["23:30", "23:55", "00:15"]}]
+    assert find_last_train_chain(segments, arrive_by="00:20")[0]["depart"] == "23:55"
+    assert find_last_train_chain(segments, arrive_by=to_minutes("00:20"))[0]["depart"] == "23:55"
+
+
+def test_arrive_by_too_early_returns_none():
+    assert find_last_train_chain(HONGIK_DAEHWA, [3], arrive_by="23:00") is None
+
+
 # --- T7: T4 실제 경로 정답 케이스를 시간표부터 끝까지 통과하는지 ---
 # 시간표(timetable)만 넣고 막차 조합 → 일어날 시각·소요 시간까지 계산해 손으로 구한 정답과 비교한다.
 # 목적지 미도달 열차(unreachable)는 손으로 판단한 값을 그대로 빼고 넣는다 (#5 필터는 test_train_filter.py에서 따로 확인)

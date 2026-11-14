@@ -48,6 +48,27 @@ def test_real_route_flow(fake_data):
     assert [(t["depart"], t["reason"]) for t in r.excluded] == [("23:50", "목적지 미도달")]
 
 
+def test_arrive_by_returns_target_route_with_last_train(fake_data):
+    # 막차 조합은 00:14 대화 도착. 23:59까지 도착하려면 23:08 → 대곡 23:28 + 5분 → 23:45 3호선(23:58 도착)
+    r = route_service.find_last_route("홍대입구", "대화", "WEEKDAY", 1, arrive_by="23:59")
+    assert [s["depart"] for s in r.route["segments"]] == ["23:26", "00:01"]
+    segs = r.target_route["segments"]
+    assert [(s["depart"], s["arrive"], s["destination"]) for s in segs] == [
+        ("23:08", "23:28", "문산"), ("23:45", "23:58", "대화")]
+    assert r.target_route["transfers"] == ["대곡"]
+    assert len(fake_data) == 2  # 시간표는 한 번만 받는다
+
+
+def test_arrive_by_too_early_has_no_target(fake_data):
+    r = route_service.find_last_route("홍대입구", "대화", "WEEKDAY", 1, arrive_by="23:30")
+    assert r.error is None and r.route is not None
+    assert r.target_route is None
+
+
+def test_no_arrive_by_has_no_target(fake_data):
+    assert route_service.find_last_route("홍대입구", "대화", "WEEKDAY", 1).target_route is None
+
+
 def test_same_leg_timetable_is_fetched_once(fake_data):
     route_service.find_last_route("홍대입구", "대화", "WEEKDAY", 1)
     route_service.find_last_route("홍대입구", "대화", "WEEKDAY", 1)
