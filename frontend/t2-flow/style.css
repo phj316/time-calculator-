@@ -403,6 +403,17 @@ body {
   background: var(--yellow); color: #2B2206; font-family: "Jua", sans-serif; font-size: 12px; font-weight: 400;
 }
 
+/* ----- 결과 화면: 알림 받기 (캘린더) ----- */
+.alarm-card { display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding: 16px; }
+.alarm-card[hidden], .alarm-alt[hidden], .alarm-demo[hidden] { display: none; }
+.alarm-demo {
+  margin: 0; padding: 10px 12px; border-radius: 14px; background: rgba(255, 212, 92, 0.14);
+  color: var(--yellow); font-size: 14px; font-weight: 700; line-height: 1.45; word-break: keep-all;
+}
+.alarm-main { height: 54px; font-size: 19px; text-decoration: none; }
+.alarm-alt { align-self: center; font-size: 14px; font-weight: 700; color: var(--accent); }
+.alarm-hint { margin: 0; font-size: 13px; color: var(--sub); text-align: center; word-break: keep-all; }
+
 /* ----- 결과 화면: 플랜 B (막차를 놓쳤을 때 A안·B안 비교) ----- */
 .plan-b-card[hidden], .plan-b-foot[hidden], .plan-b-status[hidden] { display: none; }
 .plan-b-card .card-title { color: var(--yellow); }
