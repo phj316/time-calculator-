@@ -63,6 +63,17 @@ def nearest_stations(lat: float, lng: float, limit: int = 3, max_distance_m: flo
             for d, s in near]
 
 
+def station_coords(name: str, line: str | None = None) -> tuple[float, float] | None:
+    """역 좌표 (위도, 경도). 환승역은 노선마다 좌표가 달라 line을 주면 그 노선 좌표, 없으면 첫 좌표.
+    역이나 좌표가 없으면 None."""
+    station = get_station(name)
+    coords = (station or {}).get("coords") or {}
+    if not coords:
+        return None
+    lat, lng = coords.get(line) or next(iter(coords.values()))
+    return (lat, lng)
+
+
 def search_key(text: str) -> str:
     """검색 비교용: 공백·괄호·가운뎃점 제거, 끝의 '역' 제거 (scripts/build_stations.py와 같은 규칙)"""
     s = re.sub(r"[\s()·.\-]", "", text)

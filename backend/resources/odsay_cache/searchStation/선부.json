@@ -1,0 +1,32 @@
+{
+  "result": {
+    "totalCityList": {
+      "includeCity": [
+        {
+          "cityName": "서울",
+          "CID": 1000
+        }
+      ]
+    },
+    "totalCount": 1,
+    "station": [
+      {
+        "stationClass": 2,
+        "stationName": "선부",
+        "stationID": 11430,
+        "x": 126.810003,
+        "y": 37.334407,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "S25",
+        "do": "경기도",
+        "gu": "안산시 단원구",
+        "dong": "선부3동",
+        "type": 114,
+        "laneName": "수도권 서해선",
+        "laneCity": "수도권",
+        "ebid": "S25"
+      }
+    ]
+  }
+}

@@ -1,0 +1,275 @@
+{
+  "result": {
+    "globalStartName": "선부",
+    "globalEndName": "건대입구",
+    "globalTravelTime": 82,
+    "globalDistance": 47.5,
+    "globalStationCount": 30,
+    "fare": 2350,
+    "cashFare": 2450,
+    "driveInfoSet": {
+      "driveInfo": [
+        {
+          "laneID": "114",
+          "laneName": "서해선(대곡-원시)",
+          "startName": "선부",
+          "stationCount": 1,
+          "wayCode": 2,
+          "wayName": "원시"
+        },
+        {
+          "laneID": "4",
+          "laneName": "4호선",
+          "startName": "초지",
+          "stationCount": 20,
+          "wayCode": 1,
+          "wayName": "진접"
+        },
+        {
+          "laneID": "7",
+          "laneName": "7호선",
+          "startName": "총신대입구(이수)",
+          "stationCount": 9,
+          "wayCode": 1,
+          "wayName": "장암"
+        }
+      ]
+    },
+    "exChangeInfoSet": {
+      "exChangeInfo": [
+        {
+          "laneName": "서해선(대곡-원시)",
+          "startName": "선부",
+          "exName": "초지",
+          "exSID": 452,
+          "fastTrain": 1,
+          "fastDoor": 4,
+          "exWalkTime": 300
+        },
+        {
+          "laneName": "4호선",
+          "startName": "초지",
+          "exName": "총신대입구(이수)",
+          "exSID": 736,
+          "fastTrain": 10,
+          "fastDoor": 3,
+          "exWalkTime": 240
+        }
+      ]
+    },
+    "stationSet": {
+      "stations": [
+        {
+          "startID": 11430,
+          "startName": "선부",
+          "endSID": 11431,
+          "endName": "초지",
+          "travelTime": 4
+        },
+        {
+          "startID": 452,
+          "startName": "초지",
+          "endSID": 451,
+          "endName": "고잔",
+          "travelTime": 12
+        },
+        {
+          "startID": 451,
+          "startName": "고잔",
+          "endSID": 450,
+          "endName": "중앙",
+          "travelTime": 14
+        },
+        {
+          "startID": 450,
+          "startName": "중앙",
+          "endSID": 449,
+          "endName": "한대앞",
+          "travelTime": 16
+        },
+        {
+          "startID": 449,
+          "startName": "한대앞",
+          "endSID": 448,
+          "endName": "상록수",
+          "travelTime": 18
+        },
+        {
+          "startID": 448,
+          "startName": "상록수",
+          "endSID": 447,
+          "endName": "반월",
+          "travelTime": 22
+        },
+        {
+          "startID": 447,
+          "startName": "반월",
+          "endSID": 446,
+          "endName": "대야미",
+          "travelTime": 25
+        },
+        {
+          "startID": 446,
+          "startName": "대야미",
+          "endSID": 445,
+          "endName": "수리산",
+          "travelTime": 28
+        },
+        {
+          "startID": 445,
+          "startName": "수리산",
+          "endSID": 444,
+          "endName": "산본",
+          "travelTime": 30
+        },
+        {
+          "startID": 444,
+          "startName": "산본",
+          "endSID": 443,
+          "endName": "금정",
+          "travelTime": 34
+        },
+        {
+          "startID": 443,
+          "startName": "금정",
+          "endSID": 442,
+          "endName": "범계",
+          "travelTime": 37
+        },
+        {
+          "startID": 442,
+          "startName": "범계",
+          "endSID": 441,
+          "endName": "평촌",
+          "travelTime": 39
+        },
+        {
+          "startID": 441,
+          "startName": "평촌",
+          "endSID": 440,
+          "endName": "인덕원",
+          "travelTime": 41
+        },
+        {
+          "startID": 440,
+          "startName": "인덕원",
+          "endSID": 439,
+          "endName": "정부과천청사",
+          "travelTime": 44
+        },
+        {
+          "startID": 439,
+          "startName": "정부과천청사",
+          "endSID": 438,
+          "endName": "과천",
+          "travelTime": 46
+        },
+        {
+          "startID": 438,
+          "startName": "과천",
+          "endSID": 437,
+          "endName": "대공원",
+          "travelTime": 48
+        },
+        {
+          "startID": 437,
+          "startName": "대공원",
+          "endSID": 436,
+          "endName": "경마공원",
+          "travelTime": 50
+        },
+        {
+          "startID": 436,
+          "startName": "경마공원",
+          "endSID": 435,
+          "endName": "선바위",
+          "travelTime": 53
+        },
+        {
+          "startID": 435,
+          "startName": "선바위",
+          "endSID": 434,
+          "endName": "남태령",
+          "travelTime": 56
+        },
+        {
+          "startID": 434,
+          "startName": "남태령",
+          "endSID": 433,
+          "endName": "사당",
+          "travelTime": 57
+        },
+        {
+          "startID": 433,
+          "startName": "사당",
+          "endSID": 432,
+          "endName": "총신대입구(이수)",
+          "travelTime": 59
+        },
+        {
+          "startID": 736,
+          "startName": "이수",
+          "endSID": 735,
+          "endName": "내방",
+          "travelTime": 65
+        },
+        {
+          "startID": 735,
+          "startName": "내방",
+          "endSID": 734,
+          "endName": "고속터미널",
+          "travelTime": 68
+        },
+        {
+          "startID": 734,
+          "startName": "고속터미널",
+          "endSID": 733,
+          "endName": "반포",
+          "travelTime": 70
+        },
+        {
+          "startID": 733,
+          "startName": "반포",
+          "endSID": 732,
+          "endName": "논현",
+          "travelTime": 72
+        },
+        {
+          "startID": 732,
+          "startName": "논현",
+          "endSID": 731,
+          "endName": "학동",
+          "travelTime": 73
+        },
+        {
+          "startID": 731,
+          "startName": "학동",
+          "endSID": 730,
+          "endName": "강남구청",
+          "travelTime": 75
+        },
+        {
+          "startID": 730,
+          "startName": "강남구청",
+          "endSID": 729,
+          "endName": "청담",
+          "travelTime": 77
+        },
+        {
+          "startID": 729,
+          "startName": "청담",
+          "endSID": 728,
+          "endName": "자양",
+          "travelTime": 80
+        },
+        {
+          "startID": 728,
+          "startName": "자양",
+          "endSID": 727,
+          "endName": "건대입구",
+          "travelTime": 82
+        }
+      ]
+    }
+  }
+}

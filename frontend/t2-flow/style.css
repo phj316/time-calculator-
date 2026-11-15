@@ -402,3 +402,29 @@ body {
   margin-left: 6px; padding: 1px 8px; border-radius: 999px; vertical-align: 2px;
   background: var(--yellow); color: #2B2206; font-family: "Jua", sans-serif; font-size: 12px; font-weight: 400;
 }
+
+/* ----- 결과 화면: 플랜 B (막차를 놓쳤을 때 A안·B안 비교) ----- */
+.plan-b-card[hidden], .plan-b-foot[hidden], .plan-b-status[hidden] { display: none; }
+.plan-b-card .card-title { color: var(--yellow); }
+.plan-b-status { margin: 0; padding: 12px 18px 16px; font-size: 14px; color: var(--sub); }
+.plans { list-style: none; margin: 0; padding: 8px 12px 4px; display: flex; flex-direction: column; gap: 10px; }
+.plan { padding: 12px 14px; border-radius: 16px; background: var(--soft); border: 2px solid transparent; }
+.plan.best { border-color: var(--yellow); background: #2A3350; }
+.plan-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.plan-name { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.plan-name b { font-size: 16px; word-break: keep-all; }
+.plan-tag {
+  flex: none; padding: 1px 8px; border-radius: 999px; background: var(--primary); color: #fff;
+  font-family: "Jua", sans-serif; font-size: 13px;
+}
+.plan-fare { font-family: "Jua", sans-serif; font-size: 20px; color: var(--accent); font-variant-numeric: tabular-nums; }
+.plan.best .plan-fare { color: var(--yellow); }
+.plan-steps { list-style: none; margin: 8px 0 0; padding: 0; }
+.plan-steps li { display: flex; gap: 10px; align-items: baseline; padding: 6px 0; }
+.plan-steps li + li { border-top: 2px dashed var(--line); }
+.plan-steps .t { flex: none; min-width: 46px; font-family: "Jua", sans-serif; font-size: 16px; color: var(--sub); font-variant-numeric: tabular-nums; }
+.plan-steps b { display: block; font-size: 14px; word-break: keep-all; }
+.plan-steps small { display: block; font-size: 12px; color: var(--sub); word-break: keep-all; }
+.plan-extra { margin: 6px 0 0; font-size: 13px; font-weight: 700; color: var(--yellow); word-break: keep-all; }
+.plan-none { padding: 12px 14px; border-radius: 16px; background: var(--soft); font-size: 14px; color: var(--sub); word-break: keep-all; }
+.plan-b-foot { margin: 0; padding: 8px 18px 14px; font-size: 12px; color: #8893AD; word-break: keep-all; }

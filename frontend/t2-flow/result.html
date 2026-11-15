@@ -60,6 +60,14 @@
       </div>
     </section>
 
+    <!-- 플랜 B: 막차를 타고 정상 경로로 갈 수 없을 때만 (A안 바로 택시 / B안 갈 수 있는 데까지 열차 + 택시) -->
+    <section class="card plan-b-card" id="plan-b-card" aria-live="polite" hidden>
+      <div class="card-title">막차는 놓쳤지만, 이렇게 갈 수 있어</div>
+      <p class="plan-b-status" id="plan-b-status">택시비 계산 중…</p>
+      <ul class="plans" id="plans"></ul>
+      <p class="plan-b-foot" id="plan-b-foot" hidden></p>
+    </section>
+
     <section class="card" id="timeline-card">
       <ol class="timeline" id="timeline">
         <li class="first"><div><b>자리에서 일어나기</b><small>준비 <span id="prep-min">0</span>분</small></div><span class="t">--:--</span></li>
@@ -157,9 +165,9 @@
     document.querySelectorAll('a[href="input.html"]').forEach(a => { a.href = backHref; });
 
     // 2. 서버에 막차 계산 요청 (실제 경로 + 시간표)
-    async function fetchJson(url, options = {}) {
+    async function fetchJson(url, options = {}, timeoutMs = API_TIMEOUT_MS) {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), API_TIMEOUT_MS);
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
       try {
         const res = await fetch(url, { ...options, signal: controller.signal });
         const body = await res.json().catch(() => null);
@@ -288,7 +296,7 @@
       $('countdown').classList.add('missed');
       $('mover').style.left = 'calc(100% - 60px)';
       $('rail-fill').style.width = '100%';
-      $('notice-text').textContent = '택시나 심야버스를 알아봐 줘. 다음엔 조금 더 일찍 일어나자!';
+      $('notice-text').textContent = '위에서 택시비를 비교해 봐. 다음엔 조금 더 일찍 일어나자!';
     }
 
     function startCountdown(standUp, trainAt, trainHHMM, isTarget) {
@@ -310,6 +318,7 @@
         if (clockNow() >= trainAt.getTime()) {
           clearInterval(timer);
           showMissed(trainHHMM, isTarget);
+          if (!isTarget) loadPlanB(); // 진짜 막차가 떠남 → 플랜 B
           return;
         }
         const span = standUp.getTime() - startAt;
@@ -354,6 +363,10 @@
       $('notice').hidden = true;
       $('error-card').hidden = false;
       $('share').disabled = true;
+      if (detail && typeof detail === 'object' && detail.planB) {
+        planBFromLoad = detail.planB; // 이어지는 열차가 없음 → 서버가 같이 보낸 플랜 B
+        loadPlanB();                  // 위치를 허용하면 내 위치 기준으로 다시 계산
+      }
     }
 
     // 못 타는 열차 목록 (사유와 함께, #9)
@@ -449,7 +462,8 @@
           $('last-trip-meta').hidden = true;
           $('last-remain').textContent = '막차 떠남';
           $('last-countdown').classList.add('missed');
-          $('notice-text').textContent = '택시나 심야버스를 알아봐 줘. 다음엔 조금 더 일찍 일어나자!';
+          $('notice-text').textContent = '위에서 택시비를 비교해 봐. 다음엔 조금 더 일찍 일어나자!';
+          loadPlanB(); // 진짜 막차가 떠남 → 플랜 B
           return;
         }
         const diff = standUp.getTime() - clockNow();
@@ -463,6 +477,161 @@
       $('last-card').hidden = false;
     }
     let lastCardFor = null; // 위에 보여 주는 목표 기준 결과 (아래 카드에서 몇 분 차이인지 계산용)
+
+    // 7-1. 플랜 B: 막차가 떠나면 위치를 받아 서버에 다시 계산 요청
+    //   위치를 허용하면 A안(바로 택시)은 내 위치에서, 아니면 출발역에서 출발로 계산
+    let planBRequested = false;
+    let planBFromLoad = null; // /api/calculate가 같이 보내 준 플랜 B (위치 없이 계산한 것)
+    let currentDayType = 'WEEKDAY';
+
+    function getLocation() {
+      return new Promise(resolve => {
+        if (!navigator.geolocation || !window.isSecureContext) return resolve(null);
+        navigator.geolocation.getCurrentPosition(
+          pos => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+          () => resolve(null),
+          { enableHighAccuracy: true, timeout: 6000, maximumAge: 60000 },
+        );
+      });
+    }
+
+    async function loadPlanB() {
+      if (planBRequested) return;
+      planBRequested = true;
+      $('plan-b-card').hidden = false;
+      if (planBFromLoad) renderPlanB(planBFromLoad);
+      else {
+        $('plan-b-status').textContent = '내 위치 확인하고 택시비 계산 중…';
+        $('plan-b-status').hidden = false;
+      }
+
+      const loc = await getLocation();
+      if (!loc && planBFromLoad) return; // 위치가 없으면 받아 둔 결과(출발역 기준) 그대로
+      const body = { departure: from, arrival: to, dayType: currentDayType, walkMinutes: walk };
+      if (demoNow) body.now = fmt(new Date(clockNow()));
+      if (useDummy) body.useDummy = true;
+      if (loc) Object.assign(body, loc);
+      try {
+        const pb = await fetchJson('/api/plan-b', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+        }, 12000);
+        renderPlanB(pb);
+      } catch (e) {
+        if (!planBFromLoad) $('plan-b-status').textContent = '택시비를 계산하지 못했어. 잠시 뒤에 다시 해 줘.';
+      }
+    }
+
+    const won = n => '약 ' + Number(n).toLocaleString('ko-KR') + '원';
+    const pct = r => Math.round(r * 100) + '%';
+    function surchargeText(t) {
+      const parts = [];
+      if (t.nightRate) parts.push((t.region === 'SEOUL' ? '서울' : '경기') + ' 심야 할증 ' + pct(t.nightRate));
+      if (t.outsideRate) parts.push('시계외 할증 ' + pct(t.outsideRate));
+      return parts.length ? parts.join(' + ') : '할증 없음';
+    }
+    function taxiLine(t) {
+      return t.from + ' → ' + t.to + ' · ' + t.distanceKm + 'km' +
+        (t.durationMinutes != null ? ' · 약 ' + t.durationMinutes + '분' : '');
+    }
+
+    // A안·B안 한 칸: 머리(이름·요금) + 단계 목록 [[시각, 내용, 보조], ...]
+    function planItem({ tag, title, fare, best, steps, extra }) {
+      const li = document.createElement('li');
+      li.className = 'plan' + (best ? ' best' : '');
+      const head = document.createElement('div');
+      head.className = 'plan-head';
+      const name = document.createElement('div');
+      name.className = 'plan-name';
+      const tagEl = document.createElement('span');
+      tagEl.className = 'plan-tag';
+      tagEl.textContent = tag;
+      const titleEl = document.createElement('b');
+      titleEl.textContent = title;
+      name.append(tagEl, titleEl);
+      if (best) {
+        const rec = document.createElement('span');
+        rec.className = 'rec';
+        rec.textContent = '추천';
+        name.appendChild(rec);
+      }
+      const fareEl = document.createElement('span');
+      fareEl.className = 'plan-fare';
+      fareEl.textContent = fare;
+      head.append(name, fareEl);
+      li.appendChild(head);
+      const ol = document.createElement('ol');
+      ol.className = 'plan-steps';
+      steps.forEach(([t, text, sub]) => {
+        const step = document.createElement('li');
+        const time = document.createElement('span');
+        time.className = 't';
+        time.textContent = t || '';
+        const box = document.createElement('div');
+        const b = document.createElement('b');
+        b.textContent = text;
+        box.appendChild(b);
+        if (sub) {
+          const small = document.createElement('small');
+          small.textContent = sub;
+          box.appendChild(small);
+        }
+        step.append(time, box);
+        ol.appendChild(step);
+      });
+      li.appendChild(ol);
+      if (extra) {
+        const p = document.createElement('p');
+        p.className = 'plan-extra';
+        p.textContent = extra;
+        li.appendChild(p);
+      }
+      return li;
+    }
+
+    function renderPlanB(pb) {
+      $('plan-b-card').hidden = false;
+      $('plan-b-status').hidden = true;
+      const list = $('plans');
+      list.innerHTML = '';
+      const a = pb.optionA, b = pb.optionB;
+
+      if (a && a.taxi) {
+        list.appendChild(planItem({
+          tag: 'A안', title: '지금 바로 택시', fare: won(a.taxi.fare), best: pb.cheaper === 'A' && !!b,
+          steps: [[a.taxi.departTime, taxiLine(a.taxi), surchargeText(a.taxi)]],
+        }));
+      }
+      if (b) {
+        const steps = b.rides.map(r => [r.depart,
+          r.from + ' ' + r.line + (r.destination ? ' ' + r.destination + '행' : '') + ' 탑승',
+          r.to + ' ' + r.arrive + ' 도착 · ' + r.rideMinutes + '분']);
+        let fare = '열차로 도착!';
+        let extra = '';
+        if (b.reachesArrival) {
+          extra = '아직 ' + pb.arrival + '까지 가는 열차가 있어! 서둘러 가 보자.';
+        } else if (b.taxi) {
+          steps.push([b.taxi.departTime, b.dropStation + '에서 내려 택시', taxiLine(b.taxi) + ' · ' + surchargeText(b.taxi)]);
+          fare = '택시 ' + won(b.taxi.fare);
+          if (pb.cheaper === 'B' && pb.saving > 0) extra = 'A안보다 ' + won(pb.saving) + ' 아낄 수 있어';
+        }
+        list.appendChild(planItem({
+          tag: 'B안', title: b.reachesArrival ? '남은 열차로 끝까지' : b.dropStation + '까지 열차 + 택시',
+          fare, best: pb.cheaper === 'B', steps, extra,
+        }));
+      } else {
+        const li = document.createElement('li');
+        li.className = 'plan-none';
+        li.textContent = '지금은 ' + pb.arrival + ' 쪽으로 가는 열차가 하나도 없어. 택시를 타자.';
+        list.appendChild(li);
+      }
+
+      const notes = ['택시비는 카카오 길찾기 거리로 계산한 예상 요금이야. 시간 요금은 빠져 있어서 실제와 조금 다를 수 있어.'];
+      const taxis = [a && a.taxi, b && b.taxi].filter(Boolean);
+      if (taxis.some(t => t.source === 'estimate')) notes.push('길찾기가 안 된 구간은 직선거리로 어림했어.');
+      if (a && a.origin === 'station' && a.taxi) notes.push('위치 권한이 없어서 A안은 ' + a.taxi.from + '역에서 출발로 계산했어.');
+      $('plan-b-foot').textContent = notes.join(' ');
+      $('plan-b-foot').hidden = false;
+    }
 
     // 8. 계산 → 화면 표시
     let shareText = '';
@@ -483,6 +652,11 @@
       $('last-trip-meta').hidden = false;
       $('last-meta').innerHTML = '막차 <b id="last-train">--:--</b> 기준 · <b id="last-total">0분</b> 전';
       $('goal-note').hidden = true;
+      $('plan-b-card').hidden = true;
+      $('plans').innerHTML = '';
+      $('plan-b-foot').hidden = true;
+      planBRequested = false;
+      planBFromLoad = null;
       $('result-card').hidden = false;
       $('timeline-card').hidden = false;
       $('notice').hidden = false;
@@ -503,7 +677,9 @@
 
       try {
         const dayType = await getDayType();
+        currentDayType = dayType;
         const data = await calculate(dayType);
+        planBFromLoad = data.planB || null; // 막차가 이미 떠났으면 서버가 같이 계산해 둔 것
         const lastView = viewFrom(data, 'last');
         let targetView = null;
         let goalNote = '';

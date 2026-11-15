@@ -13,6 +13,10 @@
 #
 # 위치로 출발역 찾기: /api/nearest-stations(좌표 → 가까운 역), /api/places(장소 이름 → 좌표, 카카오),
 # /api/recommend-departure(가까운 역마다 막차를 계산해 가장 늦게 일어나도 되는 역 추천)
+#
+# 플랜 B(plan_b_service.py): 막차를 타고 정상 경로로 갈 수 없을 때만 A안(바로 택시)·B안(갈 수 있는 데까지 열차 + 택시)을
+# 계산한다. /api/calculate는 막차가 이미 떠났으면 planB를 같이 담고(NO_CONNECTING_TRAIN이면 에러 detail에),
+# 결과 화면이 열려 있다가 막차가 떠나면 /api/plan-b를 따로 부른다.
 
 from contextlib import asynccontextmanager
 from datetime import datetime
@@ -23,6 +27,7 @@ from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+import plan_b_service
 import route_service
 from data import kakao_client, station_repo, timetable_repo
 from data.env import load_env
@@ -52,6 +57,7 @@ app = FastAPI(title="막차연산알림", lifespan=lifespan)
 # stops는 탑승역 → 하차역 순서 (경의중앙선은 중간역 일부 생략).
 # 3호선 23:45 주엽행은 #5 제외 확인용 가상 열차: 남지 않으면 막차가 23:36 → 23:45로 바뀐다.
 # 22:28 경의중앙선·22:55 3호선은 귀가 목표 시각 확인용: 목표가 이르면 이 조합(23:09 대화 도착)을 고른다.
+# 23:48 경의중앙선 능곡행은 플랜 B 확인용: 막차 뒤 남은 열차가 능곡까지만 간다 (능곡에서 택시).
 DUMMY_SEGMENTS = [
     {
         "line": "경의중앙선", "from": "홍대입구", "to": "대곡", "rideMinutes": 22,
@@ -61,6 +67,7 @@ DUMMY_SEGMENTS = [
             {"depart": "22:48", "destination": "문산"},
             {"depart": "23:08", "destination": "일산"},
             {"depart": "23:28", "destination": "문산"},
+            {"depart": "23:48", "destination": "능곡"},
         ],
     },
     {
@@ -89,6 +96,20 @@ class CalcRequest(BaseModel):
     simulateFailure: bool = False  # 시연 모드: API 실패 경로(AC-5) 확인용
     useDummy: bool = False  # 시연 모드: 실제 경로 대신 아래 더미 시간표로 계산
     arriveBy: str | None = Field(default=None, pattern=r"^\d{2}:\d{2}$")  # 도착역 도착 목표 "HH:MM". 없으면 막차만
+    lat: float | None = Field(default=None, ge=33, le=39)    # 플랜 B: 브라우저 위치 (없으면 출발역에서 택시)
+    lng: float | None = Field(default=None, ge=124, le=132)
+
+
+class PlanBRequest(BaseModel):
+    departure: str
+    arrival: str
+    dayType: str = "WEEKDAY"
+    walkMinutes: int = Field(default=7, ge=0)
+    transferBufferMinutes: int = Field(default=2, ge=0)
+    now: str | None = None  # 시연 모드
+    useDummy: bool = False
+    lat: float | None = Field(default=None, ge=33, le=39)
+    lng: float | None = Field(default=None, ge=124, le=132)
 
 
 @app.get("/api/stations")
@@ -166,6 +187,7 @@ def calculate(req: CalcRequest):
         except ValueError:
             raise HTTPException(status_code=422, detail="arriveBy는 HH:MM 형식이어야 함")
 
+    now = to_minutes(req.now or datetime.now().strftime("%H:%M"))
     if req.useDummy:
         route, excluded, target_route = _find_dummy_last_route(req.transferBufferMinutes, arrive_by)
         if route is None:
@@ -174,11 +196,15 @@ def calculate(req: CalcRequest):
         found = route_service.find_last_route(req.departure, req.arrival, req.dayType, req.transferBufferMinutes,
                                               arrive_by)
         if found.error:
-            raise HTTPException(status_code=502, detail={"code": found.error, "message": found.message})
+            detail = {"code": found.error, "message": found.message}
+            if found.error == "NO_CONNECTING_TRAIN":  # 정상 경로가 막힘 → 플랜 B를 같이 보낸다
+                detail["planB"] = _plan_b(req, now)
+            raise HTTPException(status_code=502, detail=detail)
         route, excluded, target_route = found.route, found.excluded, found.target_route
 
-    now = to_minutes(req.now or datetime.now().strftime("%H:%M"))
     main_result = _result_for(route, req, now)
+    # 막차가 이미 떠났으면(지금 ≥ 막차 출발) 정상 경로가 막힌 것 → 플랜 B
+    plan_b = _plan_b(req, now) if now >= to_minutes(route["segments"][0]["depart"]) else None
 
     target = None
     if req.arriveBy:
@@ -193,7 +219,38 @@ def calculate(req: CalcRequest):
         "excludedTrains": excluded,
         "isDummy": req.useDummy,
         "target": target,
+        "planB": plan_b,
     }
+
+
+@app.post("/api/plan-b")
+def plan_b(req: PlanBRequest):
+    """막차를 놓쳤을 때 A안(바로 택시)·B안(갈 수 있는 데까지 열차 + 택시). 결과 화면에서 막차가 떠난 순간 부른다."""
+    now = to_minutes(req.now or datetime.now().strftime("%H:%M"))
+    result = _plan_b(req, now)
+    if result is None:
+        raise HTTPException(status_code=502, detail={"code": "ROUTE_FAILED", "message": "경로를 불러오지 못했습니다"})
+    return result
+
+
+def _plan_b(req: CalcRequest | PlanBRequest, now: int) -> dict | None:
+    """경로 구간(전체 시간표 포함)을 불러와 플랜 B 계산. 경로를 못 불러오면 None."""
+    if req.useDummy:
+        legs, walks = _dummy_legs(), DUMMY_TRANSFER_WALK_MINUTES
+    else:
+        loaded = route_service.load_route_legs(req.departure, req.arrival, req.dayType)
+        if isinstance(loaded, route_service.RouteResult):
+            return None
+        legs, walks = loaded["legs"], loaded["walks"]
+    departure, arrival = (legs[0]["from"], legs[-1]["to"]) if req.useDummy else (req.departure, req.arrival)
+    location = (req.lat, req.lng) if req.lat is not None and req.lng is not None else None
+    return plan_b_service.build_plan_b(legs, walks, req.transferBufferMinutes, now, req.walkMinutes,
+                                       departure, arrival, location)
+
+
+def _dummy_legs() -> list[dict]:
+    return [{"line": s["line"], "from": s["from"], "to": s["to"], "rideMinutes": s["rideMinutes"],
+             "stations": s["stops"], "trains": s["trains"]} for s in DUMMY_SEGMENTS]
 
 
 def _result_for(route: dict, req: CalcRequest, now: int) -> dict:

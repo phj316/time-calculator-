@@ -43,31 +43,21 @@ def find_last_route(departure: str, arrival: str, day_type: str, transfer_buffer
                     arrive_by: str | int | None = None) -> RouteResult:
     """진짜 막차 조합(route)을 찾는다. arrive_by("HH:MM" 또는 운행일 기준 분, 도착역 기준)를 주면
     그 시각까지 도착하는 가장 늦은 조합(target_route)도 같은 시간표로 함께 찾는다."""
-    odsay_route = _find_odsay_route(departure, arrival)
-    if isinstance(odsay_route, RouteResult):
-        return odsay_route
+    loaded = load_route_legs(departure, arrival, day_type)
+    if isinstance(loaded, RouteResult):
+        return loaded
 
-    legs = odsay_route["legs"]
+    legs, walks = loaded["legs"], loaded["walks"]
     segments, kept_by_leg, excluded_by_leg = [], [], []
     for leg in legs:
-        direction = WAY_CODE_TO_DIRECTION.get(leg["way_code"])
-        try:
-            trains = _leg_departures(leg["line"], leg["from"], leg["to"], day_type, direction)
-        except (timetable_repo.TimetableError, ValueError) as e:
-            return RouteResult(error="TIMETABLE_FAILED", message=f"{leg['line']} {leg['from']} 시간표: {e}")
-        if trains and not any(t.get("destination") for t in trains):
-            # TAGO가 한 방향 행선지를 통째로 비워 주는 경우가 있다 (예: 서해선 대곡 일산 방향, 2026-11-06 확인).
-            # 그대로면 전부 '종착역 정보 없음'으로 빠져 계산이 안 되므로, 하차역까지 간다고 보고 화면에 표시한다
-            trains = [{**t, "destination": DESTINATION_UNKNOWN} for t in trains]
-        filtered = filter_trains(trains, leg["stations"], line=leg["line"])
+        filtered = filter_trains(leg["trains"], leg["stations"], line=leg["line"])
         kept_by_leg.append(filtered.kept)
         excluded_by_leg.append(filtered.excluded)
         segments.append({
-            "line": leg["line"], "from": leg["from"], "to": leg["to"], "rideMinutes": leg["ride_minutes"],
+            "line": leg["line"], "from": leg["from"], "to": leg["to"], "rideMinutes": leg["rideMinutes"],
             "departures": [t["depart"] for t in filtered.kept],
         })
 
-    walks = [t["walk_minutes"] for t in odsay_route["transfers"]]
     chain = find_last_train_chain(segments, walks, transfer_buffer_minutes)
     if chain is None:
         return RouteResult(error="NO_CONNECTING_TRAIN", message="목적지까지 이어지는 열차가 없습니다",
@@ -84,6 +74,32 @@ def find_last_route(departure: str, arrival: str, day_type: str, transfer_buffer
         excluded=_relevant_excluded(chain, excluded_by_leg),
         target_route=target,
     )
+
+
+def load_route_legs(departure: str, arrival: str, day_type: str) -> dict | RouteResult:
+    """ODsay 경로의 구간마다 역 목록과 걸러내지 않은 전체 시간표를 붙여 돌려준다 (막차 계산·플랜 B 공용).
+    반환: {"legs": [{"line", "from", "to", "rideMinutes", "stations", "trains"}, ...], "walks": [환승 도보 분, ...]}
+    실패하면 error가 든 RouteResult."""
+    odsay_route = _find_odsay_route(departure, arrival)
+    if isinstance(odsay_route, RouteResult):
+        return odsay_route
+
+    legs = []
+    for leg in odsay_route["legs"]:
+        direction = WAY_CODE_TO_DIRECTION.get(leg["way_code"])
+        try:
+            trains = _leg_departures(leg["line"], leg["from"], leg["to"], day_type, direction)
+        except (timetable_repo.TimetableError, ValueError) as e:
+            return RouteResult(error="TIMETABLE_FAILED", message=f"{leg['line']} {leg['from']} 시간표: {e}")
+        if trains and not any(t.get("destination") for t in trains):
+            # TAGO가 한 방향 행선지를 통째로 비워 주는 경우가 있다 (예: 서해선 대곡 일산 방향, 2026-11-06 확인).
+            # 그대로면 전부 '종착역 정보 없음'으로 빠져 계산이 안 되므로, 하차역까지 간다고 보고 화면에 표시한다
+            trains = [{**t, "destination": DESTINATION_UNKNOWN} for t in trains]
+        legs.append({
+            "line": leg["line"], "from": leg["from"], "to": leg["to"], "rideMinutes": leg["ride_minutes"],
+            "stations": leg["stations"], "trains": trains,
+        })
+    return {"legs": legs, "walks": [t["walk_minutes"] for t in odsay_route["transfers"]]}
 
 
 def _route_from_chain(chain: list[dict], kept_by_leg: list[list[dict]]) -> dict:
