@@ -74,6 +74,12 @@ def station_coords(name: str, line: str | None = None) -> tuple[float, float] | 
     return (lat, lng)
 
 
+def distance_to_station(name: str, lat: float, lng: float) -> float | None:
+    """좌표에서 역까지 직선거리(m). 환승역은 노선별 좌표 중 가장 가까운 것. 역·좌표가 없으면 None."""
+    coords = ((get_station(name) or {}).get("coords") or {}).values()
+    return min((distance_m(lat, lng, c[0], c[1]) for c in coords), default=None)
+
+
 def search_key(text: str) -> str:
     """검색 비교용: 공백·괄호·가운뎃점 제거, 끝의 '역' 제거 (scripts/build_stations.py와 같은 규칙)"""
     s = re.sub(r"[\s()·.\-]", "", text)

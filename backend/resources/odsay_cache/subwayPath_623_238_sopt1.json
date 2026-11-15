@@ -1,0 +1,34 @@
+{
+  "result": {
+    "globalStartName": "상수",
+    "globalEndName": "합정",
+    "globalTravelTime": 2,
+    "globalDistance": 0.8,
+    "globalStationCount": 1,
+    "fare": 1550,
+    "cashFare": 1650,
+    "driveInfoSet": {
+      "driveInfo": [
+        {
+          "laneID": "6",
+          "laneName": "6호선",
+          "startName": "상수",
+          "stationCount": 1,
+          "wayCode": 1,
+          "wayName": "응암"
+        }
+      ]
+    },
+    "stationSet": {
+      "stations": [
+        {
+          "startID": 623,
+          "startName": "상수",
+          "endSID": 622,
+          "endName": "합정",
+          "travelTime": 2
+        }
+      ]
+    }
+  }
+}

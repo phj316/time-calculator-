@@ -54,6 +54,18 @@
       <p class="desc">막차 시간을 거꾸로 계산해서<br>언제 일어나야 하는지 알려줄게!</p>
     </header>
     <a class="btn primary" href="input.html">시작하기</a>
+    <!-- 같이 보기: 술자리 일행이 한 방에서 각자 일어날 시각 확인 -->
+    <div class="home-room">
+      <!-- 이 폰으로 들어가 있는 방 (브라우저를 껐다 켜도 바로 돌아가기) -->
+      <div class="card my-rooms" id="my-rooms" hidden>
+        <div class="card-title room-step">참여 중인 방</div>
+        <ul class="my-room-list" id="my-room-list"></ul>
+      </div>
+      <a class="btn line" href="room-new.html">🍻 친구들이랑 같이 보기</a>
+      <a class="room-join-link" href="room.html">초대 코드가 있어? 방 들어가기 →</a>
+    </div>
+    <script src="room-common.js"></script>
+    <script>renderMyRooms($('my-rooms'), $('my-room-list'));</script>
   </main>
 </body>
 </html>

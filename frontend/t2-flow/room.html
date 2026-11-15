@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<!-- 같이 보기: 방 화면 (코드 입력 → 들어가기 → 멤버별 일어날 시각) -->
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111A2E">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <title>막차시계 - 같이 보기</title>
+</head>
+<body>
+  <main class="wrap">
+    <div class="topbar">
+      <a class="back" href="index.html" aria-label="처음으로">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+      </a>
+      <div class="brand">막차<span>시계</span></div>
+    </div>
+
+    <!-- A. 코드 입력 (주소에 code가 없을 때) -->
+    <section id="code-view" hidden>
+      <div class="card my-rooms" id="my-rooms" hidden>
+        <div class="card-title room-step">참여 중인 방</div>
+        <ul class="my-room-list" id="my-room-list"></ul>
+      </div>
+      <div class="title-row"><h1 class="title">초대 코드로<br>방 들어가기</h1></div>
+      <form class="card room-code-form" id="code-form" autocomplete="off">
+        <label class="sr-only" for="code-input">초대 코드</label>
+        <input id="code-input" class="code-input" type="text" maxlength="6" placeholder="K7Q2MD" autocapitalize="characters">
+        <button class="btn primary" type="submit">들어가기</button>
+      </form>
+      <a class="room-join-link" href="room-new.html">방을 새로 만들래? →</a>
+    </section>
+
+    <!-- 방 정보 (코드가 있을 때 항상) -->
+    <section class="card room-head" id="room-head" hidden>
+      <div class="room-place" id="room-place">🍻 술자리</div>
+      <div class="room-meta" id="room-meta"></div>
+      <div class="room-code-row">
+        <span>방 코드 <b class="room-code" id="room-code">------</b></span>
+        <button type="button" class="chip room-invite" id="invite">초대하기</button>
+      </div>
+      <p class="room-first" id="room-first" hidden></p>
+    </section>
+
+    <!-- B. 들어가기 (이 폰에 내 정보가 없을 때) -->
+    <form class="card room-me" id="join-view" autocomplete="off" hidden>
+      <div class="card-title room-step">이 방에 들어가기</div>
+      <label class="field">
+        <span>닉네임</span>
+        <input id="nickname" type="text" maxlength="12" placeholder="예: 지훈">
+      </label>
+      <div class="field station-field">
+        <label for="arrival">내 도착역</label>
+        <input id="arrival" type="text" placeholder="예: 수원">
+        <ul class="suggest" id="arrival-list" hidden></ul>
+        <p class="hint" id="arrival-hint" aria-live="polite"></p>
+      </div>
+      <div class="row">
+        <span class="label">나갈 준비<small>짐 챙기기, 계산</small></span>
+        <div class="stepper">
+          <button type="button" class="step" data-delta="-1" aria-label="준비 시간 줄이기">−</button>
+          <span class="val" id="prep-val">5분</span>
+          <button type="button" class="step" data-delta="1" aria-label="준비 시간 늘리기">+</button>
+        </div>
+      </div>
+      <p class="hint error room-error" id="join-error" role="alert"></p>
+      <button class="btn primary" type="submit" id="join" disabled>들어가기</button>
+    </form>
+
+    <!-- C. 내 결과 + 알림 + 출발역 바꾸기 -->
+    <section class="card room-mine" id="mine" hidden>
+      <div class="card-title room-step">나 · <span id="my-name"></span></div>
+      <div class="result-main">
+        <span class="badge" id="my-badge" hidden></span>
+        <div class="result-label" id="my-label">이때 일어나면 막차 OK!</div>
+        <div class="result-time" id="my-wake">--:--</div>
+        <div class="result-meta" id="my-meta"></div>
+      </div>
+      <div class="alarm-box" id="my-alarm" hidden>
+        <a class="btn primary alarm-main" id="alarm-main" href="#">⏰ 알림 받기</a>
+        <a class="alarm-alt" id="alarm-alt" href="#" hidden></a>
+        <p class="alarm-hint" id="alarm-hint"></p>
+      </div>
+      <div class="mine-actions">
+        <button type="button" class="chip" id="toggle-dep" aria-expanded="false">출발역 바꾸기</button>
+        <a class="chip" id="my-detail" href="#">자세히 보기</a>
+      </div>
+      <!-- 먼저 집에 가면: 목록 맨 아래 '귀가함', 가장 먼저 일어날 사람에서 빠짐. 다시 누르면 되돌리기 -->
+      <div class="mine-leave">
+        <button type="button" class="btn line" id="toggle-left">🏃 나 먼저 갈게</button>
+      </div>
+      <!-- 출발역 바꾸기: 술자리 근처 역 / 다른 역 검색 / 기본값으로 -->
+      <div class="dep-panel" id="dep-panel" hidden>
+        <p class="hint" id="dep-hint">술자리 근처 역 중에 골라 줘. 걷는 시간은 술자리에서부터 계산해.</p>
+        <ul class="dep-chips" id="dep-chips"></ul>
+        <div class="field station-field">
+          <label for="dep-search">다른 역 검색</label>
+          <input id="dep-search" type="text" placeholder="역 이름">
+          <ul class="suggest" id="dep-search-list" hidden></ul>
+          <p class="hint" id="dep-search-hint" aria-live="polite"></p>
+        </div>
+        <button type="button" class="btn line dep-reset" id="dep-reset">방 기본 출발역으로</button>
+      </div>
+    </section>
+
+    <!-- 멤버 목록 (먼저 일어날 사람부터) -->
+    <section class="card" id="members-card" hidden>
+      <div class="card-title room-step">먼저 일어날 사람부터</div>
+      <ul class="members" id="members"></ul>
+    </section>
+
+    <!-- 오류 -->
+    <section class="card error-card" id="error-card" role="alert" hidden>
+      <b id="error-title">방을 못 찾았어</b>
+      <p id="error-desc"></p>
+      <a class="btn line" href="room.html">다른 코드 넣기</a>
+    </section>
+
+    <p class="notice" id="notice" hidden>
+      <span id="notice-text">20초마다 새로 불러와. 멤버마다 술자리에서 자기 출발역까지 걷는 시간으로 계산했어.</span>
+    </p>
+  </main>
+
+  <script src="room-common.js"></script>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const code = (params.get('code') || '').trim().toUpperCase();
+    const demoNow = /^\d{2}:\d{2}$/.test(params.get('now') || '') ? params.get('now') : null;
+    const REFRESH_MS = 20000;
+    const STATUS = {
+      OK: ['여유 있어', 'ok'], SOON: ['곧 일어나야 해', 'soon'], NOW: ['지금 일어나!', 'now'], MISSED: ['막차 놓침', 'now'],
+    };
+    const DAY = { WEEKDAY: '평일', SATURDAY: '토요일', HOLIDAY: '휴일' };
+    let me = code ? loadMembership(code) : null;
+    let room = null;
+    let clockOffset = 0;   // 시연 모드: 화면 시계 = 실제 + clockOffset
+    const device = detectDevice();
+
+    // ---------- A. 코드 입력 ----------
+    if (!code) {
+      $('code-view').hidden = false;
+      renderMyRooms($('my-rooms'), $('my-room-list'));
+      $('code-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const c = $('code-input').value.trim().toUpperCase();
+        if (c) location.href = 'room.html?code=' + encodeURIComponent(c);
+      });
+    }
+
+    // ---------- B. 들어가기 ----------
+    let prep = 5;
+    const arrival = stationField($('arrival'), $('arrival-list'), $('arrival-hint'), updateJoin);
+    function updateJoin() { $('join').disabled = !(arrival.selected && $('nickname').value.trim()); }
+    $('nickname').addEventListener('input', updateJoin);
+    document.querySelectorAll('#join-view .step').forEach(b => b.addEventListener('click', () => {
+      prep = Math.min(20, Math.max(0, prep + Number(b.dataset.delta)));
+      $('prep-val').textContent = prep + '분';
+    }));
+    $('join-view').addEventListener('submit', async e => {
+      e.preventDefault();
+      if ($('join').disabled) return;
+      $('join').disabled = true;
+      $('join-error').textContent = '';
+      try {
+        const res = await api('/api/rooms/' + code + '/members', { method: 'POST', body: {
+          nickname: $('nickname').value.trim(), arrival: arrival.selected.name, prepMinutes: prep } });
+        saveMembership(code, res.memberId, res.token);
+        me = { memberId: res.memberId, token: res.token };
+        $('join-view').hidden = true;
+        refresh();
+      } catch (err) {
+        $('join-error').textContent = errorMessage(err, '들어가지 못했어. 다시 해 줘');
+        updateJoin();
+      }
+    });
+
+    // ---------- 방 불러오기 ----------
+    async function refresh() {
+      try {
+        room = await api('/api/rooms/' + code + (demoNow ? '?now=' + demoNow : ''), { timeoutMs: 30000 });
+      } catch (err) {
+        if (err.status === 404) {
+          forgetMembership(code); // 끝난 방은 '참여 중인 방'에서도 지움
+          return showError('방을 못 찾았어', '코드가 틀렸거나 방이 끝났어 (방은 새벽 4시에 사라져).');
+        }
+        if (!room) return showError('방을 못 불러왔어', errorMessage(err, '서버가 켜져 있는지 확인해 줘.'));
+        return; // 이미 보이는 화면이 있으면 다음 새로고침까지 그대로
+      }
+      if (demoNow && !clockOffset) {
+        const [h, m] = room.now.split(':').map(Number);
+        const t = new Date(); t.setHours(h, m, 0, 0);
+        clockOffset = t.getTime() - Date.now();
+      }
+      // 저장해 둔 내 정보가 이 방에 없으면(방이 새로 만들어졌거나 지워짐) 다시 들어가게
+      const mine = me && room.members.find(m => m.id === me.memberId);
+      if (me && !mine) { forgetMembership(code); me = null; }
+      // 첫 화면 '참여 중인 방' 목록에 보일 정보 저장
+      if (mine) saveMembership(code, me.memberId, me.token, {
+        placeLabel: room.placeLabel, nickname: mine.nickname, expiresAt: room.expiresAt, seenAt: Date.now() });
+      render();
+    }
+
+    function showError(title, desc) {
+      ['room-head', 'join-view', 'mine', 'members-card', 'notice'].forEach(id => { $(id).hidden = true; });
+      $('error-title').textContent = title;
+      $('error-desc').textContent = desc;
+      $('error-card').hidden = false;
+    }
+
+    function render() {
+      $('room-head').hidden = false;
+      $('room-place').textContent = '🍻 ' + room.placeLabel;
+      const ends = new Date(room.expiresAt);
+      $('room-meta').textContent = '모두의 출발역 ' + room.defaultDeparture + '역 · ' + DAY[room.dayType] +
+        ' 시간표 · ' + fmt(ends) + '에 방이 사라져';
+      $('room-code').textContent = room.code;
+      const first = room.firstWake;
+      $('room-first').hidden = !first;
+      if (first) $('room-first').textContent = '⏰ 가장 먼저 일어날 사람: ' + first.nickname + ' (' + first.wakeUpTime + ')';
+
+      $('join-view').hidden = !!me;
+      renderMine();
+      renderMembers();
+      $('notice').hidden = false;
+    }
+
+    // ---------- 멤버 목록 ----------
+    function remainText(m) {
+      if (m.wakeUpMinutes == null) return '';
+      const [h, mm] = room.now.split(':').map(Number);
+      let now = h * 60 + mm; if (h < 4) now += 1440;
+      const diff = m.wakeUpMinutes - now;
+      if (m.left) return '귀가함';
+      if (m.status === 'MISSED') return '시간 지남';
+      return diff <= 0 ? '지금!' : diff >= 60 ? Math.floor(diff / 60) + '시간 ' + (diff % 60) + '분 남음' : diff + '분 남음';
+    }
+
+    // 서버가 정한 순서: 남은 사람 → 못 찾은 사람 → 시간 지난 사람 → 먼저 간 사람. 아래 두 묶음 앞에 구분 줄
+    const groupOf = m => m.left ? 'left' : (m.error || m.wakeUpMinutes == null) ? 'failed' : m.status === 'MISSED' ? 'passed' : 'active';
+    const GROUP_TITLE = { passed: '일어날 시각이 지난 사람', left: '먼저 간 사람' };
+
+    function renderMembers() {
+      const list = $('members');
+      list.innerHTML = '';
+      let prevGroup = null, no = 0;
+      room.members.forEach(m => {
+        const group = groupOf(m);
+        if (group !== prevGroup && GROUP_TITLE[group]) {
+          const divider = document.createElement('li');
+          divider.className = 'member-divider';
+          divider.textContent = GROUP_TITLE[group];
+          list.appendChild(divider);
+        }
+        prevGroup = group;
+        const li = document.createElement('li');
+        li.className = 'member ' + group + (me && m.id === me.memberId ? ' me' : '') + (m.status ? ' ' + m.status.toLowerCase() : '');
+        const left = document.createElement('div');
+        left.className = 'member-main';
+        const name = document.createElement('b');
+        // 번호는 아직 남은 사람에게만 (몇 번째로 일어나는지)
+        name.textContent = (group === 'active' ? (++no) + '. ' : '') + m.nickname;
+        if (m.isHost) name.appendChild(tag('방장'));
+        if (me && m.id === me.memberId) name.appendChild(tag('나'));
+        const route = document.createElement('small');
+        route.textContent = m.departure + (m.departureIsDefault ? '' : ' (바꿈)') + ' → ' + m.arrival;
+        const sub = document.createElement('small');
+        sub.textContent = m.error ? '막차를 못 찾았어' + (m.errorMessage ? ' · ' + m.errorMessage : '')
+          : '막차 ' + m.lastTrain + ' · 걸어서 ' + m.walkMinutes + '분 · 준비 ' + m.prepMinutes + '분';
+        left.append(name, route, sub);
+        const right = document.createElement('div');
+        right.className = 'member-time';
+        const t = document.createElement('b');
+        t.textContent = m.wakeUpTime || '--:--';
+        const r = document.createElement('small');
+        r.textContent = remainText(m);
+        right.append(t, r);
+        li.append(left, right);
+        list.appendChild(li);
+      });
+      $('members-card').hidden = !room.members.length;
+    }
+    function tag(text) {
+      const s = document.createElement('span');
+      s.className = 'member-tag';
+      s.textContent = text;
+      return s;
+    }
+
+    // ---------- 내 결과 ----------
+    function renderMine() {
+      const mine = me && room.members.find(m => m.id === me.memberId);
+      $('mine').hidden = !mine;
+      if (!mine) return;
+      $('my-name').textContent = mine.nickname;
+      $('mine').classList.toggle('gone', !!mine.left);
+      $('toggle-left').textContent = mine.left ? '↩️ 다시 있을래' : '🏃 나 먼저 갈게';
+      if (mine.left) {
+        $('my-badge').textContent = '귀가함';
+        $('my-badge').className = 'badge ok';
+        $('my-badge').hidden = false;
+        $('my-label').textContent = '먼저 갔어. 조심히 들어가!';
+        $('my-wake').textContent = mine.wakeUpTime || '--:--';
+        $('my-meta').textContent = '목록 맨 아래로 내려가고, 다른 사람들 순서에서 빠졌어';
+        $('my-alarm').hidden = true;
+      } else if (mine.error) {
+        $('my-badge').hidden = true;
+        $('my-label').textContent = '막차를 못 찾았어';
+        $('my-wake').textContent = '--:--';
+        $('my-meta').textContent = mine.errorMessage || '출발역이나 도착역을 바꿔 봐';
+        $('my-alarm').hidden = true;
+      } else {
+        const [text, cls] = STATUS[mine.status] || STATUS.OK;
+        $('my-badge').textContent = text;
+        $('my-badge').className = 'badge ' + cls;
+        $('my-badge').hidden = false;
+        $('my-label').textContent = mine.status === 'MISSED' ? '일어날 시각이 지났어' : '이때 일어나면 막차 OK!';
+        $('my-wake').textContent = mine.wakeUpTime;
+        $('my-meta').textContent = mine.departure + '역 막차 ' + mine.lastTrain + ' → ' + mine.arrival + ' ' + mine.arrive +
+          ' 도착 · ' + remainText(mine);
+        setupAlarm(mine);
+      }
+      // 자세히 보기: 혼자 쓰는 결과 화면 (타임라인, 못 타는 열차, 막차 놓치면 플랜 B)
+      const detail = new URLSearchParams({ from: mine.departure, to: mine.arrival, walk: mine.walkMinutes,
+                                           prep: mine.prepMinutes, day: room.dayType });
+      if (demoNow) detail.set('now', demoNow);
+      $('my-detail').href = 'result.html?' + detail;
+      renderDepChips(mine);
+    }
+
+    function setupAlarm(mine) {
+      const clock = Date.now() + clockOffset;
+      const wake = toDate(mine.wakeUpTime, clock);
+      const train = toDate(mine.lastTrain, clock);
+      const start = new Date(wake.getTime() - clockOffset);   // 시연 모드면 남은 시간만큼 뒤 실제 시각
+      const end = new Date(Math.max(train.getTime() - clockOffset, start.getTime()));
+      if (start.getTime() <= Date.now()) { $('my-alarm').hidden = true; return; }
+      const detail = [room.placeLabel + ' 술자리', mine.departure + ' → ' + mine.arrival + ' 막차 ' + mine.lastTrain,
+                      '방 코드 ' + room.code].join('\n');
+      const links = alarmLinks({ device, start, end, wakeTime: mine.wakeUpTime, detail, pageUrl: location.href });
+      setLink($('alarm-main'), links.main);
+      $('alarm-alt').hidden = !links.alt;
+      if (links.alt) setLink($('alarm-alt'), links.alt);
+      let hint = links.hint;
+      if (demoNow) hint += ' (시연 모드: 실제로는 ' + fmt(start) + '에 알림이 와)';
+      $('alarm-hint').textContent = hint;
+      $('my-alarm').hidden = false;
+    }
+
+    // ---------- 출발역 바꾸기 ----------
+    $('toggle-dep').addEventListener('click', () => {
+      const open = $('dep-panel').hidden;
+      $('dep-panel').hidden = !open;
+      $('toggle-dep').setAttribute('aria-expanded', String(open));
+    });
+    function renderDepChips(mine) {
+      const ul = $('dep-chips');
+      ul.innerHTML = '';
+      room.nearbyStations.forEach(st => {
+        const li = document.createElement('li');
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'cand' + (st.name === mine.departure ? ' selected' : '');
+        const main = document.createElement('span');
+        main.className = 'cand-main';
+        const n = document.createElement('b');
+        n.textContent = st.name + (st.name === room.defaultDeparture ? ' (기본)' : '');
+        const l = document.createElement('small');
+        l.textContent = st.lines.join(' · ');
+        main.append(n, l);
+        const w = document.createElement('span');
+        w.className = 'cand-time';
+        const wb = document.createElement('small');
+        wb.textContent = '걸어서 ' + st.walkMinutes + '분';
+        w.appendChild(wb);
+        b.append(main, w);
+        // 기본 출발역을 고르면 '기본값으로 되돌리기'와 같게 (방 기본역이 바뀌어도 따라가도록)
+        b.addEventListener('click', () => changeDeparture(
+          st.name === room.defaultDeparture ? { useDefaultDeparture: true } : { departure: st.name }));
+        li.appendChild(b);
+        ul.appendChild(li);
+      });
+      $('dep-reset').disabled = mine.departureIsDefault;
+    }
+    const depSearch = stationField($('dep-search'), $('dep-search-list'), $('dep-search-hint'), st => {
+      if (st) changeDeparture({ departure: st.name });
+    });
+    $('dep-reset').addEventListener('click', () => changeDeparture({ useDefaultDeparture: true }));
+
+    // ---------- 나 먼저 갈게 / 다시 있을래 ----------
+    $('toggle-left').addEventListener('click', async () => {
+      const mine = room && me && room.members.find(m => m.id === me.memberId);
+      if (!mine) return;
+      const btn = $('toggle-left');
+      btn.disabled = true;
+      try {
+        await api('/api/rooms/' + code + '/members/' + me.memberId,
+                  { method: 'PATCH', body: { left: !mine.left }, token: me.token });
+        await refresh();
+      } catch (err) {
+        alert(errorMessage(err, '못 바꿨어. 다시 해 줘'));
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    async function changeDeparture(body) {
+      $('dep-hint').textContent = '바꾸는 중…';
+      try {
+        await api('/api/rooms/' + code + '/members/' + me.memberId, { method: 'PATCH', body, token: me.token });
+        $('dep-search').value = '';
+        $('dep-search-hint').textContent = '';
+        $('dep-panel').hidden = true;
+        $('toggle-dep').setAttribute('aria-expanded', 'false');
+        await refresh();
+        $('dep-hint').textContent = '술자리 근처 역 중에 골라 줘. 걷는 시간은 술자리에서부터 계산해.';
+      } catch (err) {
+        $('dep-hint').textContent = errorMessage(err, '못 바꿨어. 다시 해 줘');
+      }
+    }
+
+    // ---------- 초대하기: 폰 공유 창, 안 되면 복사 ----------
+    $('invite').addEventListener('click', async () => {
+      const url = location.origin + location.pathname + '?code=' + room.code;
+      const text = '[막차시계] ' + room.placeLabel + ' 술자리 방이야. 들어와서 도착역만 넣어 줘!\n코드: ' + room.code;
+      if (navigator.share) {
+        try { await navigator.share({ title: '막차시계 같이 보기', text, url }); return; }
+        catch (e) { if (e.name === 'AbortError') return; }
+      }
+      try { await navigator.clipboard.writeText(text + '\n' + url); alert('초대 링크를 복사했어'); }
+      catch (e) { prompt('이 링크를 친구에게 보내 줘', url); }
+    });
+
+    if (code) {
+      refresh();
+      setInterval(() => { if (!document.hidden) refresh(); }, REFRESH_MS);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+    }
+  </script>
+</body>
+</html>
