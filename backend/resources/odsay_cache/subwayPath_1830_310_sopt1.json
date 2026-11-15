@@ -1,0 +1,355 @@
+{
+  "result": {
+    "globalStartName": "춘천",
+    "globalEndName": "대화",
+    "globalTravelTime": 155,
+    "globalDistance": 120.2,
+    "globalStationCount": 39,
+    "fare": 5700,
+    "cashFare": 5800,
+    "driveInfoSet": {
+      "driveInfo": [
+        {
+          "laneID": "108",
+          "laneName": "경춘선",
+          "startName": "춘천",
+          "stationCount": 22,
+          "wayCode": 1,
+          "wayName": "청량리"
+        },
+        {
+          "laneID": "1",
+          "laneName": "1호선",
+          "startName": "회기",
+          "stationCount": 10,
+          "wayCode": 2,
+          "wayName": "신창"
+        },
+        {
+          "laneID": "91",
+          "laneName": "GTX-A",
+          "startName": "서울역",
+          "stationCount": 2,
+          "wayCode": 1,
+          "wayName": "운정중앙"
+        },
+        {
+          "laneID": "3",
+          "laneName": "3호선",
+          "startName": "대곡",
+          "stationCount": 5,
+          "wayCode": 1,
+          "wayName": "대화"
+        }
+      ]
+    },
+    "exChangeInfoSet": {
+      "exChangeInfo": [
+        {
+          "laneName": "경춘선",
+          "startName": "춘천",
+          "exName": "회기",
+          "exSID": 124,
+          "fastTrain": 3,
+          "fastDoor": 3,
+          "exWalkTime": 120
+        },
+        {
+          "laneName": "1호선",
+          "startName": "회기",
+          "exName": "서울역",
+          "exSID": 9116,
+          "fastTrain": 8,
+          "fastDoor": 2,
+          "exWalkTime": 360
+        },
+        {
+          "laneName": "GTX-A",
+          "startName": "서울역",
+          "exName": "대곡",
+          "exSID": 315,
+          "fastTrain": 3,
+          "fastDoor": 1,
+          "exWalkTime": 480
+        }
+      ]
+    },
+    "stationSet": {
+      "stations": [
+        {
+          "startID": 1830,
+          "startName": "춘천",
+          "endSID": 1829,
+          "endName": "남춘천",
+          "travelTime": 4
+        },
+        {
+          "startID": 1829,
+          "startName": "남춘천",
+          "endSID": 1828,
+          "endName": "김유정",
+          "travelTime": 9
+        },
+        {
+          "startID": 1828,
+          "startName": "김유정",
+          "endSID": 1827,
+          "endName": "강촌",
+          "travelTime": 16
+        },
+        {
+          "startID": 1827,
+          "startName": "강촌",
+          "endSID": 1826,
+          "endName": "백양리",
+          "travelTime": 24
+        },
+        {
+          "startID": 1826,
+          "startName": "백양리",
+          "endSID": 1825,
+          "endName": "굴봉산",
+          "travelTime": 27
+        },
+        {
+          "startID": 1825,
+          "startName": "굴봉산",
+          "endSID": 1824,
+          "endName": "가평",
+          "travelTime": 33
+        },
+        {
+          "startID": 1824,
+          "startName": "가평",
+          "endSID": 1823,
+          "endName": "상천",
+          "travelTime": 40
+        },
+        {
+          "startID": 1823,
+          "startName": "상천",
+          "endSID": 1822,
+          "endName": "청평",
+          "travelTime": 44
+        },
+        {
+          "startID": 1822,
+          "startName": "청평",
+          "endSID": 1821,
+          "endName": "대성리",
+          "travelTime": 51
+        },
+        {
+          "startID": 1821,
+          "startName": "대성리",
+          "endSID": 1820,
+          "endName": "마석",
+          "travelTime": 57
+        },
+        {
+          "startID": 1820,
+          "startName": "마석",
+          "endSID": 1819,
+          "endName": "천마산",
+          "travelTime": 59
+        },
+        {
+          "startID": 1819,
+          "startName": "천마산",
+          "endSID": 1818,
+          "endName": "평내호평",
+          "travelTime": 63
+        },
+        {
+          "startID": 1818,
+          "startName": "평내호평",
+          "endSID": 1817,
+          "endName": "금곡",
+          "travelTime": 67
+        },
+        {
+          "startID": 1817,
+          "startName": "금곡",
+          "endSID": 1816,
+          "endName": "사릉",
+          "travelTime": 71
+        },
+        {
+          "startID": 1816,
+          "startName": "사릉",
+          "endSID": 1815,
+          "endName": "퇴계원",
+          "travelTime": 74
+        },
+        {
+          "startID": 1815,
+          "startName": "퇴계원",
+          "endSID": 1814,
+          "endName": "별내",
+          "travelTime": 77
+        },
+        {
+          "startID": 1814,
+          "startName": "별내",
+          "endSID": 1813,
+          "endName": "갈매",
+          "travelTime": 79
+        },
+        {
+          "startID": 1813,
+          "startName": "갈매",
+          "endSID": 1812,
+          "endName": "신내",
+          "travelTime": 82
+        },
+        {
+          "startID": 1812,
+          "startName": "신내",
+          "endSID": 1811,
+          "endName": "망우",
+          "travelTime": 85
+        },
+        {
+          "startID": 1811,
+          "startName": "망우",
+          "endSID": 1810,
+          "endName": "상봉",
+          "travelTime": 87
+        },
+        {
+          "startID": 1810,
+          "startName": "상봉",
+          "endSID": 1808,
+          "endName": "중랑",
+          "travelTime": 89
+        },
+        {
+          "startID": 1808,
+          "startName": "중랑",
+          "endSID": 1807,
+          "endName": "회기",
+          "travelTime": 92
+        },
+        {
+          "startID": 124,
+          "startName": "회기",
+          "endSID": 125,
+          "endName": "청량리",
+          "travelTime": 97
+        },
+        {
+          "startID": 125,
+          "startName": "청량리",
+          "endSID": 126,
+          "endName": "제기동",
+          "travelTime": 99
+        },
+        {
+          "startID": 126,
+          "startName": "제기동",
+          "endSID": 127,
+          "endName": "신설동",
+          "travelTime": 101
+        },
+        {
+          "startID": 127,
+          "startName": "신설동",
+          "endSID": 199,
+          "endName": "동묘앞",
+          "travelTime": 103
+        },
+        {
+          "startID": 199,
+          "startName": "동묘앞",
+          "endSID": 128,
+          "endName": "동대문",
+          "travelTime": 105
+        },
+        {
+          "startID": 128,
+          "startName": "동대문",
+          "endSID": 129,
+          "endName": "종로5가",
+          "travelTime": 107
+        },
+        {
+          "startID": 129,
+          "startName": "종로5가",
+          "endSID": 130,
+          "endName": "종로3가",
+          "travelTime": 109
+        },
+        {
+          "startID": 130,
+          "startName": "종로3가",
+          "endSID": 131,
+          "endName": "종각",
+          "travelTime": 110
+        },
+        {
+          "startID": 131,
+          "startName": "종각",
+          "endSID": 132,
+          "endName": "시청",
+          "travelTime": 113
+        },
+        {
+          "startID": 132,
+          "startName": "시청",
+          "endSID": 133,
+          "endName": "서울역",
+          "travelTime": 115
+        },
+        {
+          "startID": 9116,
+          "startName": "서울역",
+          "endSID": 9115,
+          "endName": "연신내",
+          "travelTime": 128
+        },
+        {
+          "startID": 9115,
+          "startName": "연신내",
+          "endSID": 9113,
+          "endName": "대곡",
+          "travelTime": 134
+        },
+        {
+          "startID": 315,
+          "startName": "대곡",
+          "endSID": 314,
+          "endName": "백석",
+          "travelTime": 146
+        },
+        {
+          "startID": 314,
+          "startName": "백석",
+          "endSID": 313,
+          "endName": "마두",
+          "travelTime": 148
+        },
+        {
+          "startID": 313,
+          "startName": "마두",
+          "endSID": 312,
+          "endName": "정발산",
+          "travelTime": 150
+        },
+        {
+          "startID": 312,
+          "startName": "정발산",
+          "endSID": 311,
+          "endName": "주엽",
+          "travelTime": 153
+        },
+        {
+          "startID": 311,
+          "startName": "주엽",
+          "endSID": 310,
+          "endName": "대화",
+          "travelTime": 155
+        }
+      ]
+    }
+  }
+}

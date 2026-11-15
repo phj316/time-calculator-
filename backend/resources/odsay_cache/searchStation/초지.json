@@ -1,0 +1,66 @@
+{
+  "result": {
+    "totalCityList": {
+      "includeCity": [
+        {
+          "cityName": "서울",
+          "CID": 1000
+        }
+      ]
+    },
+    "totalCount": 3,
+    "station": [
+      {
+        "stationClass": 2,
+        "stationName": "초지",
+        "stationID": 452,
+        "x": 126.806246,
+        "y": 37.320551,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "452",
+        "do": "경기도",
+        "gu": "안산시 단원구",
+        "dong": "초지동",
+        "type": 4,
+        "laneName": "수도권 4호선",
+        "laneCity": "수도권",
+        "ebid": "452"
+      },
+      {
+        "stationClass": 2,
+        "stationName": "초지",
+        "stationID": 11117,
+        "x": 126.805242,
+        "y": 37.321017,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "K254",
+        "do": "경기도",
+        "gu": "안산시 단원구",
+        "dong": "초지동",
+        "type": 116,
+        "laneName": "수도권 수인.분당선",
+        "laneCity": "수도권",
+        "ebid": "K254"
+      },
+      {
+        "stationClass": 2,
+        "stationName": "초지",
+        "stationID": 11431,
+        "x": 126.808017,
+        "y": 37.320001,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "S26",
+        "do": "경기도",
+        "gu": "안산시 단원구",
+        "dong": "초지동",
+        "type": 114,
+        "laneName": "수도권 서해선",
+        "laneCity": "수도권",
+        "ebid": "S26"
+      }
+    ]
+  }
+}

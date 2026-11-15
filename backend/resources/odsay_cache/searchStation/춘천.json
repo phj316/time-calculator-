@@ -1,0 +1,32 @@
+{
+  "result": {
+    "totalCityList": {
+      "includeCity": [
+        {
+          "cityName": "서울",
+          "CID": 1000
+        }
+      ]
+    },
+    "totalCount": 1,
+    "station": [
+      {
+        "stationClass": 2,
+        "stationName": "춘천",
+        "stationID": 1830,
+        "x": 127.716658,
+        "y": 37.884444,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "P140",
+        "do": "강원특별자치도",
+        "gu": "춘천시",
+        "dong": "근화동",
+        "type": 108,
+        "laneName": "수도권 경춘선",
+        "laneCity": "수도권",
+        "ebid": "P140"
+      }
+    ]
+  }
+}
