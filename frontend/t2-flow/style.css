@@ -439,3 +439,88 @@ body {
 .plan-extra { margin: 6px 0 0; font-size: 13px; font-weight: 700; color: var(--yellow); word-break: keep-all; }
 .plan-none { padding: 12px 14px; border-radius: 16px; background: var(--soft); font-size: 14px; color: var(--sub); word-break: keep-all; }
 .plan-b-foot { margin: 0; padding: 8px 18px 14px; font-size: 12px; color: #8893AD; word-break: keep-all; }
+
+/* ----- 같이 보기 (그룹 방) ----- */
+.home-room { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.room-join-link { display: block; margin: 12px auto 0; text-align: center; font-size: 14px; font-weight: 700; color: var(--accent); text-decoration: none; }
+.room-help { text-align: left; word-break: keep-all; }
+.card .card-title.room-step { color: var(--accent); padding: 14px 16px 6px; }
+.locate .card-title.room-step { padding: 2px 4px 10px; }
+.locate-actions .chip[hidden] { display: none; }
+.picked { margin: 10px 4px 0; display: flex; flex-direction: column; gap: 2px; }
+.picked[hidden] { display: none; }
+.picked b { font-size: 15px; }
+.picked small { font-size: 13px; color: var(--yellow); font-weight: 700; }
+.room-me { padding-bottom: 6px; }
+.field { display: flex; flex-direction: column; gap: 4px; padding: 6px 16px 10px; position: relative; }
+.field > span, .field > label { font-size: 13px; font-weight: 600; color: var(--sub); }
+.field input {
+  height: 46px; padding: 0 14px; border-radius: 14px; border: 2px solid var(--line);
+  background: var(--soft); color: var(--ink); font-family: inherit; font-size: 16px; font-weight: 600; outline: none;
+}
+.field input:focus { border-color: var(--accent); }
+.field input::placeholder { color: #8893AD; font-weight: 500; }
+.station-field .suggest { top: 78px; left: 16px; right: 16px; }
+.room-error { margin: 10px 4px 0; }
+.room-error:empty { display: none; }
+#create, #join { margin-top: 12px; }
+#join { width: calc(100% - 32px); margin: 8px 16px 12px; }
+
+.room-code-form { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+.code-input {
+  height: 64px; border-radius: 18px; border: 2px solid var(--line); background: var(--soft); color: var(--ink);
+  text-align: center; letter-spacing: 0.3em; text-transform: uppercase;
+  font-family: "Jua", sans-serif; font-size: 30px; outline: none;
+}
+.code-input:focus { border-color: var(--accent); }
+
+.room-head { padding: 16px 18px; }
+.room-head[hidden], .room-mine[hidden], #members-card[hidden], #code-view[hidden], #join-view[hidden] { display: none; }
+.room-place { font-family: "Jua", sans-serif; font-size: 24px; word-break: keep-all; }
+.room-meta { margin-top: 4px; font-size: 13px; color: var(--sub); word-break: keep-all; }
+.room-code-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px; font-size: 14px; color: var(--sub); }
+.room-code { font-family: "Jua", sans-serif; font-size: 22px; letter-spacing: 0.12em; color: var(--yellow); }
+.room-invite { flex: none; height: 38px; }
+.room-first { margin: 12px 0 0; padding: 10px 12px; border-radius: 14px; background: rgba(255, 212, 92, 0.14); color: var(--yellow); font-size: 14px; font-weight: 700; }
+.room-first[hidden] { display: none; }
+
+.room-mine .result-main { padding-top: 4px; }
+.room-mine .result-time { font-size: 56px; }
+.alarm-box { display: flex; flex-direction: column; gap: 8px; padding: 4px 16px 6px; }
+.alarm-box[hidden] { display: none; }
+.mine-actions { display: flex; gap: 8px; padding: 8px 16px 14px; }
+.mine-actions .chip { text-decoration: none; }
+.dep-panel { padding: 0 16px 14px; }
+.dep-panel[hidden] { display: none; }
+.dep-panel .hint { color: var(--sub); margin: 0 0 8px; }
+.dep-chips { list-style: none; margin: 0 0 6px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.dep-panel .field { padding: 6px 0 4px; }
+.dep-panel .station-field .suggest { left: 0; right: 0; }
+.dep-reset { height: 46px; font-size: 16px; margin-top: 6px; }
+.dep-reset:disabled { opacity: .45; }
+
+.members { list-style: none; margin: 0; padding: 0 12px 10px; display: flex; flex-direction: column; gap: 8px; }
+.member { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 16px; background: var(--soft); border: 2px solid transparent; }
+.member.me { border-color: var(--accent); }
+.member-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.member-main b { font-size: 16px; word-break: keep-all; }
+.member-main small { font-size: 12px; color: var(--sub); word-break: keep-all; }
+.member-tag { margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: var(--primary); color: #fff; font-family: "Jua", sans-serif; font-size: 11px; font-weight: 400; vertical-align: 2px; }
+.member-time { display: flex; flex-direction: column; align-items: flex-end; flex: none; }
+.member-time b { font-family: "Jua", sans-serif; font-weight: 400; font-size: 24px; color: var(--accent); font-variant-numeric: tabular-nums; }
+.member-time small { font-size: 12px; color: var(--sub); }
+.member.soon .member-time b { color: var(--yellow); }
+.member.now .member-time b, .member.missed .member-time b { color: #FF9AAE; }
+.my-rooms[hidden] { display: none; }
+.my-rooms { margin-bottom: 14px; }
+.my-room-list { list-style: none; margin: 0; padding: 0 12px 12px; display: flex; flex-direction: column; gap: 6px; }
+.my-room { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 14px; background: var(--soft); color: var(--ink); text-decoration: none; border: 2px solid var(--yellow); }
+.my-room b { font-size: 16px; word-break: keep-all; }
+.my-room small { font-size: 12px; color: var(--sub); }
+/* 시간 지난 사람·먼저 간 사람: 목록 아래쪽에 흐리게 */
+.member-divider { margin: 6px 4px 0; font-size: 12px; font-weight: 700; color: var(--sub); }
+.member.passed, .member.left { opacity: .55; }
+.member.left .member-time b { color: var(--sub); text-decoration: line-through; }
+.mine-leave { padding: 0 16px 16px; }
+.mine-leave .btn { height: 48px; font-size: 17px; }
+.room-mine.gone .result-time { color: var(--sub); font-size: 44px; }

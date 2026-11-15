@@ -20,20 +20,25 @@
 #
 # 알림 받기(캘린더): /api/alarm.ics 가 일어날 시각 일정 + 알림(10분 전, 정시)이 든 .ics 파일을 내려 준다.
 # 폰 캘린더에 한 번 추가해 두면 화면을 꺼도 그 시각에 알림이 온다. 시각은 화면에서 UTC로 계산해 넘긴다.
+#
+# 그룹 방(team_service.py): POST /api/rooms(방 만들기) · GET /api/rooms/{code}(멤버별 결과) ·
+# POST /api/rooms/{code}/members(들어가기) · PATCH /api/rooms/{code}/members/{id}(본인 정보 수정, X-Member-Token)
+# 방은 SQLite(resources/rooms.db)에 저장되고 다음 새벽 04:00에 사라진다.
 
 import hashlib
 from contextlib import asynccontextmanager
 from datetime import datetime
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, Header, HTTPException, Query
 from fastapi.responses import RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 import plan_b_service
 import route_service
-from data import kakao_client, station_repo, timetable_repo
+import team_service
+from data import kakao_client, station_repo, team_repo, timetable_repo
 from data.env import load_env
 from logic.calendar_ics import UTC_PATTERN, build_ics
 from logic.reverse_calc import find_last_train_chain, reverse_calc
@@ -316,6 +321,93 @@ def alarm_ics(start: str = Query(pattern=UTC_PATTERN.pattern), end: str = Query(
         raise HTTPException(status_code=422, detail=str(e))
     return Response(content=text, media_type="text/calendar; charset=utf-8",
                     headers={"Content-Disposition": 'inline; filename="makcha-alarm.ics"'})
+
+
+# ---------------------------------------------------------------- 그룹 방
+
+class RoomCreateRequest(BaseModel):
+    nickname: str = Field(max_length=40)
+    arrival: str
+    prepMinutes: int = Field(default=5, ge=0, le=60)
+    lat: float = Field(ge=33, le=39)
+    lng: float = Field(ge=124, le=132)
+    placeLabel: str = Field(default="술자리", max_length=60)
+    dayType: str | None = Field(default=None, pattern="^(WEEKDAY|SATURDAY|HOLIDAY)$")  # 없으면 오늘 기준 자동
+
+
+class RoomJoinRequest(BaseModel):
+    nickname: str = Field(max_length=40)
+    arrival: str
+    prepMinutes: int = Field(default=5, ge=0, le=60)
+
+
+class MemberUpdateRequest(BaseModel):
+    nickname: str | None = Field(default=None, max_length=40)
+    arrival: str | None = None
+    departure: str | None = None       # 다른 역으로 바꾸기
+    useDefaultDeparture: bool = False  # true면 방 기본 출발역으로 되돌리기
+    prepMinutes: int | None = Field(default=None, ge=0, le=60)
+    left: bool | None = None           # true: 나 먼저 갈게 / false: 다시 있을래
+
+
+def _room_error(e: Exception):
+    if isinstance(e, team_repo.RoomNotFound):
+        return HTTPException(status_code=404, detail={"code": "ROOM_NOT_FOUND", "message": "방이 없거나 끝났습니다"})
+    if isinstance(e, team_repo.NotYourMember):
+        return HTTPException(status_code=403, detail={"code": "NOT_YOUR_MEMBER", "message": "본인 정보만 바꿀 수 있습니다"})
+    if isinstance(e, team_service.InvalidInput):
+        return HTTPException(status_code=422, detail={"code": e.code, "message": str(e)})
+    raise e
+
+
+@app.post("/api/rooms")
+def create_room(req: RoomCreateRequest):
+    """방 만들기. 술자리 장소에서 가장 가까운 역이 방 기본 출발역. 반환한 token은 방장 폰에만 저장한다."""
+    now = datetime.now()
+    day_type = req.dayType or timetable_repo.day_type_for(now)["dayType"]
+    try:
+        return team_service.create_room(req.nickname, req.arrival, req.prepMinutes, req.lat, req.lng,
+                                        req.placeLabel, day_type, now)
+    except (team_repo.RoomNotFound, team_service.InvalidInput) as e:
+        raise _room_error(e)
+
+
+@app.get("/api/rooms/{code}")
+def get_room(code: str, now: str | None = Query(default=None, pattern=r"^\d{2}:\d{2}$")):
+    """방 정보 + 멤버별 막차 결과 (먼저 일어날 사람부터). now는 시연 모드 (상태 판정에만 씀)."""
+    current = datetime.now()
+    now_minutes = to_minutes(now or current.strftime("%H:%M"))
+    try:
+        return team_service.room_view(code, current, now_minutes)
+    except team_repo.RoomNotFound as e:
+        raise _room_error(e)
+
+
+@app.post("/api/rooms/{code}/members")
+def join_room(code: str, req: RoomJoinRequest):
+    try:
+        return team_service.join_room(code, req.nickname, req.arrival, req.prepMinutes, datetime.now())
+    except (team_repo.RoomNotFound, team_service.InvalidInput) as e:
+        raise _room_error(e)
+
+
+@app.patch("/api/rooms/{code}/members/{member_id}")
+def update_member(code: str, member_id: str, req: MemberUpdateRequest,
+                  x_member_token: str = Header(default="")):
+    """본인 정보 수정 (들어올 때 받은 토큰이 있어야 함). 출발역은 바꾸거나 방 기본값으로 되돌릴 수 있다."""
+    changes = {k: v for k, v in {"nickname": req.nickname, "arrival": req.arrival,
+                                 "prepMinutes": req.prepMinutes, "departure": req.departure,
+                                 "left": req.left}.items()
+               if v is not None}
+    if req.useDefaultDeparture:
+        changes["departure"] = None
+    if not changes:
+        raise HTTPException(status_code=422, detail={"code": "NO_CHANGES", "message": "바꿀 내용이 없습니다"})
+    try:
+        team_service.update_member(code, member_id, x_member_token, changes, datetime.now())
+    except (team_repo.RoomNotFound, team_repo.NotYourMember, team_service.InvalidInput) as e:
+        raise _room_error(e)
+    return {"ok": True}
 
 
 # 첫 화면은 t2 화면 (팀 결정: 시연은 t2로 함)

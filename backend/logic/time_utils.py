@@ -23,3 +23,13 @@ def to_hhmm(minutes: int) -> str:
     """분 → 화면 표시용 'HH:MM'. 1470 → '00:30'"""
     minutes %= MINUTES_PER_DAY
     return f"{minutes // 60:02d}:{minutes % 60:02d}"
+
+
+def service_day_end(now):
+    """지금(datetime)이 속한 운행일이 끝나는 시각 = 다음 새벽 04:00. 23:00 → 내일 04:00, 01:00 → 오늘 04:00"""
+    from datetime import timedelta
+
+    end = now.replace(hour=SERVICE_DAY_START_HOUR, minute=0, second=0, microsecond=0)
+    if now.hour >= SERVICE_DAY_START_HOUR:
+        end += timedelta(days=1)
+    return end
