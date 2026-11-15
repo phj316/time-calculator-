@@ -17,13 +17,17 @@
 # 플랜 B(plan_b_service.py): 막차를 타고 정상 경로로 갈 수 없을 때만 A안(바로 택시)·B안(갈 수 있는 데까지 열차 + 택시)을
 # 계산한다. /api/calculate는 막차가 이미 떠났으면 planB를 같이 담고(NO_CONNECTING_TRAIN이면 에러 detail에),
 # 결과 화면이 열려 있다가 막차가 떠나면 /api/plan-b를 따로 부른다.
+#
+# 알림 받기(캘린더): /api/alarm.ics 가 일어날 시각 일정 + 알림(10분 전, 정시)이 든 .ics 파일을 내려 준다.
+# 폰 캘린더에 한 번 추가해 두면 화면을 꺼도 그 시각에 알림이 온다. 시각은 화면에서 UTC로 계산해 넘긴다.
 
+import hashlib
 from contextlib import asynccontextmanager
 from datetime import datetime
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query
-from fastapi.responses import RedirectResponse
+from fastapi.responses import RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -31,6 +35,7 @@ import plan_b_service
 import route_service
 from data import kakao_client, station_repo, timetable_repo
 from data.env import load_env
+from logic.calendar_ics import UTC_PATTERN, build_ics
 from logic.reverse_calc import find_last_train_chain, reverse_calc
 from logic.status_judge import judge_status
 from logic.train_filter import filter_trains
@@ -291,6 +296,26 @@ def _find_dummy_last_route(transfer_buffer_minutes: int = 0, arrive_by: int | No
         target = as_route(find_last_train_chain(segments, DUMMY_TRANSFER_WALK_MINUTES, transfer_buffer_minutes,
                                                 arrive_by))
     return route, excluded, target
+
+
+ALARM_MINUTES_BEFORE = [10, 0]  # 일어날 시각 10분 전, 정시 (시끄러운 술집에서 한 번은 놓칠 수 있어서 두 번)
+
+
+@app.get("/api/alarm.ics")
+def alarm_ics(start: str = Query(pattern=UTC_PATTERN.pattern), end: str = Query(pattern=UTC_PATTERN.pattern),
+              title: str = Query(max_length=100), detail: str = Query(default="", max_length=1000),
+              url: str | None = Query(default=None, max_length=2000)):
+    """일어날 시각 캘린더 일정(.ics). start=일어날 시각, end=막차 출발 (둘 다 UTC "YYYYMMDDTHHMMSSZ").
+    아이폰 사파리는 열면 바로 '캘린더에 추가' 화면, 안드로이드는 파일로 받아 캘린더 앱으로 연다."""
+    if url and not url.startswith(("http://", "https://")):
+        url = None
+    uid = hashlib.sha1(f"{start}|{end}|{title}|{detail}".encode()).hexdigest() + "@makcha"  # 같은 일정은 같은 UID
+    try:
+        text = build_ics(uid, start, end, title, detail, ALARM_MINUTES_BEFORE, url)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+    return Response(content=text, media_type="text/calendar; charset=utf-8",
+                    headers={"Content-Disposition": 'inline; filename="makcha-alarm.ics"'})
 
 
 # 첫 화면은 t2 화면 (팀 결정: 시연은 t2로 함)

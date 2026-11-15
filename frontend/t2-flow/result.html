@@ -60,6 +60,15 @@
       </div>
     </section>
 
+    <!-- 알림 받기: 폰 캘린더에 '일어날 시간' 일정 + 알림(10분 전, 정시)을 넣는다. 기기에 맞는 방법을 큰 버튼으로 -->
+    <section class="card alarm-card" id="alarm-card" hidden>
+      <!-- 시연 모드일 때만: 캘린더에는 화면 시각이 아니라 실제 시각으로 들어간다는 안내 -->
+      <p class="alarm-demo" id="alarm-demo" hidden></p>
+      <a class="btn primary alarm-main" id="alarm-main" href="#">⏰ 알림 받기</a>
+      <a class="alarm-alt" id="alarm-alt" href="#" hidden></a>
+      <p class="alarm-hint" id="alarm-hint"></p>
+    </section>
+
     <!-- 플랜 B: 막차를 타고 정상 경로로 갈 수 없을 때만 (A안 바로 택시 / B안 갈 수 있는 데까지 열차 + 택시) -->
     <section class="card plan-b-card" id="plan-b-card" aria-live="polite" hidden>
       <div class="card-title">막차는 놓쳤지만, 이렇게 갈 수 있어</div>
@@ -276,6 +285,9 @@
 
     // 막차 출발 시각이 지나면: 시각 대신 '놓쳤어' 표시 (#11 MISSED)
     function showMissed(trainHHMM, isTarget) {
+      // 목표 열차를 놓쳤으면 알림은 진짜 막차 기준으로 바꾸고, 진짜 막차를 놓쳤으면 알림 카드를 숨김
+      if (isTarget && alarmFallback) setupAlarm(alarmFallback);
+      else $('alarm-card').hidden = true;
       $('result-card').classList.add('missed');
       $('badge').hidden = true;
       $('trip-meta').hidden = true;
@@ -361,6 +373,7 @@
       $('last-card').hidden = true;
       $('goal-note').hidden = true;
       $('notice').hidden = true;
+      $('alarm-card').hidden = true;
       $('error-card').hidden = false;
       $('share').disabled = true;
       if (detail && typeof detail === 'object' && detail.planB) {
@@ -435,7 +448,99 @@
 
       const standUp = toDate(v.wakeUpTime);
       renderTimeline($('timeline'), v.segments, standUp, new Date(standUp.getTime() + prep * 60000));
+      setupAlarm(v);
       startCountdown(standUp, trainTime(standUp), v.train, isTarget);
+    }
+
+    // 7-0. 알림 받기 (캘린더)
+    //   기기를 User-Agent로 판별해 맞는 방법을 큰 버튼 하나로, 다른 방법은 아래 작은 링크로 보여 줌
+    //   아이폰: .ics → 사파리가 '캘린더에 추가' 화면 / 갤럭시: .ics 파일 → 삼성 캘린더 /
+    //   그 밖의 안드로이드·PC: 구글 캘린더 일정 만들기 화면 (알림 시각은 구글 캘린더 기본 설정을 따름)
+    let alarmFallback = null; // 목표 기준 열차를 놓쳤을 때 대신 쓸 진짜 막차 결과
+    let device = detectDevice();
+    let alarmView = null;
+
+    function detectDevice() {
+      const ua = navigator.userAgent;
+      if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 'ios';
+      if (/SamsungBrowser/.test(ua) || /Android.*SM-[A-Z0-9]/.test(ua)) return 'samsung';
+      if (/Android/.test(ua)) return 'android';
+      return 'pc';
+    }
+    // 크롬은 User-Agent에서 모델명을 감춰서, 되는 환경(https·localhost)이면 모델명을 따로 물어봄 (갤럭시는 SM-로 시작)
+    if (device === 'android' && navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+      navigator.userAgentData.getHighEntropyValues(['model']).then(v => {
+        if (/^SM-/.test(v.model || '')) {
+          device = 'samsung';
+          if (alarmView) setupAlarm(alarmView);
+        }
+      }).catch(() => {});
+    }
+
+    // Date → 캘린더용 UTC "20261115T141400Z"
+    const utcStamp = d => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+
+    function setupAlarm(v) {
+      alarmView = v;
+      const standUp = toDate(v.wakeUpTime);
+      // 시연 모드면 화면 시계가 앞뒤로 옮겨져 있으므로, 실제 알림은 '남은 시간'만큼 뒤에 오도록 실제 시각으로 바꿈
+      const start = new Date(standUp.getTime() - clockOffset);
+      const end = new Date(trainTime(standUp).getTime() - clockOffset);
+      if (start.getTime() <= Date.now()) { $('alarm-card').hidden = true; return; } // 이미 일어날 시각이 지남
+
+      const title = '🚃 막차시계: 일어날 시간';
+      const ride = v.segments.map((s, i) => (i ? s.from + ' 환승 ' : '') + s.depart + ' ' + s.line +
+        (s.destination ? ' ' + s.destination + '행' : '')).join(' → ');
+      const lines = [from + ' → ' + to, ride, '준비 ' + prep + '분 + 역까지 ' + walk + '분'];
+      if (v.kind === 'target') lines.push(goal + '까지 도착 기준');
+      const detail = lines.join('\n');
+      const pageUrl = location.href;
+
+      const icsUrl = '/api/alarm.ics?' + new URLSearchParams({
+        start: utcStamp(start), end: utcStamp(end), title, detail, url: pageUrl,
+      });
+      const gcalUrl = 'https://calendar.google.com/calendar/render?' + new URLSearchParams({
+        action: 'TEMPLATE', text: title, dates: utcStamp(start) + '/' + utcStamp(end),
+        details: detail + '\n' + pageUrl,
+      });
+
+      const time = v.wakeUpTime;
+      const ics = { href: icsUrl, blank: false };
+      const gcal = { href: gcalUrl, blank: true };
+      const PLANS = {
+        ios: { main: ['⏰ ' + time + '에 알림 받기', ics], alt: null,
+          hint: '캘린더에 [추가]하면 10분 전과 ' + time + '에 알림이 와. 화면 꺼 두고 놀아도 돼!' },
+        samsung: { main: ['⏰ ' + time + '에 알림 받기', ics], alt: ['구글 캘린더 쓰면 여기로', gcal],
+          hint: '받은 파일을 열어 캘린더에 [저장]해 줘. 10분 전과 ' + time + '에 알림이 와.' },
+        android: { main: ['⏰ ' + time + '에 알림 받기', gcal], alt: ['다른 캘린더 앱으로 추가 (파일)', ics],
+          hint: '구글 캘린더에서 [저장]만 누르면 돼. 알림 시각은 구글 캘린더 기본 알림 설정을 따라가.' },
+        pc: { main: ['구글 캘린더에 알림 추가', gcal], alt: ['캘린더 파일 받기 (Outlook 등)', ics],
+          hint: '폰에서 열면 폰 캘린더에 바로 넣을 수 있어.' },
+      };
+      const plan = PLANS[device];
+      setLink($('alarm-main'), plan.main[0], plan.main[1]);
+      $('alarm-alt').hidden = !plan.alt;
+      if (plan.alt) setLink($('alarm-alt'), plan.alt[0], plan.alt[1]);
+
+      // 시연 모드: 캘린더 일정은 '실제 지금 + 남은 시간'으로 들어가므로 실제 알림 시각을 눈에 띄게 알려 줌
+      if (demoNow) {
+        const mins = Math.round((start.getTime() - Date.now()) / 60000);
+        const early = new Date(start.getTime() - 10 * 60000);
+        $('alarm-demo').textContent = '⚠️ 시연 모드: 캘린더에는 실제 시각 ' + fmt(start) + '(약 ' + mins +
+          '분 뒤)로 들어가. 알림은 ' + (mins > 10 ? fmt(early) + ', ' : '') + fmt(start) + '에 와';
+        $('alarm-demo').hidden = false;
+      } else {
+        $('alarm-demo').hidden = true;
+      }
+      $('alarm-hint').textContent = plan.hint;
+      $('alarm-card').hidden = false;
+    }
+
+    function setLink(a, text, { href, blank }) {
+      a.textContent = text;
+      a.href = href;
+      if (blank) { a.target = '_blank'; a.rel = 'noopener'; }
+      else { a.removeAttribute('target'); a.removeAttribute('rel'); }
     }
 
     // 아래 진짜 막차 카드 (목표 기준이 위에 있을 때만)
@@ -652,6 +757,7 @@
       $('last-trip-meta').hidden = false;
       $('last-meta').innerHTML = '막차 <b id="last-train">--:--</b> 기준 · <b id="last-total">0분</b> 전';
       $('goal-note').hidden = true;
+      $('alarm-card').hidden = true;
       $('plan-b-card').hidden = true;
       $('plans').innerHTML = '';
       $('plan-b-foot').hidden = true;
@@ -712,6 +818,7 @@
         $('notice-text').textContent = note;
 
         // 목표를 넣었으면 위: 목표 기준, 아래: 진짜 막차 기준. 아니면 지금처럼 막차만
+        alarmFallback = targetView ? lastView : null;
         if (targetView) {
           lastCardFor = targetView;
           showMain(targetView);
