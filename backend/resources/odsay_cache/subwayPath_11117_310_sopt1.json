@@ -1,0 +1,181 @@
+{
+  "result": {
+    "globalStartName": "초지",
+    "globalEndName": "대화",
+    "globalTravelTime": 70,
+    "globalDistance": 45.1,
+    "globalStationCount": 19,
+    "fare": 2350,
+    "cashFare": 2450,
+    "driveInfoSet": {
+      "driveInfo": [
+        {
+          "laneID": "114",
+          "laneName": "서해선(대곡-원시)",
+          "startName": "초지",
+          "stationCount": 14,
+          "wayCode": 1,
+          "wayName": "일산"
+        },
+        {
+          "laneID": "3",
+          "laneName": "3호선",
+          "startName": "대곡",
+          "stationCount": 5,
+          "wayCode": 1,
+          "wayName": "대화"
+        }
+      ]
+    },
+    "exChangeInfoSet": {
+      "exChangeInfo": [
+        {
+          "laneName": "서해선(대곡-원시)",
+          "startName": "초지",
+          "exName": "대곡",
+          "exSID": 315,
+          "fastTrain": 4,
+          "fastDoor": 2,
+          "exWalkTime": 240
+        }
+      ]
+    },
+    "stationSet": {
+      "stations": [
+        {
+          "startID": 11431,
+          "startName": "초지",
+          "endSID": 11430,
+          "endName": "선부",
+          "travelTime": 4
+        },
+        {
+          "startID": 11430,
+          "startName": "선부",
+          "endSID": 11429,
+          "endName": "달미",
+          "travelTime": 7
+        },
+        {
+          "startID": 11429,
+          "startName": "달미",
+          "endSID": 11428,
+          "endName": "시흥능곡",
+          "travelTime": 10
+        },
+        {
+          "startID": 11428,
+          "startName": "시흥능곡",
+          "endSID": 11427,
+          "endName": "시흥시청",
+          "travelTime": 13
+        },
+        {
+          "startID": 11427,
+          "startName": "시흥시청",
+          "endSID": 11425,
+          "endName": "신현",
+          "travelTime": 18
+        },
+        {
+          "startID": 11425,
+          "startName": "신현",
+          "endSID": 11424,
+          "endName": "신천",
+          "travelTime": 23
+        },
+        {
+          "startID": 11424,
+          "startName": "신천",
+          "endSID": 11423,
+          "endName": "시흥대야",
+          "travelTime": 25
+        },
+        {
+          "startID": 11423,
+          "startName": "시흥대야",
+          "endSID": 11422,
+          "endName": "소새울",
+          "travelTime": 28
+        },
+        {
+          "startID": 11422,
+          "startName": "소새울",
+          "endSID": 11421,
+          "endName": "소사",
+          "travelTime": 32
+        },
+        {
+          "startID": 11421,
+          "startName": "소사",
+          "endSID": 11420,
+          "endName": "부천종합운동장",
+          "travelTime": 35
+        },
+        {
+          "startID": 11420,
+          "startName": "부천종합운동장",
+          "endSID": 11419,
+          "endName": "원종",
+          "travelTime": 38
+        },
+        {
+          "startID": 11419,
+          "startName": "원종",
+          "endSID": 11418,
+          "endName": "김포공항",
+          "travelTime": 43
+        },
+        {
+          "startID": 11418,
+          "startName": "김포공항",
+          "endSID": 11417,
+          "endName": "능곡",
+          "travelTime": 50
+        },
+        {
+          "startID": 11417,
+          "startName": "능곡",
+          "endSID": 11416,
+          "endName": "대곡",
+          "travelTime": 53
+        },
+        {
+          "startID": 315,
+          "startName": "대곡",
+          "endSID": 314,
+          "endName": "백석",
+          "travelTime": 61
+        },
+        {
+          "startID": 314,
+          "startName": "백석",
+          "endSID": 313,
+          "endName": "마두",
+          "travelTime": 63
+        },
+        {
+          "startID": 313,
+          "startName": "마두",
+          "endSID": 312,
+          "endName": "정발산",
+          "travelTime": 65
+        },
+        {
+          "startID": 312,
+          "startName": "정발산",
+          "endSID": 311,
+          "endName": "주엽",
+          "travelTime": 68
+        },
+        {
+          "startID": 311,
+          "startName": "주엽",
+          "endSID": 310,
+          "endName": "대화",
+          "travelTime": 70
+        }
+      ]
+    }
+  }
+}
