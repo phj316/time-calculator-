@@ -112,3 +112,67 @@ def test_invalid_stops_raise(stops):
 def test_invalid_train_item_raises():
     with pytest.raises(ValueError):
         filter_trains(["23:36"], L3_TO_DAEHWA)
+
+
+# ---------------------------------------------------------------- 갈림역(지선)에서 다른 갈래로 빠지는 열차
+
+# 1호선 수원 → 평택 (병점에서 서동탄 지선이 갈라짐)
+L1_SUWON_TO_PYEONGTAEK = ["수원", "세류", "병점", "세마", "오산대", "오산", "진위", "송탄", "서정리", "평택지제", "평택"]
+
+
+def test_branch_train_leaving_at_junction_is_excluded():
+    # 서동탄행은 stops 밖이지만 병점에서 서동탄 쪽으로 빠지므로 평택에 못 간다
+    trains = [{"depart": "23:59", "destination": "서동탄"}, {"depart": "23:40", "destination": "천안"}]
+    result = filter_trains(trains, L1_SUWON_TO_PYEONGTAEK, line="1호선")
+    assert [t["destination"] for t in result.kept] == ["천안"]
+    assert result.excluded[0]["destination"] == "서동탄"
+    assert result.excluded[0]["reason"] == REASON_NOT_REACHING
+
+
+def test_branch_train_is_kept_when_getting_off_at_junction():
+    # 병점에서 내리면 서동탄행도 병점까지는 간다
+    stops = ["수원", "세류", "병점"]
+    assert filter_trains([{"depart": "23:59", "destination": "서동탄"}], stops).excluded == []
+
+
+def test_branch_train_is_kept_on_its_own_branch():
+    # 병점 → 서동탄 구간에서는 서동탄행이 맞는 열차, 천안행은 세마 쪽으로 빠진다
+    stops = ["수원", "세류", "병점", "서동탄"]
+    result = filter_trains([{"depart": "23:59", "destination": "서동탄"},
+                            {"depart": "23:40", "destination": "천안"}], stops)
+    assert [t["destination"] for t in result.kept] == ["서동탄"]
+    assert [t["destination"] for t in result.excluded] == ["천안"]
+
+
+def test_boarding_at_junction_still_checks_branch():
+    # 병점에서 타서 평택으로 갈 때도 서동탄행은 못 탄다
+    stops = ["병점", "세마", "오산대", "오산"]
+    assert filter_trains([{"depart": "23:59", "destination": "서동탄"}], stops).kept == []
+
+
+def test_gyeongin_and_gyeongbu_split_at_guro():
+    # 1호선 구로에서 인천행은 구일 쪽, 천안행은 가산디지털단지 쪽
+    to_bupyeong = ["신도림", "구로", "구일", "개봉", "오류동", "온수", "역곡", "소사", "부천", "중동", "송내", "부개", "부평"]
+    result = filter_trains([{"depart": "23:30", "destination": "인천"},
+                            {"depart": "23:35", "destination": "천안"}], to_bupyeong)
+    assert [t["destination"] for t in result.kept] == ["인천"]
+    assert [t["destination"] for t in result.excluded] == ["천안"]
+
+
+def test_line5_splits_at_gangdong():
+    to_macheon = ["천호", "강동", "둔촌동", "올림픽공원", "방이", "오금", "개롱", "거여", "마천"]
+    result = filter_trains([{"depart": "23:30", "destination": "하남검단산"},
+                            {"depart": "23:35", "destination": "마천"}], to_macheon)
+    assert [t["destination"] for t in result.kept] == ["마천"]
+
+
+def test_one_sided_junction_and_station_suffix():
+    # 경의중앙선 가좌에서 용산 방면으로 갈 때 서울역행은 신촌 쪽으로 빠진다
+    stops = ["디지털미디어시티", "가좌", "홍대입구", "서강대"]
+    assert filter_trains([{"depart": "23:30", "destination": "서울역"}], stops).kept == []
+
+
+def test_unknown_destination_is_still_treated_as_beyond_target():
+    # 표에 없는 종착역은 예전 규칙대로 하차역 너머로 본다
+    trains = [{"depart": "23:30", "destination": "신창"}]
+    assert filter_trains(trains, L1_SUWON_TO_PYEONGTAEK).kept == trains

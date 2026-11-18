@@ -139,8 +139,8 @@ def _items(body: dict, what: str) -> list[dict]:
 
 def _same_line(route_name: str, line: str) -> bool:
     """'서울 3호선' / '3호선', '경의중앙' / '경의중앙선', '공항' / '공항철도'처럼 표기 차이를 무시하고 비교
-    (시간표 API는 '경의중앙'·'공항', ODsay는 '경의중앙선'·'공항철도'로 준다)"""
-    strip = lambda s: re.sub(r"(선|철도)$", "", re.sub(r"^(수도권|서울)\s*|\s", "", s))
+    (시간표 API는 '경의중앙'·'공항'·'수인분당', ODsay는 '경의중앙선'·'공항철도'·'수인.분당선'으로 준다)"""
+    strip = lambda s: re.sub(r"(선|철도)$", "", re.sub(r"^(수도권|서울)\s*|[\s.·]", "", s))
     return strip(route_name) == strip(line)
 
 
