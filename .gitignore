@@ -5,3 +5,5 @@ __pycache__/
 backend/resources/raw/
 # 그룹 방 저장소 (SQLite, 실행 중 생성)
 backend/resources/rooms.db*
+# 회원 계정 저장소 (SQLite, 실행 중 생성)
+backend/resources/users.db*

@@ -29,6 +29,8 @@ CREATE TABLE IF NOT EXISTS rooms (
     default_departure TEXT NOT NULL,
     day_type          TEXT NOT NULL,
     host_member_id    TEXT,
+    group_name        TEXT NOT NULL DEFAULT '',   -- 방장이 정한 그룹 이름 (비우면 화면에서 장소 이름을 씀)
+    group_icon        TEXT NOT NULL DEFAULT 'moon', -- 그룹 사진: 기본 그림 id(moon·subway·bus·clock) 또는 사진 data URL
     created_at        TEXT NOT NULL,
     expires_at        TEXT NOT NULL
 );
@@ -36,12 +38,15 @@ CREATE TABLE IF NOT EXISTS members (
     id           TEXT PRIMARY KEY,
     room_code    TEXT NOT NULL REFERENCES rooms(code) ON DELETE CASCADE,
     nickname     TEXT NOT NULL,
+    avatar       TEXT NOT NULL DEFAULT '',   -- 프로필 사진: 기본 그림 id 또는 사진 data URL. 비면 닉네임 첫 글자
     arrival      TEXT NOT NULL,
     departure    TEXT,               -- NULL이면 방 기본 출발역
     prep_minutes INTEGER NOT NULL,
     token        TEXT NOT NULL,
     joined_at    TEXT NOT NULL,
-    left_at      TEXT                -- '나 먼저 갈게'를 누른 시각. NULL이면 아직 술자리에 있음
+    left_at      TEXT,               -- '나 먼저 갈게'를 누른 시각. NULL이면 아직 술자리에 있음
+    departed_at  TEXT,               -- 홈 [출발]을 누른 시각 (자리에서 일어나 가는 중). NULL이면 아직
+    arrived_at   TEXT                -- 홈 [도착]을 누른 시각 (집에 도착). NULL이면 아직
 );
 CREATE INDEX IF NOT EXISTS members_room ON members(room_code);
 """
@@ -52,6 +57,11 @@ class RoomNotFound(Exception):
 
 
 class NotYourMember(Exception):
+    pass
+
+
+class NotHost(Exception):
+    """방장만 할 수 있는 일(그룹 정보 수정)을 다른 멤버가 하려 할 때."""
     pass
 
 
@@ -68,13 +78,25 @@ def _connect() -> sqlite3.Connection:
     conn.execute("PRAGMA foreign_keys = ON")
     conn.executescript(SCHEMA)
     # 예전에 만든 rooms.db에는 left_at 칸이 없다 → 있으면 그대로, 없으면 추가
-    if "left_at" not in {r["name"] for r in conn.execute("PRAGMA table_info(members)")}:
+    member_cols = {r["name"] for r in conn.execute("PRAGMA table_info(members)")}
+    if "left_at" not in member_cols:
         conn.execute("ALTER TABLE members ADD COLUMN left_at TEXT")
+    if "avatar" not in member_cols:
+        conn.execute("ALTER TABLE members ADD COLUMN avatar TEXT NOT NULL DEFAULT ''")
+    for col in ("departed_at", "arrived_at"):   # 출발·도착 표시도 예전 rooms.db에는 없다
+        if col not in member_cols:
+            conn.execute(f"ALTER TABLE members ADD COLUMN {col} TEXT")
+    # 그룹 이름·이미지도 예전 rooms.db에는 없다 → 같은 방식으로 추가
+    room_cols = {r["name"] for r in conn.execute("PRAGMA table_info(rooms)")}
+    if "group_name" not in room_cols:
+        conn.execute("ALTER TABLE rooms ADD COLUMN group_name TEXT NOT NULL DEFAULT ''")
+    if "group_icon" not in room_cols:
+        conn.execute("ALTER TABLE rooms ADD COLUMN group_icon TEXT NOT NULL DEFAULT 'moon'")
     return conn
 
 
 def create_room(place_label: str, lat: float, lng: float, default_departure: str, day_type: str,
-                expires_at: datetime, now: datetime) -> str:
+                expires_at: datetime, now: datetime, group_name: str = "", group_icon: str = "moon") -> str:
     """방을 만들고 방 코드(예: K7Q2MD)를 돌려준다."""
     with closing(_connect()) as conn, conn:
         _purge_expired(conn, now)
@@ -82,9 +104,10 @@ def create_room(place_label: str, lat: float, lng: float, default_departure: str
             code = "".join(secrets.choice(CODE_ALPHABET) for _ in range(CODE_LENGTH))
             try:
                 conn.execute(
-                    "INSERT INTO rooms (code, place_label, lat, lng, default_departure, day_type, created_at, expires_at)"
-                    " VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                    (code, place_label, lat, lng, default_departure, day_type, now.isoformat(), expires_at.isoformat()))
+                    "INSERT INTO rooms (code, place_label, lat, lng, default_departure, day_type, group_name, group_icon,"
+                    " created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    (code, place_label, lat, lng, default_departure, day_type, group_name, group_icon,
+                     now.isoformat(), expires_at.isoformat()))
                 return code
             except sqlite3.IntegrityError:
                 continue  # 코드가 겹치면 다시
@@ -92,15 +115,15 @@ def create_room(place_label: str, lat: float, lng: float, default_departure: str
 
 
 def add_member(code: str, nickname: str, arrival: str, prep_minutes: int, now: datetime,
-               is_host: bool = False) -> dict:
+               is_host: bool = False, avatar: str = "") -> dict:
     """멤버 추가. 반환: {"memberId", "token"} (토큰은 이때 한 번만 알려 준다)."""
     member_id, token = uuid.uuid4().hex[:12], secrets.token_urlsafe(24)
     with closing(_connect()) as conn, conn:
         code = _require_room(conn, code, now)["code"]  # 소문자로 입력해도 같은 방
         conn.execute(
-            "INSERT INTO members (id, room_code, nickname, arrival, departure, prep_minutes, token, joined_at)"
-            " VALUES (?, ?, ?, ?, NULL, ?, ?, ?)",
-            (member_id, code, nickname, arrival, prep_minutes, token, now.isoformat()))
+            "INSERT INTO members (id, room_code, nickname, avatar, arrival, departure, prep_minutes, token, joined_at)"
+            " VALUES (?, ?, ?, ?, ?, NULL, ?, ?, ?)",
+            (member_id, code, nickname, avatar, arrival, prep_minutes, token, now.isoformat()))
         if is_host:
             conn.execute("UPDATE rooms SET host_member_id = ? WHERE code = ?", (member_id, code))
     return {"memberId": member_id, "token": token}
@@ -111,11 +134,14 @@ def get_room(code: str, now: datetime) -> dict:
     with closing(_connect()) as conn, conn:
         room = _require_room(conn, code, now)
         rows = conn.execute(
-            "SELECT id, nickname, arrival, departure, prep_minutes, joined_at, left_at FROM members"
+            "SELECT id, nickname, avatar, arrival, departure, prep_minutes, joined_at, left_at, departed_at, arrived_at"
+            " FROM members"
             " WHERE room_code = ? ORDER BY joined_at, rowid", (room["code"],)).fetchall()
     return {
         "code": room["code"],
         "placeLabel": room["place_label"],
+        "groupName": room["group_name"],
+        "groupIcon": room["group_icon"],
         "lat": room["lat"],
         "lng": room["lng"],
         "defaultDeparture": room["default_departure"],
@@ -124,31 +150,70 @@ def get_room(code: str, now: datetime) -> dict:
         "createdAt": room["created_at"],
         "expiresAt": room["expires_at"],
         "members": [{
-            "id": r["id"], "nickname": r["nickname"], "arrival": r["arrival"], "departure": r["departure"],
+            "id": r["id"], "nickname": r["nickname"], "avatar": r["avatar"], "arrival": r["arrival"],
+            "departure": r["departure"],
             "prepMinutes": r["prep_minutes"], "joinedAt": r["joined_at"], "left": r["left_at"] is not None,
+            "departed": r["departed_at"] is not None, "arrived": r["arrived_at"] is not None,
         } for r in rows],
     }
 
 
 UPDATABLE = {"nickname": "nickname", "arrival": "arrival", "departure": "departure", "prepMinutes": "prep_minutes",
-             "left": "left_at"}
+             "left": "left_at", "avatar": "avatar", "departed": "departed_at", "arrived": "arrived_at"}
 
 
 def update_member(code: str, member_id: str, token: str, changes: dict, now: datetime) -> None:
     """본인 정보 수정. changes 키: nickname, arrival, departure(None이면 방 기본값으로), prepMinutes,
     left(True: 나 먼저 갈게 / False: 다시 있을래). 토큰이 틀리거나 다른 방 멤버면 NotYourMember."""
-    if "left" in changes:
-        changes = {**changes, "left": now.isoformat() if changes["left"] else None}
+    # 켜고 끄는 표시(먼저 감·출발·도착)는 True면 지금 시각, False면 지우기
+    changes = {k: (now.isoformat() if v else None) if k in ("left", "departed", "arrived") else v
+               for k, v in changes.items()}
     unknown = set(changes) - set(UPDATABLE)
     if unknown:
         raise ValueError(f"바꿀 수 없는 항목: {sorted(unknown)}")
     with closing(_connect()) as conn, conn:
         code = _require_room(conn, code, now)["code"]
-        row = conn.execute("SELECT token FROM members WHERE id = ? AND room_code = ?", (member_id, code)).fetchone()
-        if row is None or not hmac.compare_digest(row["token"], token or ""):
-            raise NotYourMember(member_id)
+        _check_member(conn, code, member_id, token)
         for key, value in changes.items():
             conn.execute(f"UPDATE members SET {UPDATABLE[key]} = ? WHERE id = ?", (value, member_id))
+
+
+ROOM_UPDATABLE = {"groupName": "group_name", "groupIcon": "group_icon"}
+
+
+def update_room(code: str, member_id: str, token: str, changes: dict, now: datetime) -> None:
+    """그룹 이름·사진 수정. 방장(토큰 확인)만 된다. 다른 멤버면 NotHost, 토큰이 틀리면 NotYourMember."""
+    unknown = set(changes) - set(ROOM_UPDATABLE)
+    if unknown:
+        raise ValueError(f"바꿀 수 없는 항목: {sorted(unknown)}")
+    with closing(_connect()) as conn, conn:
+        room = _require_room(conn, code, now)
+        _check_member(conn, room["code"], member_id, token)
+        if room["host_member_id"] != member_id:
+            raise NotHost(member_id)
+        for key, value in changes.items():
+            conn.execute(f"UPDATE rooms SET {ROOM_UPDATABLE[key]} = ? WHERE code = ?", (value, room["code"]))
+
+
+def delete_by_member(code: str, member_id: str, token: str, now: datetime) -> str:
+    """'삭제하기': 방장이면 방 전체를 지우고 "room", 다른 멤버면 그 멤버만 방에서 빼고 "member"를 돌려준다."""
+    with closing(_connect()) as conn, conn:
+        room = _require_room(conn, code, now)
+        _check_member(conn, room["code"], member_id, token)
+        if room["host_member_id"] == member_id:
+            conn.execute("DELETE FROM members WHERE room_code = ?", (room["code"],))
+            conn.execute("DELETE FROM rooms WHERE code = ?", (room["code"],))
+            return "room"
+        conn.execute("DELETE FROM members WHERE id = ?", (member_id,))
+        return "member"
+
+
+def _check_member(conn: sqlite3.Connection, code: str, member_id: str, token: str) -> None:
+    """이 방의 멤버이고 토큰이 맞는지. 아니면 NotYourMember."""
+    row = conn.execute("SELECT token FROM members WHERE id = ? AND room_code = ?", (member_id, code)).fetchone()
+    # 바이트로 비교: 문자열끼리 비교하면 한글 같은 글자가 섞인 토큰에서 TypeError(500)가 난다
+    if row is None or not hmac.compare_digest(row["token"].encode(), (token or "").encode()):
+        raise NotYourMember(member_id)
 
 
 def _require_room(conn: sqlite3.Connection, code: str, now: datetime) -> sqlite3.Row:

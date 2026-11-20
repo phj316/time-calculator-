@@ -1,22 +1,66 @@
 <!DOCTYPE html>
-<!-- 진입 화면 (메인) - 귀여운 버전 -->
+<!-- 로그인 뒤 메인: 아래 탭 3개 (🚩 새 그룹 / 🏠 내 그룹 대시보드 / 👥 내 그룹 목록) -->
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111A2E">
+  <script>/* 저장된 화면 모드(다크/화이트)를 그리기 전에 적용 */try{if(localStorage.getItem('makcha-theme')==='light'){document.documentElement.dataset.theme='light';document.querySelector('meta[name="theme-color"]').content='#F3F5FA';}}catch(e){}</script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=20261120i">
   <title>막차시계</title>
 </head>
-<body>
-  <main class="wrap">
-    <header class="hero">
-      <svg class="hero-art" viewBox="0 0 260 220" role="img" aria-label="달빛 아래 웃고 있는 지하철 캐릭터">
-        <!-- 달 -->
+<body class="has-tabbar">
+  <main class="wrap dash-wrap">
+    <!-- 위: 👤 내 프로필 · ‹ 그룹명 · 인원 › · ⚙️ 설정 -->
+    <header class="dash-top">
+      <a class="icon-btn" id="me-btn" href="login.html" aria-label="내 프로필"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+      <div class="dash-group">
+        <button type="button" class="group-nav" id="prev-group" aria-label="이전 그룹" hidden>‹</button>
+        <a class="dash-group-name" id="group-name"></a>
+        <span class="dash-count" id="group-count" hidden></span>
+        <button type="button" class="group-nav" id="next-group" aria-label="다음 그룹" hidden>›</button>
+      </div>
+      <button type="button" class="icon-btn" id="settings-btn" aria-label="설정"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    </header>
+
+    <!-- 🏠 대시보드 -->
+    <section class="tab-panel" id="tab-home" aria-label="홈">
+      <div id="dash" hidden>
+        <div class="dash-hero">
+          <div class="dash-hero-row">
+            <small class="dash-time-label" id="my-time-label">일어나야 할 시간</small>
+            <div class="dash-time" id="my-time">--:--</div>
+          </div>
+          <div class="dash-track" aria-hidden="true">
+            <div class="dash-train" id="dash-train">
+              <!-- 결과 화면(result.html)의 달리는 기차 캐릭터와 같은 그림 -->
+              <svg viewBox="0 0 60 32" width="60" height="32">
+                <rect x="2" y="5" width="52" height="21" rx="9" fill="#3D6CE0"/>
+                <rect x="8" y="9" width="8" height="7" rx="2" fill="#FFF3C4"/>
+                <rect x="20" y="9" width="8" height="7" rx="2" fill="#FFF3C4"/>
+                <rect x="32" y="9" width="8" height="7" rx="2" fill="#FFF3C4"/>
+                <rect x="43" y="8" width="9" height="10" rx="3" fill="#FFF3C4"/>
+                <circle cx="48.5" cy="12" r="1.6" fill="#1F2A44"/>
+                <ellipse cx="46" cy="15.5" rx="1.8" ry="1.1" fill="#FFB6C6"/>
+                <rect x="2" y="19" width="52" height="2.5" fill="#1E3A8A"/>
+                <circle cx="55" cy="22" r="2" fill="#FFD45C"/>
+                <circle cx="14" cy="27" r="3.5" fill="#0A1120" stroke="#8FB0FF" stroke-width="1.5"/>
+                <circle cx="42" cy="27" r="3.5" fill="#0A1120" stroke="#8FB0FF" stroke-width="1.5"/>
+              </svg>
+            </div>
+            <svg class="dash-home" viewBox="0 0 32 32"><path d="M4 15 16 5l12 10v13H4z" fill="#FFD45C"/><rect x="13" y="19" width="6" height="9" rx="1.5" fill="#1F2A44"/></svg>
+            <div class="dash-rail"></div>
+          </div>
+        </div>
+        <ul class="dash-members" id="members"></ul>
+      </div>
+      <div class="dash-empty" id="dash-empty" hidden>
+        <svg class="hero-art" viewBox="0 0 260 220" role="img" aria-label="달빛 아래 웃고 있는 지하철 캐릭터">
+        <!-- 달 (두 번째 원을 바탕색으로 덮어 초승달 모양. 화이트 모드에서도 바탕색을 따라감) -->
         <circle cx="214" cy="38" r="24" fill="#FFD45C"/>
-        <circle cx="226" cy="28" r="21" fill="#111A2E"/>
+        <circle cx="226" cy="28" r="21" style="fill: var(--bg)"/>
         <!-- 별 -->
         <path class="twinkle" d="M40 26 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#FFD45C"/>
         <path class="twinkle d2" d="M74 64 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="#FFD45C"/>
@@ -50,22 +94,64 @@
           <rect x="152" y="182" width="24" height="12" rx="6" fill="#0A1120"/>
         </g>
       </svg>
-      <div class="brand big">막차<span>시계</span></div>
-      <p class="desc">막차 시간을 거꾸로 계산해서<br>언제 일어나야 하는지 알려줄게!</p>
-    </header>
-    <a class="btn primary" href="input.html">시작하기</a>
-    <!-- 같이 보기: 술자리 일행이 한 방에서 각자 일어날 시각 확인 -->
-    <div class="home-room">
-      <!-- 이 폰으로 들어가 있는 방 (브라우저를 껐다 켜도 바로 돌아가기) -->
+        <!-- 진행 중인 그룹이 없을 때: 홈에서 바로 그룹 만들기 + 초대 코드 -->
+        <div class="home-room">
+          <a class="btn primary" href="room-new.html">그룹 만들기</a>
+          <form class="card room-code-form" id="home-code-form" autocomplete="off">
+            <label class="card-title room-step" for="home-code-input" style="padding: 0">초대 코드</label>
+            <div class="code-input-wrap">
+              <input id="home-code-input" class="code-input" type="text" maxlength="6" placeholder="K7Q2MD" autocapitalize="characters">
+              <button class="code-go" type="submit" id="home-code-go" aria-label="들어가기" disabled>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+      <p class="hint error dash-error" id="dash-error" role="alert"></p>
+    </section>
+
+    <!-- 🗺 지도: 진행 중인 그룹의 노선도 (map-view.js) -->
+    <section class="tab-panel" id="tab-new" aria-label="지도" hidden>
+      <div class="map-scroll">
+        <div class="route-map" id="route-map" hidden></div>
+      </div>
+      <p class="map-empty" id="map-empty" hidden>진행 중인 그룹이 없어</p>
+    </section>
+
+    <!-- 👥 내 그룹 목록 (⋯ 메뉴: 방 수정하기 / 삭제하기) -->
+    <section class="tab-panel" id="tab-groups" aria-label="내 그룹" hidden>
       <div class="card my-rooms" id="my-rooms" hidden>
-        <div class="card-title room-step">참여 중인 방</div>
+        <div class="card-title room-step">진행 중</div>
         <ul class="my-room-list" id="my-room-list"></ul>
       </div>
-      <a class="btn line" href="room-new.html">🍻 친구들이랑 같이 보기</a>
-      <a class="room-join-link" href="room.html">초대 코드가 있어? 방 들어가기 →</a>
-    </div>
-    <script src="room-common.js"></script>
-    <script>renderMyRooms($('my-rooms'), $('my-room-list'));</script>
+      <div class="card my-rooms ended-rooms" id="ended-rooms" hidden>
+        <div class="card-title room-step">종료된 그룹</div>
+        <ul class="my-room-list" id="ended-room-list"></ul>
+      </div>
+    </section>
   </main>
+
+  <!-- 👥 탭에서만: 오른쪽 아래 동그란 + (그룹 만들기) -->
+  <a class="fab" id="fab-new" href="room-new.html" aria-label="그룹 만들기" title="그룹 만들기" hidden>
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+  </a>
+
+  <!-- 아래 탭 -->
+  <nav class="tabbar" aria-label="메뉴">
+    <button type="button" class="tab" data-tab="new" aria-label="지도">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>
+    </button>
+    <button type="button" class="tab" data-tab="home" aria-label="홈">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg>
+    </button>
+    <button type="button" class="tab" data-tab="groups" aria-label="내 그룹">
+      <svg width="28" height="26" viewBox="0 0 26 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="8" r="3"/><circle cx="13" cy="7" r="3.2"/><circle cx="19" cy="8" r="3"/><path d="M2 19c.6-3 2.5-5 5-5M24 19c-.6-3-2.5-5-5-5M7.5 20c.8-3.5 3-5.5 5.5-5.5s4.7 2 5.5 5.5"/></svg>
+    </button>
+  </nav>
+
+  <script src="room-common.js?v=20261120i"></script>
+  <script src="map-view.js?v=20261120i"></script>
+  <script src="dashboard.js?v=20261120i"></script>
 </body>
 </html>

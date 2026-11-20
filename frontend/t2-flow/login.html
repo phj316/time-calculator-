@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<!-- 로그인: 아이디 + 비밀번호 / 카카오로 시작하기. 카카오에서 돌아오면 주소 # 뒤의 토큰을 받아 로그인 -->
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111A2E">
+  <script>/* 저장된 화면 모드(다크/화이트)를 그리기 전에 적용 */try{if(localStorage.getItem('makcha-theme')==='light'){document.documentElement.dataset.theme='light';document.querySelector('meta[name="theme-color"]').content='#F3F5FA';}}catch(e){}</script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+  <link rel="stylesheet" href="style.css?v=20261120i">
+  <title>막차시계 - 로그인</title>
+</head>
+<body>
+  <main class="wrap">
+    <div class="topbar">
+      <a class="back" href="start.html" aria-label="뒤로">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+      </a>
+      <div class="brand">막차<span>시계</span></div>
+    </div>
+
+    <div class="title-row">
+      <h1 class="title">로그인</h1>
+    </div>
+
+    <form id="form" autocomplete="on" novalidate>
+      <div class="card auth-card">
+        <label class="field">
+          <span>아이디</span>
+          <input id="login-id" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="아이디">
+        </label>
+        <label class="field">
+          <span>비밀번호</span>
+          <input id="password" name="password" type="password" autocomplete="current-password" maxlength="64" placeholder="비밀번호">
+        </label>
+      </div>
+      <p class="hint error room-error" id="form-error" role="alert"></p>
+      <button class="btn primary" type="submit" id="submit" disabled>로그인</button>
+    </form>
+
+    <div class="auth-or" aria-hidden="true"></div>
+    <a class="btn kakao" href="/api/auth/kakao/start">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3.5C6.75 3.5 2.5 6.86 2.5 11c0 2.65 1.75 4.98 4.38 6.31l-.9 3.32a.4.4 0 0 0 .6.44l3.88-2.57c.5.06 1.01.1 1.54.1 5.25 0 9.5-3.36 9.5-7.5S17.25 3.5 12 3.5z"/></svg>
+      카카오로 시작하기
+    </a>
+    <a class="room-join-link" href="signup.html">회원가입 →</a>
+  </main>
+
+  <script src="room-common.js?v=20261120i"></script>
+  <script>
+    const update = () => { $('submit').disabled = !($('login-id').value.trim() && $('password').value); };
+    $('login-id').addEventListener('input', update);
+    $('password').addEventListener('input', update);
+
+    // 카카오 로그인에서 돌아온 경우: #kakao_token=...&new=1
+    (async () => {
+      const hash = new URLSearchParams(location.hash.slice(1));
+      const token = hash.get('kakao_token');
+      if (token) {
+        history.replaceState(null, '', location.pathname);   // 주소창에서 토큰 지우기
+        saveAuth(token, null);
+        const user = await refreshMe();
+        if (user) {
+          // 처음 카카오로 들어온 사람은 집 근처 역·사진을 채우러 내 프로필로
+          location.replace(hash.get('new') === '1' ? 'signup.html?mode=edit&welcome=1' : 'index.html');
+          return;
+        }
+        $('form-error').textContent = '카카오 로그인을 마치지 못했어. 다시 해 줘';
+      }
+      const KAKAO_ERRORS = {
+        kakao_not_ready: '카카오 로그인이 아직 설정되지 않았어. 아이디로 로그인해 줘',
+        kakao_cancel: '카카오 로그인을 취소했어',
+        kakao_failed: '카카오 로그인에 실패했어. 다시 해 줘',
+      };
+      const err = new URLSearchParams(location.search).get('error');
+      if (KAKAO_ERRORS[err]) $('form-error').textContent = KAKAO_ERRORS[err];
+    })();
+
+    $('form').addEventListener('submit', async e => {
+      e.preventDefault();
+      if ($('submit').disabled) return;
+      $('submit').disabled = true;
+      $('submit').textContent = '로그인하는 중…';
+      $('form-error').textContent = '';
+      try {
+        const res = await api('/api/auth/login', { method: 'POST',
+          body: { loginId: $('login-id').value.trim(), password: $('password').value } });
+        saveAuth(res.token, res.user);
+        location.replace('index.html');
+      } catch (err) {
+        $('form-error').textContent = errorMessage(err, '로그인하지 못했어. 다시 해 줘');
+        $('password').value = '';
+        $('password').focus();
+        $('submit').textContent = '로그인';
+        update();
+      }
+    });
+  </script>
+</body>
+</html>

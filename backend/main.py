@@ -30,16 +30,17 @@ from contextlib import asynccontextmanager
 from datetime import datetime
 from pathlib import Path
 
-from fastapi import FastAPI, Header, HTTPException, Query
+from fastapi import FastAPI, Header, HTTPException, Query, Request
 from fastapi.responses import RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+import auth_service
 import plan_b_service
 import route_service
 import team_service
 from data import kakao_client, station_repo, team_repo, timetable_repo
-from data.env import load_env
+from data.env import get_key, load_env
 from logic.calendar_ics import UTC_PATTERN, build_ics
 from logic.reverse_calc import find_last_train_chain, reverse_calc
 from logic.status_judge import judge_status
@@ -61,6 +62,16 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="막차연산알림", lifespan=lifespan)
+
+
+@app.middleware("http")
+async def no_stale_frontend(request: Request, call_next):
+    """화면 파일(html·js·css)은 브라우저가 저장해 둔 것을 쓰기 전에 매번 새 버전이 있는지 확인하게 한다.
+    없으면 파일을 고쳐도 브라우저가 예전 화면을 계속 보여 준다 (바뀌지 않았으면 304로 빠르게 끝남)."""
+    response = await call_next(request)
+    if not request.url.path.startswith("/api/"):
+        response.headers.setdefault("Cache-Control", "no-cache")
+    return response
 
 
 # useDummy=true 일 때 쓰는 더미 구간·시간표 (홍대입구→대화, week-05 ④ walking skeleton 값)
@@ -333,12 +344,17 @@ class RoomCreateRequest(BaseModel):
     lng: float = Field(ge=124, le=132)
     placeLabel: str = Field(default="술자리", max_length=60)
     dayType: str | None = Field(default=None, pattern="^(WEEKDAY|SATURDAY|HOLIDAY)$")  # 없으면 오늘 기준 자동
+    groupName: str = Field(default="", max_length=40)  # 그룹 이름 (비워도 됨, 20자 제한은 team_service에서)
+    # 그룹 사진·방장 프로필 사진: 기본 그림 id(moon|subway|bus|clock) 또는 직접 넣은 사진 data URL (검사는 team_service)
+    groupIcon: str = Field(default="moon", max_length=200_000)
+    avatar: str = Field(default="", max_length=200_000)
 
 
 class RoomJoinRequest(BaseModel):
     nickname: str = Field(max_length=40)
     arrival: str
     prepMinutes: int = Field(default=5, ge=0, le=60)
+    avatar: str = Field(default="", max_length=200_000)  # 프로필 사진 (비면 닉네임 첫 글자)
 
 
 class MemberUpdateRequest(BaseModel):
@@ -348,6 +364,15 @@ class MemberUpdateRequest(BaseModel):
     useDefaultDeparture: bool = False  # true면 방 기본 출발역으로 되돌리기
     prepMinutes: int | None = Field(default=None, ge=0, le=60)
     left: bool | None = None           # true: 나 먼저 갈게 / false: 다시 있을래
+    avatar: str | None = Field(default=None, max_length=200_000)  # 프로필 사진 ('': 닉네임 첫 글자로)
+    departed: bool | None = None       # true: 홈 [출발] (가는 중) / false: 출발 취소 (도착도 같이 취소)
+    arrived: bool | None = None        # true: 홈 [도착] (출발도 같이) / false: 도착 취소
+
+
+class RoomUpdateRequest(BaseModel):
+    memberId: str                      # 방장 멤버 id (토큰은 X-Member-Token 헤더)
+    groupName: str | None = Field(default=None, max_length=40)
+    groupIcon: str | None = Field(default=None, max_length=200_000)
 
 
 def _room_error(e: Exception):
@@ -355,6 +380,8 @@ def _room_error(e: Exception):
         return HTTPException(status_code=404, detail={"code": "ROOM_NOT_FOUND", "message": "방이 없거나 끝났습니다"})
     if isinstance(e, team_repo.NotYourMember):
         return HTTPException(status_code=403, detail={"code": "NOT_YOUR_MEMBER", "message": "본인 정보만 바꿀 수 있습니다"})
+    if isinstance(e, team_repo.NotHost):
+        return HTTPException(status_code=403, detail={"code": "NOT_HOST", "message": "그룹 정보는 방장만 바꿀 수 있습니다"})
     if isinstance(e, team_service.InvalidInput):
         return HTTPException(status_code=422, detail={"code": e.code, "message": str(e)})
     raise e
@@ -367,7 +394,8 @@ def create_room(req: RoomCreateRequest):
     day_type = req.dayType or timetable_repo.day_type_for(now)["dayType"]
     try:
         return team_service.create_room(req.nickname, req.arrival, req.prepMinutes, req.lat, req.lng,
-                                        req.placeLabel, day_type, now)
+                                        req.placeLabel, day_type, now,
+                                        group_name=req.groupName, group_icon=req.groupIcon, avatar=req.avatar)
     except (team_repo.RoomNotFound, team_service.InvalidInput) as e:
         raise _room_error(e)
 
@@ -386,7 +414,8 @@ def get_room(code: str, now: str | None = Query(default=None, pattern=r"^\d{2}:\
 @app.post("/api/rooms/{code}/members")
 def join_room(code: str, req: RoomJoinRequest):
     try:
-        return team_service.join_room(code, req.nickname, req.arrival, req.prepMinutes, datetime.now())
+        return team_service.join_room(code, req.nickname, req.arrival, req.prepMinutes, datetime.now(),
+                                      avatar=req.avatar)
     except (team_repo.RoomNotFound, team_service.InvalidInput) as e:
         raise _room_error(e)
 
@@ -397,7 +426,8 @@ def update_member(code: str, member_id: str, req: MemberUpdateRequest,
     """본인 정보 수정 (들어올 때 받은 토큰이 있어야 함). 출발역은 바꾸거나 방 기본값으로 되돌릴 수 있다."""
     changes = {k: v for k, v in {"nickname": req.nickname, "arrival": req.arrival,
                                  "prepMinutes": req.prepMinutes, "departure": req.departure,
-                                 "left": req.left}.items()
+                                 "left": req.left, "avatar": req.avatar,
+                                 "departed": req.departed, "arrived": req.arrived}.items()
                if v is not None}
     if req.useDefaultDeparture:
         changes["departure"] = None
@@ -410,10 +440,123 @@ def update_member(code: str, member_id: str, req: MemberUpdateRequest,
     return {"ok": True}
 
 
+@app.patch("/api/rooms/{code}")
+def update_room(code: str, req: RoomUpdateRequest, x_member_token: str = Header(default="")):
+    """그룹 이름·사진 바꾸기 (방장만, 방장 토큰 필요)."""
+    try:
+        team_service.update_room(code, req.memberId, x_member_token, req.groupName, req.groupIcon, datetime.now())
+    except (team_repo.RoomNotFound, team_repo.NotYourMember, team_repo.NotHost, team_service.InvalidInput) as e:
+        raise _room_error(e)
+    return {"ok": True}
+
+
+@app.delete("/api/rooms/{code}/members/{member_id}")
+def delete_by_member(code: str, member_id: str, x_member_token: str = Header(default="")):
+    """첫 화면 '삭제하기': 방장이면 방 전체 삭제, 멤버면 방에서 나가기 (본인 토큰 필요)."""
+    try:
+        return team_service.delete_by_member(code, member_id, x_member_token, datetime.now())
+    except (team_repo.RoomNotFound, team_repo.NotYourMember) as e:
+        raise _room_error(e)
+
+
+# ---------------------------------------------------------------- 로그인·회원가입 (auth_service.py)
+# 로그인 토큰은 "Authorization: Bearer <토큰>" 헤더로 받는다. 로그인 안 해도 그룹 기능은 그대로 쓸 수 있다.
+
+class SignupRequest(BaseModel):
+    loginId: str = Field(max_length=40)
+    password: str = Field(max_length=128)
+    nickname: str = Field(max_length=40)
+    avatar: str = Field(default="", max_length=200_000)   # 기본 그림 id 또는 사진 data URL
+    homeStation: str = Field(default="", max_length=40)   # 집 근처 역 (비워도 됨)
+
+
+class LoginRequest(BaseModel):
+    loginId: str = Field(max_length=40)
+    password: str = Field(max_length=128)
+
+
+class ProfileUpdateRequest(BaseModel):
+    nickname: str | None = Field(default=None, max_length=40)
+    avatar: str | None = Field(default=None, max_length=200_000)
+    homeStation: str | None = Field(default=None, max_length=40)
+
+
+def _bearer(authorization: str) -> str:
+    return authorization[7:].strip() if authorization.lower().startswith("bearer ") else ""
+
+
+def _auth_error(e: auth_service.AuthError) -> HTTPException:
+    return HTTPException(status_code=e.status, detail={"code": e.code, "message": str(e)})
+
+
+@app.post("/api/auth/signup")
+def signup(req: SignupRequest):
+    try:
+        return auth_service.signup(req.loginId, req.password, req.nickname, req.avatar, req.homeStation, datetime.now())
+    except auth_service.AuthError as e:
+        raise _auth_error(e)
+
+
+@app.post("/api/auth/login")
+def login(req: LoginRequest):
+    try:
+        return auth_service.login(req.loginId, req.password, datetime.now())
+    except auth_service.AuthError as e:
+        raise _auth_error(e)
+
+
+@app.get("/api/auth/me")
+def auth_me(authorization: str = Header(default="")):
+    try:
+        return auth_service.me(_bearer(authorization), datetime.now())
+    except auth_service.AuthError as e:
+        raise _auth_error(e)
+
+
+@app.patch("/api/auth/me")
+def update_profile(req: ProfileUpdateRequest, authorization: str = Header(default="")):
+    changes = {k: v for k, v in req.model_dump().items() if v is not None}
+    try:
+        return auth_service.update_profile(_bearer(authorization), changes, datetime.now())
+    except auth_service.AuthError as e:
+        raise _auth_error(e)
+
+
+@app.post("/api/auth/logout")
+def logout(authorization: str = Header(default="")):
+    auth_service.logout(_bearer(authorization))
+    return {"ok": True}
+
+
+def _kakao_redirect_uri(request: Request) -> str:
+    """카카오 콘솔에 등록한 Redirect URI와 글자 하나까지 같아야 한다. .env의 KAKAO_REDIRECT_URI가 있으면 그 값."""
+    return get_key("KAKAO_REDIRECT_URI") or str(request.base_url) + "api/auth/kakao/callback"
+
+
+@app.get("/api/auth/kakao/start", include_in_schema=False)
+def kakao_start(request: Request):
+    """카카오 로그인 화면으로 보내기."""
+    if not auth_service.kakao_ready():
+        return RedirectResponse("/t2-flow/login.html?error=kakao_not_ready")
+    return RedirectResponse(auth_service.kakao_start(_kakao_redirect_uri(request), datetime.now()))
+
+
+@app.get("/api/auth/kakao/callback", include_in_schema=False)
+def kakao_callback(request: Request, code: str = "", state: str = "", error: str = ""):
+    """카카오에서 돌아오는 곳. 로그인 토큰은 주소의 # 뒤에 붙여 화면에 넘긴다 (# 뒤는 서버로 다시 보내지지 않음)."""
+    if error or not code:
+        return RedirectResponse("/t2-flow/login.html?error=kakao_cancel")
+    try:
+        res = auth_service.kakao_finish(code, state, _kakao_redirect_uri(request), datetime.now())
+    except auth_service.AuthError:
+        return RedirectResponse("/t2-flow/login.html?error=kakao_failed")
+    return RedirectResponse(f"/t2-flow/login.html#kakao_token={res['token']}&new={int(res['isNew'])}")
+
+
 # 첫 화면은 t2 화면 (팀 결정: 시연은 t2로 함)
 @app.get("/", include_in_schema=False)
 def root():
-    return RedirectResponse("/t2-flow/")
+    return RedirectResponse("/t2-flow/start.html")  # 앱 첫 화면 (스플래시 → 로그인/회원가입)
 
 
 # API 라우트 뒤에 마운트해야 /api/* 가 가려지지 않는다

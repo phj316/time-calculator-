@@ -5,10 +5,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111A2E">
+  <script>/* 저장된 화면 모드(다크/화이트)를 그리기 전에 적용 */try{if(localStorage.getItem('makcha-theme')==='light'){document.documentElement.dataset.theme='light';document.querySelector('meta[name="theme-color"]').content='#F3F5FA';}}catch(e){}</script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
-  <link rel="stylesheet" href="style.css">
-  <title>막차시계 - 같이 보기 방 만들기</title>
+  <link rel="stylesheet" href="style.css?v=20261120i">
+  <title>막차시계 - 그룹 만들기</title>
 </head>
 <body>
   <main class="wrap">
@@ -20,23 +21,34 @@
     </div>
 
     <div class="title-row">
-      <h1 class="title">같이 보기<br>방 만들기</h1>
+      <h1 class="title">그룹<br>만들기</h1>
     </div>
     <p class="help room-help">술자리 장소를 정하면 가장 가까운 역이 모두의 출발역이 돼. 친구들은 코드로 들어와서 도착역만 넣으면 끝!</p>
 
     <form id="form" autocomplete="off">
-      <!-- 술자리 장소 -->
-      <div class="card locate">
-        <div class="card-title room-step">1. 술자리 장소</div>
-        <div class="locate-actions">
-          <button type="button" class="chip" id="locate-me" hidden>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
-            지금 내 위치로
-          </button>
+      <!-- 그룹 사진·이름 (방장만 정함): 왼쪽 동그란 사진(✏️로 바꾸기), 오른쪽 이름 -->
+      <div class="card room-group-card">
+        <div class="profile-row">
+          <div id="group-avatar"></div>
+          <label class="field">
+            <span>그룹 이름</span>
+            <input id="group-name" type="text" maxlength="20" placeholder="예: 금요일 동기 모임">
+          </label>
         </div>
+        <div id="group-avatar-panel" hidden></div>
+      </div>
+
+      <!-- 술자리 장소: 장소 이름 칸 + 오른쪽 📍(지금 내 위치) 버튼 -->
+      <div class="card locate">
+        <div class="card-title room-step">술자리 장소</div>
         <div class="place-box" id="place-box">
-          <label class="sr-only" for="place">술자리 장소 검색</label>
-          <input id="place" type="text" placeholder="장소 이름 (예: 홍대 삼거리포차)">
+          <label class="sr-only" for="place">술자리 장소 이름</label>
+          <div class="place-row">
+            <input id="place" type="text" placeholder="장소 이름 (예: 홍대 삼거리포차)">
+            <button type="button" class="locate-btn" id="locate-me" hidden aria-label="지금 내 위치로" title="지금 내 위치로">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+            </button>
+          </div>
           <ul class="place-list" id="place-list" hidden></ul>
         </div>
         <p class="hint locate-hint" id="place-hint" aria-live="polite"></p>
@@ -46,15 +58,19 @@
         </div>
       </div>
 
-      <!-- 방장 정보 -->
+      <!-- 방장 프로필: 왼쪽 동그란 사진(✏️로 바꾸기), 오른쪽 닉네임 -->
       <div class="card room-me">
-        <div class="card-title room-step">2. 나</div>
-        <label class="field">
-          <span>닉네임</span>
-          <input id="nickname" type="text" maxlength="12" placeholder="예: 민석">
-        </label>
+        <div class="card-title room-step">내 프로필</div>
+        <div class="profile-row">
+          <div id="my-avatar"></div>
+          <label class="field">
+            <span>닉네임</span>
+            <input id="nickname" type="text" maxlength="12" placeholder="예: 민석">
+          </label>
+        </div>
+        <div id="my-avatar-panel" hidden></div>
         <div class="field station-field">
-          <label for="arrival">내 도착역</label>
+          <label for="arrival">목적지</label>
           <input id="arrival" type="text" placeholder="예: 대화">
           <ul class="suggest" id="arrival-list" hidden></ul>
           <p class="hint" id="arrival-hint" aria-live="polite"></p>
@@ -76,16 +92,24 @@
     </form>
   </main>
 
-  <script src="room-common.js"></script>
+  <script src="room-common.js?v=20261120i"></script>
   <script>
     let place = null;      // {lat, lng, label}
     let prep = 5;
     const arrival = stationField($('arrival'), $('arrival-list'), $('arrival-hint'), update);
 
+    // 그룹 사진 (기본: 달) · 내 프로필 사진 (기본: 닉네임 첫 글자). ✏️ 누르면 기본 그림 4개 / 사진 넣기
+    const groupPic = avatarPicker($('group-avatar'), $('group-avatar-panel'), {
+      initial: DEFAULT_GROUP_ICON, label: '그룹 사진', fallback: () => $('group-name').value });
+    const myPic = avatarPicker($('my-avatar'), $('my-avatar-panel'), {
+      initial: '', label: '내 프로필 사진', fallback: () => $('nickname').value || '나' });
+
     function update() {
       $('create').disabled = !(place && arrival.selected && $('nickname').value.trim());
     }
-    $('nickname').addEventListener('input', update);
+    $('nickname').addEventListener('input', () => { update(); myPic.refresh(); });
+    // 로그인했으면 닉네임·사진·집 근처 역(목적지)을 미리 채움
+    fillMyProfile({ nickname: $('nickname'), picker: myPic, arrival });
 
     document.querySelectorAll('.step').forEach(b => b.addEventListener('click', () => {
       prep = Math.min(20, Math.max(0, prep + Number(b.dataset.delta)));
@@ -145,12 +169,10 @@
         const res = await api('/api/rooms', { method: 'POST', body: {
           nickname: $('nickname').value.trim(), arrival: arrival.selected.name, prepMinutes: prep,
           lat: place.lat, lng: place.lng, placeLabel: place.label,
+          groupName: $('group-name').value.trim(), groupIcon: groupPic.value, avatar: myPic.value,
         } });
-        saveMembership(res.code, res.memberId, res.token);
-        const next = new URLSearchParams({ code: res.code });
-        const now = new URLSearchParams(location.search).get('now'); // 시연 모드 그대로 넘김
-        if (now) next.set('now', now);
-        location.href = 'room.html?' + next;
+        saveMembership(res.code, res.memberId, res.token, { isHost: true });
+        openRoomHome(res.code);   // 방을 만들면 바로 홈 대시보드에 그 모임이 뜬다
       } catch (err) {
         $('form-error').textContent = errorMessage(err, '방을 못 만들었어. 서버가 켜져 있는지 확인해 줘');
         $('create').textContent = '방 만들기';
