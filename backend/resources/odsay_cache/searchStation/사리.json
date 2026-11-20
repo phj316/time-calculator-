@@ -1,0 +1,32 @@
+{
+  "result": {
+    "totalCityList": {
+      "includeCity": [
+        {
+          "cityName": "서울",
+          "CID": 1000
+        }
+      ]
+    },
+    "totalCount": 1,
+    "station": [
+      {
+        "stationClass": 2,
+        "stationName": "사리",
+        "stationID": 11113,
+        "x": 126.857179,
+        "y": 37.290913,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "K250",
+        "do": "경기도",
+        "gu": "안산시 상록구",
+        "dong": "사이동",
+        "type": 116,
+        "laneName": "수도권 수인.분당선",
+        "laneCity": "수도권",
+        "ebid": "K250"
+      }
+    ]
+  }
+}

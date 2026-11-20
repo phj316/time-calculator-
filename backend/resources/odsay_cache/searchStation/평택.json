@@ -1,0 +1,49 @@
+{
+  "result": {
+    "totalCityList": {
+      "includeCity": [
+        {
+          "cityName": "서울",
+          "CID": 1000
+        }
+      ]
+    },
+    "totalCount": 2,
+    "station": [
+      {
+        "stationClass": 2,
+        "stationName": "평택",
+        "stationID": 1404,
+        "x": 127.085811,
+        "y": 36.990256,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "P165",
+        "do": "경기도",
+        "gu": "평택시",
+        "dong": "평택동",
+        "type": 1,
+        "laneName": "수도권 1호선",
+        "laneCity": "수도권",
+        "ebid": "P165"
+      },
+      {
+        "stationClass": 2,
+        "stationName": "평택지제",
+        "stationID": 1403,
+        "x": 127.070471,
+        "y": 37.018872,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "P164",
+        "do": "경기도",
+        "gu": "평택시",
+        "dong": "지제동",
+        "type": 1,
+        "laneName": "수도권 1호선",
+        "laneCity": "수도권",
+        "ebid": "P164"
+      }
+    ]
+  }
+}
