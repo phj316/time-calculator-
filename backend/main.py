@@ -21,6 +21,8 @@
 # 알림 받기(캘린더): /api/alarm.ics 가 일어날 시각 일정 + 알림(10분 전, 정시)이 든 .ics 파일을 내려 준다.
 # 폰 캘린더에 한 번 추가해 두면 화면을 꺼도 그 시각에 알림이 온다. 시각은 화면에서 UTC로 계산해 넘긴다.
 #
+# 가짜 모드(fake_mode.py): backend/.env에 FAKE_MODE=1이면 장소·역·그룹 방 막차를 가짜 데이터로 (API 키 없이 시연)
+#
 # 그룹 방(team_service.py): POST /api/rooms(방 만들기) · GET /api/rooms/{code}(멤버별 결과) ·
 # POST /api/rooms/{code}/members(들어가기) · PATCH /api/rooms/{code}/members/{id}(본인 정보 수정, X-Member-Token)
 # 방은 SQLite(resources/rooms.db)에 저장되고 다음 새벽 04:00에 사라진다.
@@ -28,6 +30,7 @@
 import hashlib
 from contextlib import asynccontextmanager
 from datetime import datetime
+from typing import Literal
 from pathlib import Path
 
 from fastapi import FastAPI, Header, HTTPException, Query
@@ -35,10 +38,11 @@ from fastapi.responses import RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+import fake_mode
 import plan_b_service
 import route_service
 import team_service
-from data import kakao_client, station_repo, team_repo, timetable_repo
+from data import kakao_client, station_repo, subway_map, team_repo, timetable_repo
 from data.env import load_env
 from logic.calendar_ics import UTC_PATTERN, build_ics
 from logic.reverse_calc import find_last_train_chain, reverse_calc
@@ -61,6 +65,16 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="막차연산알림", lifespan=lifespan)
+
+
+# 화면 파일(html·js·css)은 브라우저·앱이 예전 것을 기억해 두지 않고 매번 서버에 바뀌었는지 물어보게 한다.
+# (안 바뀌었으면 304로 짧게 끝나서 느려지지 않음) 고친 화면이 새로고침 한 번에 바로 보이게 하려는 것
+@app.middleware("http")
+async def no_stale_frontend(request, call_next):
+    response = await call_next(request)
+    if not request.url.path.startswith("/api/"):
+        response.headers["Cache-Control"] = "no-cache"
+    return response
 
 
 # useDummy=true 일 때 쓰는 더미 구간·시간표 (홍대입구→대화, week-05 ④ walking skeleton 값)
@@ -124,7 +138,28 @@ class PlanBRequest(BaseModel):
 
 @app.get("/api/stations")
 def search_stations(q: str = ""):
-    return station_repo.search_stations(q)
+    found = station_repo.search_stations(q)
+    # 가짜 모드: 목록에 없는 이름도 친 그대로 고를 수 있게
+    if not found and q.strip() and fake_mode.is_on():
+        return [fake_mode.fake_station(q)]
+    return found
+
+
+@app.get("/api/subway-map")
+def get_subway_map():
+    """노선도 그리기용: 노선마다 이어진 역 쌍 + 역 좌표 (data/subway_map.py)."""
+    return subway_map.subway_map()
+
+
+@app.get("/api/station-coords")
+def station_coords(names: str = ""):
+    """역 이름들(쉼표로 구분) → {역 이름: [위도, 경도]}. 지도에 경로를 그릴 때 씀. 좌표 없는 역은 빠짐."""
+    found = {}
+    for name in dict.fromkeys(n.strip() for n in names.split(",") if n.strip()):
+        coords = station_repo.station_coords(name)
+        if coords:
+            found[name] = list(coords)
+    return found
 
 
 @app.get("/api/default-day-type")
@@ -144,6 +179,8 @@ def search_places(q: str = ""):
     """장소 이름 → 후보 장소와 좌표 (카카오 로컬). 키가 없으면 503 PLACE_NO_KEY."""
     if not q.strip():
         return []
+    if fake_mode.is_on():  # 가짜 모드: 카카오 키 없이 아무 이름이나 가짜 장소로
+        return fake_mode.fake_places(q)
     res = kakao_client.search_places(q.strip())
     if not res["ok"]:
         status = 503 if res["error"] == "NO_KEY" else 502
@@ -332,6 +369,9 @@ class RoomCreateRequest(BaseModel):
     lat: float = Field(ge=33, le=39)
     lng: float = Field(ge=124, le=132)
     placeLabel: str = Field(default="술자리", max_length=60)
+    name: str | None = Field(default=None, max_length=20)  # 모임 이름 (없으면 화면에서 장소 이름을 씀)
+    # 모임 종류 — 화면(room-common.js의 ROOM_KINDS)과 목록을 맞춰야 함
+    kind: str = Field(default="drink", pattern="^(drink|meal|cafe|show|movie|game|sports|etc)$")
     dayType: str | None = Field(default=None, pattern="^(WEEKDAY|SATURDAY|HOLIDAY)$")  # 없으면 오늘 기준 자동
 
 
@@ -348,6 +388,7 @@ class MemberUpdateRequest(BaseModel):
     useDefaultDeparture: bool = False  # true면 방 기본 출발역으로 되돌리기
     prepMinutes: int | None = Field(default=None, ge=0, le=60)
     left: bool | None = None           # true: 나 먼저 갈게 / false: 다시 있을래
+    arrivalCheck: Literal["arrived", "failed", "none"] | None = None  # 집 도착 확인 (none: 지우기)
 
 
 def _room_error(e: Exception):
@@ -367,7 +408,7 @@ def create_room(req: RoomCreateRequest):
     day_type = req.dayType or timetable_repo.day_type_for(now)["dayType"]
     try:
         return team_service.create_room(req.nickname, req.arrival, req.prepMinutes, req.lat, req.lng,
-                                        req.placeLabel, day_type, now)
+                                        req.placeLabel, day_type, now, req.kind, req.name)
     except (team_repo.RoomNotFound, team_service.InvalidInput) as e:
         raise _room_error(e)
 
@@ -401,6 +442,8 @@ def update_member(code: str, member_id: str, req: MemberUpdateRequest,
                if v is not None}
     if req.useDefaultDeparture:
         changes["departure"] = None
+    if req.arrivalCheck is not None:
+        changes["arrivalCheck"] = None if req.arrivalCheck == "none" else req.arrivalCheck
     if not changes:
         raise HTTPException(status_code=422, detail={"code": "NO_CHANGES", "message": "바꿀 내용이 없습니다"})
     try:

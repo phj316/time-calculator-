@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<!-- 회원가입: 이름 / 아이디 / 비밀번호 / 비밀번호 확인 / 약관 동의
+     아직 진짜 회원 서버가 없음 → 칸만 확인하고, 이름만 내 정보(이 폰)에 저장한 뒤 메인으로 넘어감
+     아이디·비밀번호는 어디에도 저장하지 않음 -->
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F5F5F5">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="stylesheet" href="style.css">
+  <title>막차시계 - 회원가입</title>
+</head>
+<body>
+  <main class="wrap">
+    <div class="topbar">
+      <a class="back" href="index.html" aria-label="뒤로">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+      </a>
+      <div class="brand">막차<span>시계</span></div>
+    </div>
+
+    <h1 class="title signup-title">회원가입</h1>
+
+    <form class="signup-form" id="signup-form" novalidate>
+      <label class="signup-field">
+        <span>이름</span>
+        <input id="name" type="text" maxlength="12" placeholder="그룹에서 쓸 이름 (예: 도윤)" autocomplete="nickname">
+        <small class="signup-error" id="name-error" role="alert"></small>
+      </label>
+      <label class="signup-field">
+        <span>아이디</span>
+        <input id="userid" type="text" maxlength="20" placeholder="영문·숫자 4~20자" autocomplete="username" autocapitalize="none" spellcheck="false">
+        <small class="signup-error" id="userid-error" role="alert"></small>
+      </label>
+      <label class="signup-field">
+        <span>비밀번호</span>
+        <input id="pw" type="password" placeholder="8자 이상" autocomplete="new-password">
+        <small class="signup-error" id="pw-error" role="alert"></small>
+      </label>
+      <label class="signup-field">
+        <span>비밀번호 확인</span>
+        <input id="pw2" type="password" placeholder="한 번 더 입력" autocomplete="new-password">
+        <small class="signup-error" id="pw2-error" role="alert"></small>
+      </label>
+
+      <!-- 약관 동의 -->
+      <div class="agree-box">
+        <label class="agree-row agree-all">
+          <input type="checkbox" id="agree-all">
+          <span>모두 동의해요</span>
+        </label>
+        <div class="agree-line"></div>
+        <label class="agree-row">
+          <input type="checkbox" class="agree-one" id="agree-terms">
+          <span>(필수) 이용약관 동의</span>
+          <a href="settings.html?from=signup#terms">보기</a>
+        </label>
+        <label class="agree-row">
+          <input type="checkbox" class="agree-one" id="agree-privacy">
+          <span>(필수) 개인정보 처리방침 동의</span>
+          <a href="settings.html?from=signup#privacy">보기</a>
+        </label>
+        <small class="signup-error" id="agree-error" role="alert"></small>
+      </div>
+
+      <button class="btn primary signup-submit" type="submit">가입하기</button>
+      <p class="signup-login">이미 계정이 있나요? <a href="index.html">로그인</a></p>
+    </form>
+  </main>
+
+  <script src="room-common.js"></script>
+  <script>
+    const ID_RULE = /^[A-Za-z0-9]{4,20}$/;
+    const PW_MIN = 8;
+
+    function setError(id, text) {
+      $(id + '-error').textContent = text;
+      const input = $(id);
+      if (input) input.classList.toggle('invalid', !!text);
+    }
+
+    // 칸마다 확인. 맞으면 '' / 틀리면 안내 문구
+    const checks = {
+      name: () => $('name').value.trim() ? '' : '이름을 넣어 주세요',
+      userid: () => ID_RULE.test($('userid').value.trim()) ? '' : '아이디는 영문·숫자 4~20자로 만들어 주세요',
+      pw: () => $('pw').value.length >= PW_MIN ? '' : '비밀번호는 ' + PW_MIN + '자 이상이어야 해요',
+      pw2: () => $('pw2').value && $('pw2').value === $('pw').value ? '' : '비밀번호가 서로 달라요',
+    };
+    // 칸에서 나갈 때 그 칸 확인 (치는 도중에는 안 혼냄)
+    Object.keys(checks).forEach(id => {
+      $(id).addEventListener('blur', () => { if ($(id).value) setError(id, checks[id]()); });
+      $(id).addEventListener('input', () => { if ($(id + '-error').textContent) setError(id, checks[id]()); });
+    });
+
+    // 약관: '모두 동의'와 하나씩 동의를 서로 맞춤
+    const ones = [...document.querySelectorAll('.agree-one')];
+    $('agree-all').addEventListener('change', () => { ones.forEach(c => { c.checked = $('agree-all').checked; }); setError('agree', ''); });
+    ones.forEach(c => c.addEventListener('change', () => { $('agree-all').checked = ones.every(x => x.checked); setError('agree', ''); }));
+
+    // 이전에 저장한 이름이 있으면 채워 두기
+    const profile = loadProfile();
+    if (profile.name) $('name').value = profile.name;
+
+    $('signup-form').addEventListener('submit', e => {
+      e.preventDefault();
+      let firstBad = null;
+      Object.keys(checks).forEach(id => {
+        const msg = checks[id]();
+        setError(id, msg);
+        if (msg && !firstBad) firstBad = $(id);
+      });
+      if (!ones.every(c => c.checked)) {
+        setError('agree', '필수 약관에 동의해 주세요');
+        if (!firstBad) firstBad = $('agree-all');
+      }
+      if (firstBad) { firstBad.focus(); return; }
+
+      // 진짜 회원 서버가 생기기 전: 이름만 내 정보에 저장 (아이디·비밀번호는 저장 안 함)
+      const p = loadProfile();
+      p.name = $('name').value.trim();
+      saveProfile(p);
+      location.href = 'home.html';
+    });
+  </script>
+</body>
+</html>

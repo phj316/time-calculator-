@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<!-- 설정: 문의하기 / 평가하기 / 앱 링크 공유 / 이 앱에 대하여 / 이용약관 / 개인정보 처리방침
+     글 화면(이 앱에 대하여·약관·방침)은 같은 페이지 안에서 주소 끝 #about, #terms, #privacy 로 바뀜 -->
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F5F5F5">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="stylesheet" href="style.css">
+  <title>막차시계 - 설정</title>
+</head>
+<body>
+  <main class="wrap">
+    <div class="topbar">
+      <a class="back" id="back" href="home.html#main" aria-label="뒤로">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+      </a>
+      <div class="brand" id="page-title">설정</div>
+    </div>
+
+    <!-- ===== 설정 목록 ===== -->
+    <section id="view-list">
+      <h2 class="settings-heading">도움</h2>
+      <ul class="card settings-list">
+        <li><button type="button" class="settings-item" id="contact">문의하기<span class="settings-sub">메일 보내기</span></button></li>
+        <li><button type="button" class="settings-item" id="rate">평가하기<span class="settings-sub">앱스토어</span></button></li>
+        <li><button type="button" class="settings-item" id="share">앱 링크 공유</button></li>
+      </ul>
+
+      <h2 class="settings-heading">정보</h2>
+      <ul class="card settings-list">
+        <li><a class="settings-item" href="#about">이 앱에 대하여</a></li>
+        <li><a class="settings-item" href="#terms">이용약관</a></li>
+        <li><a class="settings-item" href="#privacy">개인정보 처리방침</a></li>
+      </ul>
+
+      <p class="gv-note">막차시계 <span class="app-version"></span></p>
+    </section>
+
+    <!-- ===== 이 앱에 대하여 ===== -->
+    <article class="card settings-doc" id="view-about" hidden>
+      <div class="about-head">
+        <div class="brand big">막차<span>시계</span></div>
+        <p class="about-version">버전 <span class="app-version"></span></p>
+      </div>
+      <p>막차 시간을 거꾸로 계산해서, 술자리에서 <b>언제 일어나야 하는지</b> 알려 주는 앱이에요.</p>
+      <h3>이런 걸 해요</h3>
+      <ul>
+        <li>모임 장소에서 가장 가까운 역을 찾아 모두의 출발역으로 정해요</li>
+        <li>멤버마다 집까지 가는 막차를 찾고, 걷는 시간·준비 시간을 빼서 일어날 시각을 알려 줘요</li>
+        <li>먼저 일어나야 하는 사람부터 보여 줘서 서로 챙길 수 있어요</li>
+        <li>일어날 시각에 맞춰 캘린더 알림을 걸 수 있어요</li>
+      </ul>
+      <h3>데이터 출처</h3>
+      <ul>
+        <li>지하철 경로: ODsay</li>
+        <li>지하철 시간표: 공공데이터포털</li>
+        <li>장소 검색: 카카오 로컬</li>
+      </ul>
+      <p class="doc-note">열차 시각은 실제와 다를 수 있어요. 지연·운행 변경이 있을 수 있으니 여유 있게 일어나 주세요.</p>
+    </article>
+
+    <!-- ===== 이용약관 (시연용 초안) ===== -->
+    <article class="card settings-doc" id="view-terms" hidden>
+      <p class="doc-draft">시연용 초안이에요. 실제 출시 전에 꼭 다시 검토해야 해요.</p>
+      <h3>제1조 (목적)</h3>
+      <p>이 약관은 막차시계(이하 "앱")를 쓰는 데 필요한 기본 규칙을 정해요.</p>
+      <h3>제2조 (서비스 내용)</h3>
+      <p>앱은 지하철 막차 시각과, 그 막차를 타려면 언제 일어나야 하는지를 계산해 알려 줘요. 여러 사람이 그룹 방에서 각자의 시각을 함께 볼 수 있어요.</p>
+      <h3>제3조 (계산 결과의 한계)</h3>
+      <p>계산 결과는 공개된 시간표와 경로 정보를 바탕으로 한 <b>참고용 안내</b>예요. 열차 지연, 운행 변경, 시간표 오류 등으로 실제와 다를 수 있으며, 앱은 막차를 놓쳐서 생긴 손해를 책임지지 않아요.</p>
+      <h3>제4조 (그룹 방)</h3>
+      <p>그룹 방은 초대 코드를 아는 사람이면 누구나 들어올 수 있어요. 코드는 믿을 수 있는 사람에게만 알려 주세요. 방은 다음 날 새벽 4시에 자동으로 사라져요.</p>
+      <h3>제5조 (이용자의 의무)</h3>
+      <p>다른 사람을 불쾌하게 하는 닉네임을 쓰거나, 서비스를 방해하는 행동을 하면 안 돼요.</p>
+      <h3>제6조 (약관 변경)</h3>
+      <p>약관이 바뀌면 앱 안에서 알려 드려요.</p>
+    </article>
+
+    <!-- ===== 개인정보 처리방침 (시연용 초안, 지금 앱이 실제로 다루는 정보 기준) ===== -->
+    <article class="card settings-doc" id="view-privacy" hidden>
+      <p class="doc-draft">시연용 초안이에요. 실제 출시 전에 꼭 다시 검토해야 해요.</p>
+      <h3>1. 모으는 정보</h3>
+      <ul>
+        <li><b>그룹 방에 들어갈 때</b>: 닉네임, 도착역, 출발역(바꾼 경우), 준비 시간</li>
+        <li><b>그룹 방을 만들 때</b>: 모임 장소 이름과 좌표(위도·경도). '지금 내 위치'를 쓰면 그때의 위치가 좌표로 저장돼요</li>
+        <li>회원 계정·전화번호·이메일은 모으지 않아요</li>
+      </ul>
+      <h3>2. 쓰는 곳</h3>
+      <p>막차와 일어날 시각을 계산하고, 같은 방 멤버들에게 서로의 결과를 보여 주는 데만 써요.</p>
+      <h3>3. 보관 기간</h3>
+      <p>그룹 방은 <b>다음 날 새벽 4시에 끝나고</b>, 그 뒤 서버가 방을 정리할 때 방과 그 안의 정보가 <b>자동으로 지워져요.</b></p>
+      <h3>4. 이 폰에만 저장되는 정보</h3>
+      <p>프로필 사진, 이름, 즐겨찾기 역, 참여한 방 목록은 서버로 보내지 않고 이 폰(브라우저)에만 저장돼요. 앱을 지우거나 브라우저 데이터를 지우면 함께 사라져요.</p>
+      <h3>5. 외부 서비스</h3>
+      <ul>
+        <li>장소 검색: 검색어를 카카오 로컬 API로 보내요</li>
+        <li>경로 찾기: 출발역·도착역 이름을 ODsay API로 보내요</li>
+        <li>택시비 어림(플랜 B): 위치 좌표를 카카오모빌리티 API로 보낼 수 있어요</li>
+      </ul>
+      <h3>6. 문의</h3>
+      <p>설정 &gt; 문의하기로 연락해 주세요.</p>
+    </article>
+
+    <!-- 잠깐 떴다 사라지는 안내 -->
+    <p class="toast" id="toast" role="status" hidden></p>
+  </main>
+
+  <script>
+    // ===== 나중에 채워 넣을 값 (비어 있으면 '준비 중' 안내) =====
+    const SUPPORT_EMAIL = '';   // 문의 받을 이메일 (예: 'help@makcha.app')
+    const STORE_URL = '';       // 앱스토어 평가 주소 (출시 후, 예: 'https://apps.apple.com/app/id0000000000?action=write-review')
+    const APP_VERSION = '0.1.0';
+    // 공유할 주소: 지금 열린 서버의 첫 화면 (출시 후에는 앱스토어 주소로 바꾸기)
+    const SHARE_URL = STORE_URL || (location.origin + '/t2-flow/');
+
+    const $ = id => document.getElementById(id);
+    document.querySelectorAll('.app-version').forEach(el => { el.textContent = 'v' + APP_VERSION; });
+
+    let toastTimer = null;
+    function toast(text) {
+      $('toast').textContent = text;
+      $('toast').hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { $('toast').hidden = true; }, 2200);
+    }
+
+    // 문의하기: 메일 앱 열기
+    $('contact').addEventListener('click', () => {
+      if (!SUPPORT_EMAIL) return toast('문의 메일 주소는 아직 준비 중이에요');
+      location.href = 'mailto:' + SUPPORT_EMAIL + '?subject=' + encodeURIComponent('[막차시계 문의] ');
+    });
+
+    // 평가하기: 앱스토어 열기
+    $('rate').addEventListener('click', () => {
+      if (!STORE_URL) return toast('앱스토어에 출시되면 평가할 수 있어요');
+      window.open(STORE_URL, '_blank', 'noopener');
+    });
+
+    // 앱 링크 공유: 폰이면 공유 창, 아니면 링크 복사
+    $('share').addEventListener('click', async () => {
+      const data = { title: '막차시계', text: '술자리에서 언제 일어나야 막차 탈 수 있는지 알려 주는 앱', url: SHARE_URL };
+      if (navigator.share) {
+        try { await navigator.share(data); } catch (e) { /* 공유 창을 닫음 */ }
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(SHARE_URL);
+        toast('링크를 복사했어요');
+      } catch (e) {
+        toast('링크: ' + SHARE_URL);
+      }
+    });
+
+    // 글 화면 바꾸기 (#about, #terms, #privacy). 없으면 목록
+    const DOCS = { about: '이 앱에 대하여', terms: '이용약관', privacy: '개인정보 처리방침' };
+    function showView() {
+      const doc = location.hash.slice(1);
+      const current = DOCS[doc] ? doc : null;
+      $('view-list').hidden = !!current;
+      Object.keys(DOCS).forEach(k => { $('view-' + k).hidden = k !== current; });
+      $('page-title').textContent = current ? DOCS[current] : '설정';
+      // 뒤로: 회원가입에서 약관 보러 왔으면 회원가입으로, 아니면 글 화면 → 설정 목록 → 메인
+      const fromSignup = new URLSearchParams(location.search).get('from') === 'signup';
+      $('back').href = fromSignup ? 'signup.html' : (current ? '#' : 'home.html#main');
+      window.scrollTo(0, 0);
+    }
+    window.addEventListener('hashchange', showView);
+    showView();
+  </script>
+</body>
+</html>

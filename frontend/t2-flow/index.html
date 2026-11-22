@@ -1,36 +1,24 @@
 <!DOCTYPE html>
-<!-- 진입 화면 (메인) - 귀여운 버전 -->
+<!-- 첫 화면: 로그인 / 회원가입
+     지금은 진짜 계정 확인이 없음 → 어느 버튼을 눌러도 바로 home.html(메인)로 넘어감 -->
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111A2E">
+  <meta name="theme-color" content="#F5F5F5">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
   <link rel="stylesheet" href="style.css">
-  <title>막차시계</title>
+  <title>막차시계 - 로그인</title>
 </head>
 <body>
   <main class="wrap">
-    <header class="hero">
-      <svg class="hero-art" viewBox="0 0 260 220" role="img" aria-label="달빛 아래 웃고 있는 지하철 캐릭터">
+    <header class="hero login-hero">
+      <svg class="hero-art small" viewBox="0 0 260 220" role="img" aria-label="웃고 있는 지하철 캐릭터">
         <!-- 달 -->
         <circle cx="214" cy="38" r="24" fill="#FFD45C"/>
-        <circle cx="226" cy="28" r="21" fill="#111A2E"/>
-        <!-- 별 -->
-        <path class="twinkle" d="M40 26 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#FFD45C"/>
-        <path class="twinkle d2" d="M74 64 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="#FFD45C"/>
-        <path class="twinkle d3" d="M190 92 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="#FFD45C"/>
-        <circle class="twinkle d2" cx="22" cy="96" r="2" fill="#FFE9A8"/>
-        <circle class="twinkle" cx="150" cy="22" r="2" fill="#FFE9A8"/>
-        <circle class="twinkle d3" cx="244" cy="120" r="2" fill="#FFE9A8"/>
+        <circle cx="226" cy="28" r="21" fill="#F5F5F5"/>
         <!-- 선로 -->
-        <rect x="40" y="200" width="16" height="8" rx="3" fill="#2E3D60"/>
-        <rect x="80" y="200" width="16" height="8" rx="3" fill="#2E3D60"/>
-        <rect x="120" y="200" width="16" height="8" rx="3" fill="#2E3D60"/>
-        <rect x="160" y="200" width="16" height="8" rx="3" fill="#2E3D60"/>
-        <rect x="200" y="200" width="16" height="8" rx="3" fill="#2E3D60"/>
-        <line x1="24" y1="198" x2="236" y2="198" stroke="#3A4C75" stroke-width="5" stroke-linecap="round"/>
+        <line x1="24" y1="198" x2="236" y2="198" stroke="#AEB8CC" stroke-width="5" stroke-linecap="round"/>
         <!-- 기차 -->
         <g class="bob">
           <rect x="110" y="60" width="40" height="16" rx="8" fill="#2A50B0"/>
@@ -53,19 +41,27 @@
       <div class="brand big">막차<span>시계</span></div>
       <p class="desc">막차 시간을 거꾸로 계산해서<br>언제 일어나야 하는지 알려줄게!</p>
     </header>
-    <a class="btn primary" href="input.html">시작하기</a>
-    <!-- 같이 보기: 술자리 일행이 한 방에서 각자 일어날 시각 확인 -->
-    <div class="home-room">
-      <!-- 이 폰으로 들어가 있는 방 (브라우저를 껐다 켜도 바로 돌아가기) -->
-      <div class="card my-rooms" id="my-rooms" hidden>
-        <div class="card-title room-step">참여 중인 방</div>
-        <ul class="my-room-list" id="my-room-list"></ul>
-      </div>
-      <a class="btn line" href="room-new.html">🍻 친구들이랑 같이 보기</a>
-      <a class="room-join-link" href="room.html">초대 코드가 있어? 방 들어가기 →</a>
-    </div>
-    <script src="room-common.js"></script>
-    <script>renderMyRooms($('my-rooms'), $('my-room-list'));</script>
+
+    <!-- 로그인 칸 (아직 확인 안 함: 비워 둬도 넘어감) -->
+    <form class="login-form" id="login-form" action="home.html">
+      <label class="login-field">
+        <span class="sr-only">아이디</span>
+        <input type="text" name="id" placeholder="아이디" autocomplete="username">
+      </label>
+      <label class="login-field">
+        <span class="sr-only">비밀번호</span>
+        <input type="password" name="pw" placeholder="비밀번호" autocomplete="current-password">
+      </label>
+      <button class="btn primary" type="submit">로그인</button>
+      <a class="btn line" href="signup.html">회원가입</a>
+    </form>
   </main>
+  <script>
+    // 아이디·비밀번호가 주소창에 남지 않도록, 폼을 보내지 않고 그냥 메인으로 이동
+    document.getElementById('login-form').addEventListener('submit', e => {
+      e.preventDefault();
+      location.href = 'home.html';
+    });
+  </script>
 </body>
 </html>

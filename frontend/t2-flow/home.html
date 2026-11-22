@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<!-- 로그인 다음 화면: 아래 탭(지도 / 메인 / 그룹)으로 칸을 바꿔 가며 봄
+     주소 끝 #map, #main, #group 으로 어느 칸인지 기억 (새로고침해도 그 칸 그대로) -->
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F5F5F5">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <!-- 지도 칸: Leaflet(확대·이동 도구)으로 지하철 노선도를 직접 그림 (바탕 지도 없음) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="style.css">
+  <title>막차시계</title>
+</head>
+<body>
+  <main class="wrap has-tabbar">
+    <!-- 지도·그룹 칸 위쪽 로고 (메인 칸에서는 숨기고 메인 칸 전용 윗줄을 씀) -->
+    <div class="topbar home-topbar" id="home-topbar">
+      <div class="brand">막차<span>시계</span></div>
+    </div>
+
+    <!-- ===== 지도 칸: 지하철 노선도 + 나와 팀원 출발역으로 이동 (코드는 home-map.js) ===== -->
+    <section class="tab-panel" id="panel-map" hidden>
+      <h1 class="title">지도</h1>
+      <div class="map-box"><div id="map" role="img" aria-label="수도권 지하철 노선도"></div></div>
+      <!-- 나와 팀원: 이름 + 출발역, [이동하기] 누르면 노선도에서 그 역으로 (home-map.js) -->
+      <ul class="map-people" id="map-people"></ul>
+    </section>
+
+    <!-- ===== 메인 칸: 지금 그룹 한눈에 보기 (그리는 코드는 home-main.js) ===== -->
+    <section class="tab-panel" id="panel-main" hidden>
+      <!-- 윗줄: 내 정보 / ‹ 그룹명 › · 인원 / 설정 -->
+      <div class="gv-top">
+        <!-- 내 정보: profile.html로 이동 (사진을 정해 두면 사진이 보임) / 설정: settings.html로 이동 -->
+        <a class="icon-btn me-btn" id="btn-me" href="profile.html" aria-label="내 정보">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4.2 4-6.5 8-6.5s7.2 2.3 8 6.5"/></svg>
+        </a>
+        <div class="gv-title">
+          <button type="button" class="gv-arrow" id="gv-prev" aria-label="이전 그룹" hidden>‹</button>
+          <!-- 그룹 이름: 누르면 '어느 그룹을 볼까요?' 창 (그룹이 2개 이상일 때) -->
+          <button type="button" class="gv-name-btn" id="gv-name-btn" aria-haspopup="dialog" disabled><b id="gv-name">막차시계</b></button>
+          <span class="gv-count" id="gv-count" hidden>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4.2 4-6.5 8-6.5s7.2 2.3 8 6.5"/></svg>
+            <span id="gv-count-num"></span>
+          </span>
+          <button type="button" class="gv-arrow" id="gv-next" aria-label="다음 그룹" hidden>›</button>
+        </div>
+        <a class="icon-btn" id="btn-settings" href="settings.html" aria-label="설정">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        </a>
+      </div>
+
+      <!-- 그룹이 있을 때 -->
+      <div id="group-view" hidden>
+        <!-- 내 시각 + 선로 위 기차 → 집 -->
+        <section class="card gv-hero">
+          <div class="gv-hero-row">
+            <div>
+              <small class="gv-label">내가 일어날 시각</small>
+              <div class="gv-time" id="gv-time">--:--</div>
+            </div>
+          </div>
+          <div class="gv-track" aria-hidden="true">
+            <div class="gv-rail"></div>
+            <svg class="gv-train" id="gv-train" width="52" height="28" viewBox="0 0 52 28">
+              <rect x="1" y="2" width="50" height="20" rx="6" fill="#3D6CE0"/>
+              <rect x="7" y="6" width="8" height="7" rx="2" fill="#FFF3C4"/>
+              <rect x="19" y="6" width="8" height="7" rx="2" fill="#FFF3C4"/>
+              <rect x="31" y="6" width="8" height="7" rx="2" fill="#FFF3C4"/>
+              <rect x="42" y="6" width="7" height="9" rx="2" fill="#FFF3C4"/>
+              <circle cx="13" cy="24" r="3.5" fill="#1F2A44"/>
+              <circle cx="39" cy="24" r="3.5" fill="#1F2A44"/>
+            </svg>
+            <svg class="gv-house" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#1F2A44" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg>
+          </div>
+          <p class="gv-left" id="gv-left"></p>
+        </section>
+
+        <!-- 멤버: 먼저 일어날 사람부터. ▽ 누르면 그 사람 일정 -->
+        <ol class="gv-members" id="gv-members"></ol>
+        <p class="gv-note" id="gv-note"></p>
+      </div>
+
+      <!-- 그룹이 없을 때: 슬픈 기차 -->
+      <div class="empty-state" id="no-group" hidden>
+        <svg class="sad-art" viewBox="0 0 260 220" role="img" aria-label="슬픈 표정의 지하철 캐릭터">
+          <!-- 선로 -->
+          <line x1="24" y1="198" x2="236" y2="198" stroke="#AEB8CC" stroke-width="5" stroke-linecap="round"/>
+          <g>
+            <rect x="110" y="60" width="40" height="16" rx="8" fill="#2A50B0"/>
+            <rect x="62" y="70" width="136" height="114" rx="36" fill="#3D6CE0"/>
+            <rect x="80" y="88" width="100" height="54" rx="20" fill="#FFF3C4"/>
+            <!-- 처진 눈썹 -->
+            <path d="M100 104 L115 98" stroke="#1F2A44" stroke-width="3" stroke-linecap="round"/>
+            <path d="M160 104 L145 98" stroke="#1F2A44" stroke-width="3" stroke-linecap="round"/>
+            <!-- 눈 -->
+            <circle cx="110" cy="114" r="6" fill="#1F2A44"/>
+            <circle cx="150" cy="114" r="6" fill="#1F2A44"/>
+            <!-- 눈물 -->
+            <path class="tear" d="M156 121 q6 9 0 14 q-6 -5 0 -14z" fill="#5B9BFF"/>
+            <!-- 시무룩한 입 -->
+            <path d="M120 134 Q130 125 140 134" fill="none" stroke="#1F2A44" stroke-width="4" stroke-linecap="round"/>
+            <rect x="62" y="150" width="136" height="7" fill="#2A50B0"/>
+            <circle cx="88" cy="168" r="8" fill="#FFD45C"/>
+            <circle cx="172" cy="168" r="8" fill="#FFD45C"/>
+            <rect x="84" y="182" width="24" height="12" rx="6" fill="#0A1120"/>
+            <rect x="152" y="182" width="24" height="12" rx="6" fill="#0A1120"/>
+          </g>
+        </svg>
+        <p class="empty-title">아직 들어간 그룹이 없어요</p>
+        <p class="empty-desc">그룹을 추가하세요!</p>
+        <a class="btn primary empty-btn" href="room-new.html">그룹 만들기</a>
+        <a class="room-join-link" href="room.html">초대 코드로 참여하기 →</a>
+      </div>
+    </section>
+
+    <!-- ===== 그룹 칸: 참여 중인 그룹 / 종료된 그룹 (눌러서 접기·펼치기) ===== -->
+    <section class="tab-panel" id="panel-group" hidden>
+      <div class="group-title-row">
+        <h1 class="title">그룹</h1>
+        <!-- ＋ 누르면 아래 '새로 만들기 / 코드로 들어가기' 칸이 열림 (다시 누르면 닫힘) -->
+        <button type="button" class="add-btn" id="add-btn" aria-expanded="false" aria-controls="add-menu" aria-label="그룹 추가">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </div>
+      <div class="add-menu" id="add-menu" hidden>
+        <a class="add-option" href="room-new.html">
+          <b>새로 만들기</b>
+          <small>모임 장소를 정하고 친구들을 초대해요</small>
+        </a>
+        <a class="add-option" href="room.html">
+          <b>코드로 들어가기</b>
+          <small>친구한테 받은 초대 코드를 넣어요</small>
+        </a>
+      </div>
+
+      <h2 class="group-heading">참여 중인 그룹 <span id="active-count"></span></h2>
+      <div class="group-list" id="active-groups"></div>
+      <p class="group-empty" id="active-empty">참여 중인 그룹이 없어요</p>
+
+      <h2 class="group-heading">종료된 그룹 <span id="ended-count"></span></h2>
+      <div class="group-list" id="ended-groups"></div>
+      <p class="group-empty" id="ended-empty">종료된 그룹이 없어요</p>
+    </section>
+  </main>
+
+  <!-- ===== 어느 그룹을 볼까요? (메인 처음 들어올 때, 그룹이 2개 이상이면) ===== -->
+  <div class="sheet-backdrop" id="picker" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="picker-title">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <h2 class="sheet-title" id="picker-title">어느 그룹을 볼까요?</h2>
+      <ul class="picker-list" id="picker-list"></ul>
+    </div>
+  </div>
+
+  <!-- ===== 아래 탭 ===== -->
+  <nav class="tabbar" aria-label="화면 바꾸기">
+    <a class="tab" href="#map" data-tab="map">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>
+      <span>지도</span>
+    </a>
+    <a class="tab" href="#main" data-tab="main">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg>
+      <span>메인</span>
+    </a>
+    <a class="tab" href="#group" data-tab="group">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17.5 14.5c2.2.3 3.6 1.9 4 4.5"/></svg>
+      <span>그룹</span>
+    </a>
+  </nav>
+
+  <script src="room-common.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="home-main.js"></script>
+  <script src="home-map.js"></script>
+  <script>
+    // 메인 칸 + 그룹 칸 다시 그리기 (나가기·지우기 뒤에도 부름)
+    function renderAll() {
+      const rooms = myRooms();
+      const active = rooms.filter(r => !r.ended);
+      const ended = rooms.filter(r => r.ended);
+
+      // 메인 칸: 참여 중인 그룹 하나를 크게 (없으면 슬픈 기차) — home-main.js
+      showMainGroup(active);
+
+      // 그룹 칸
+      fillGroups($('active-groups'), active);
+      fillGroups($('ended-groups'), ended);
+      $('active-empty').hidden = active.length > 0;
+      $('ended-empty').hidden = ended.length > 0;
+      $('active-count').textContent = active.length || '';
+      $('ended-count').textContent = ended.length || '';
+    }
+
+    // 그룹 하나 = 접었다 펼치는 칸 (<details>). 사용자 입력은 textContent로만 넣음
+    function fillGroups(box, rooms) {
+      box.innerHTML = '';
+      rooms.forEach(r => {
+        const item = document.createElement('details');
+        item.className = 'group-item' + (r.ended ? ' ended' : '');
+
+        // 접혀 있을 때 보이는 줄
+        const summary = document.createElement('summary');
+        const head = document.createElement('div');
+        head.className = 'group-head';
+        const name = document.createElement('b');
+        name.textContent = kindEmoji(r.kind) + ' ' + groupTitle(r);
+        const sub = document.createElement('small');
+        sub.textContent = (r.ended ? '종료됨 · ' : '') + '코드 ' + r.code;
+        head.append(name, sub);
+        const chevron = document.createElement('span');
+        chevron.className = 'group-chevron';
+        chevron.setAttribute('aria-hidden', 'true');
+        chevron.textContent = '▾';
+        summary.append(head, chevron);
+
+        // 펼치면 보이는 내용
+        const body = document.createElement('div');
+        body.className = 'group-body';
+        const info = document.createElement('p');
+        info.className = 'group-info';
+        info.textContent = r.nickname ? r.nickname + '(으)로 참여' : '';
+        const detail = document.createElement('p');
+        detail.className = 'group-info';
+        detail.textContent = r.ended ? '이 그룹은 끝났어요 (그룹은 새벽 4시에 사라져요)' : '';
+        const actions = document.createElement('div');
+        actions.className = 'group-actions-row';
+
+        if (r.ended) {
+          actions.append(actionButton('지우기', 'line', () => {
+            if (!confirm('이 그룹을 목록에서 지울까요?')) return;
+            forgetMembership(r.code);
+            renderAll();
+          }));
+        } else {
+          const open = document.createElement('a');
+          open.className = 'btn primary small';
+          open.href = 'room.html?code=' + encodeURIComponent(r.code);
+          open.textContent = '방 열기';
+          actions.append(open, actionButton('나가기', 'line', async () => {
+            if (!confirm('이 그룹에서 나갈까요?')) return;
+            // 서버에도 '먼저 간 사람'으로 표시 (실패해도 이 폰 목록에서는 뺌)
+            if (r.memberId && r.token) {
+              try {
+                await api('/api/rooms/' + encodeURIComponent(r.code) + '/members/' + encodeURIComponent(r.memberId),
+                          { method: 'PATCH', body: { left: true }, token: r.token });
+              } catch (e) { /* 무시 */ }
+            }
+            forgetMembership(r.code);
+            renderAll();
+          }));
+          // 처음 펼칠 때 서버에서 내 막차·인원 불러오기
+          item.addEventListener('toggle', () => {
+            if (item.open && !item.dataset.loaded) loadDetail(r, detail, item);
+          });
+        }
+        body.append(info, detail, actions);
+        item.append(summary, body);
+        box.appendChild(item);
+      });
+    }
+
+    function actionButton(text, style, onClick) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn ' + style + ' small';
+      b.textContent = text;
+      b.addEventListener('click', onClick);
+      return b;
+    }
+
+    async function loadDetail(r, detail, item) {
+      item.dataset.loaded = '1';
+      detail.textContent = '불러오는 중…';
+      try {
+        const room = await api('/api/rooms/' + encodeURIComponent(r.code));
+        const me = room.members.find(m => m.id === r.memberId);
+        const parts = [room.members.length + '명 · 출발역 ' + room.defaultDeparture + '역'];
+        if (me && me.wakeUpTime) parts.push('내 막차 ' + me.lastTrain + ' · ' + me.wakeUpTime + '에 일어나기');
+        detail.textContent = parts.join('\n');
+      } catch (e) {
+        if (e.status === 404) { markRoomEnded(r.code); renderAll(); return; }  // 방이 사라졌으면 종료로
+        detail.textContent = '정보를 못 불러왔어요';
+        delete item.dataset.loaded;
+      }
+    }
+
+    renderAll();
+
+    // 그룹 칸 ＋ 버튼: 추가 메뉴 열고 닫기
+    $('add-btn').addEventListener('click', () => {
+      const open = $('add-menu').hidden;   // 지금 닫혀 있으면 연다
+      $('add-menu').hidden = !open;
+      $('add-btn').setAttribute('aria-expanded', String(open));
+      $('add-btn').classList.toggle('open', open);
+    });
+
+    // 아래 탭 누르면 해당 칸만 보이기
+    const TABS = ['map', 'main', 'group'];
+    function showTab() {
+      const now = location.hash.slice(1);
+      const tab = TABS.includes(now) ? now : 'main';   // 처음엔 메인
+      TABS.forEach(t => {
+        $('panel-' + t).hidden = t !== tab;
+        $('home-topbar').hidden = tab === 'main';   // 메인 칸은 자기 윗줄이 있음
+        const link = document.querySelector('.tab[data-tab="' + t + '"]');
+        link.classList.toggle('active', t === tab);
+        if (t === tab) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
+      });
+      window.scrollTo(0, 0);
+      if (tab === 'map') showMapTab();   // 지도는 보일 때 그려야 크기가 맞음 (home-map.js)
+    }
+    window.addEventListener('hashchange', showTab);
+    showTab();
+  </script>
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<!-- 내 정보: 프로필 사진 / 이름 / 즐겨찾기(역, ★ 켜고 끄기)
+     아직 회원 계정이 없어서 이 폰(브라우저)에만 저장 (room-common.js의 loadProfile·saveProfile)
+     바꾸면 바로 저장됨 -->
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F5F5F5">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="stylesheet" href="style.css">
+  <title>막차시계 - 내 정보</title>
+</head>
+<body>
+  <main class="wrap">
+    <div class="topbar">
+      <a class="back" href="home.html#main" aria-label="뒤로">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+      </a>
+      <div class="brand">내 정보</div>
+    </div>
+
+    <!-- 프로필 사진 -->
+    <section class="card profile-photo-card">
+      <div class="profile-photo" id="photo-view" aria-hidden="true"></div>
+      <div class="profile-photo-actions">
+        <label class="btn line small file-btn">
+          사진 고르기
+          <input type="file" id="photo-input" accept="image/*">
+        </label>
+        <button type="button" class="btn line small" id="photo-remove" hidden>사진 지우기</button>
+      </div>
+      <p class="hint error" id="photo-error" role="alert"></p>
+    </section>
+
+    <!-- 이름 -->
+    <section class="card profile-section">
+      <label class="field">
+        <span>이름</span>
+        <input id="name" type="text" maxlength="12" placeholder="그룹에서 쓸 이름 (예: 도윤)" autocomplete="nickname">
+      </label>
+      <p class="profile-help">그룹을 만들거나 들어갈 때 닉네임으로 미리 채워져요</p>
+    </section>
+
+    <!-- 즐겨찾기: 역 목록 + 아래에서 역 추가. ★ 누르면 켜고 끄기 -->
+    <section class="card profile-section fav-card">
+      <div class="card-title room-step">즐겨찾기</div>
+      <p class="profile-help station-help">★ 켜 둔 역은 그룹 만들 때 도착역 버튼으로 떠요</p>
+      <ul class="fav-list" id="station-list"></ul>
+      <div class="field station-field add-station">
+        <label for="station-search">역 추가</label>
+        <!-- 입력칸 + 후보 목록을 묶어서 목록이 입력칸 바로 아래에 펼쳐지게 -->
+        <div class="input-wrap">
+          <input id="station-search" type="text" placeholder="역 이름 (예: 대화)">
+          <ul class="suggest" id="station-suggest" hidden></ul>
+        </div>
+        <p class="hint" id="station-hint" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <p class="gv-note">바꾸면 바로 저장돼요 · 이 폰에만 저장돼요</p>
+  </main>
+
+  <script src="room-common.js"></script>
+  <script>
+    const MAX_STATIONS = 10;   // 즐겨찾기 역은 10개까지
+    const PHOTO_SIZE = 256;   // 사진은 256×256으로 줄여서 저장 (저장 공간 아끼기)
+    let profile = loadProfile();
+
+    // ---------- 사진 ----------
+    function drawPhoto() {
+      const view = $('photo-view');
+      view.innerHTML = '';
+      if (profile.photo) {
+        const img = document.createElement('img');
+        img.src = profile.photo;
+        img.alt = '';
+        view.appendChild(img);
+      } else {
+        view.textContent = Array.from(profile.name)[0] || '?';
+      }
+      $('photo-remove').hidden = !profile.photo;
+    }
+
+    $('photo-input').addEventListener('change', () => {
+      const file = $('photo-input').files[0];
+      $('photo-input').value = '';   // 같은 사진을 다시 골라도 동작하게
+      $('photo-error').textContent = '';
+      if (!file) return;
+      if (!file.type.startsWith('image/')) { $('photo-error').textContent = '사진 파일만 고를 수 있어요'; return; }
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        // 가운데를 정사각형으로 잘라서 줄이기
+        const side = Math.min(img.width, img.height);
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = PHOTO_SIZE;
+        canvas.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, PHOTO_SIZE, PHOTO_SIZE);
+        URL.revokeObjectURL(url);
+        const before = profile.photo;
+        profile.photo = canvas.toDataURL('image/jpeg', 0.85);
+        if (!saveProfile(profile)) { profile.photo = before; $('photo-error').textContent = '사진을 저장하지 못했어요. 다른 사진으로 해 주세요'; }
+        drawPhoto();
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); $('photo-error').textContent = '이 사진은 열 수 없어요'; };
+      img.src = url;
+    });
+
+    $('photo-remove').addEventListener('click', () => {
+      profile.photo = '';
+      saveProfile(profile);
+      drawPhoto();
+    });
+
+    // ---------- 이름 ----------
+    $('name').value = profile.name;
+    $('name').addEventListener('input', () => {
+      profile.name = $('name').value.trim();
+      saveProfile(profile);
+      drawPhoto();   // 사진이 없으면 이름 첫 글자를 보여 주므로
+    });
+
+    // ---------- 즐겨찾기 역 (★ 켠 역만 그룹 화면에 버튼으로) ----------
+    function setStationHint(text, error) {
+      $('station-hint').textContent = text;
+      $('station-hint').classList.toggle('error', !!error);
+    }
+
+    function drawStations() {
+      const list = $('station-list');
+      list.innerHTML = '';
+      profile.stations.forEach((st, i) => {
+        const li = document.createElement('li');
+
+        // ★/☆ 버튼: 누를 때마다 즐겨찾기 켜고 끄기
+        const star = document.createElement('button');
+        star.type = 'button';
+        star.className = 'star-btn' + (st.fav ? ' on' : '');
+        star.textContent = st.fav ? '★' : '☆';
+        star.setAttribute('aria-pressed', String(!!st.fav));
+        star.setAttribute('aria-label', st.name + ' 즐겨찾기');
+        star.addEventListener('click', () => {
+          st.fav = !st.fav;
+          saveProfile(profile);
+          drawStations();
+        });
+
+        const text = document.createElement('div');
+        text.className = 'station-text';
+        const b = document.createElement('b');
+        b.textContent = st.name;
+        const small = document.createElement('small');
+        small.textContent = (st.lines || []).join(' · ');
+        text.append(b, small);
+
+        // ×: 목록에서 빼기
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'station-remove';
+        remove.setAttribute('aria-label', st.name + ' 목록에서 빼기');
+        remove.textContent = '×';
+        remove.addEventListener('click', () => {
+          profile.stations.splice(i, 1);
+          saveProfile(profile);
+          drawStations();
+        });
+
+        li.append(star, text, remove);
+        list.appendChild(li);
+      });
+    }
+
+    stationField($('station-search'), $('station-suggest'), $('station-hint'), st => {
+      if (!st) return;
+      $('station-search').value = '';
+      if (profile.stations.some(x => x.name === st.name)) return setStationHint(st.name + '역은 이미 있어요');
+      if (profile.stations.length >= MAX_STATIONS) return setStationHint('역은 ' + MAX_STATIONS + '개까지예요. 하나를 빼고 넣어 주세요', true);
+      profile.stations.push({ name: st.name, lines: st.lines, fav: false });   // 처음엔 ☆ (눌러서 즐겨찾기)
+      saveProfile(profile);
+      drawStations();
+      setStationHint(st.name + '역을 추가했어요. ☆를 누르면 즐겨찾기가 돼요');
+    });
+
+    drawPhoto();
+    drawStations();
+  </script>
+</body>
+</html>

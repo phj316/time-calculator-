@@ -237,6 +237,43 @@ def test_leave_and_come_back(fake_routes):
     assert view["members"][0]["nickname"] == "지훈" and view["firstWake"]["nickname"] == "지훈"
 
 
+def test_arrival_check_stamp(fake_routes):
+    """집 도착 확인: 도착 완료 / 도착 실패를 본인만 찍고, none으로 지울 수 있다."""
+    room = _create()
+    friend = join_room(room["code"], RoomJoinRequest(nickname="지훈", arrival="수원", prepMinutes=10))
+    view = get_room(room["code"], now="22:00")
+    assert all(m["arrivalCheck"] is None for m in view["members"])
+
+    update_member(room["code"], friend["memberId"], MemberUpdateRequest(arrivalCheck="arrived"),
+                  x_member_token=friend["token"])
+    update_member(room["code"], room["memberId"], MemberUpdateRequest(arrivalCheck="failed"),
+                  x_member_token=room["token"])
+    checks = {m["nickname"]: m["arrivalCheck"] for m in get_room(room["code"], now="22:00")["members"]}
+    assert checks == {"지훈": "arrived", "민석": "failed"}
+
+    update_member(room["code"], friend["memberId"], MemberUpdateRequest(arrivalCheck="none"),
+                  x_member_token=friend["token"])
+    checks = {m["nickname"]: m["arrivalCheck"] for m in get_room(room["code"], now="22:00")["members"]}
+    assert checks["지훈"] is None
+
+    # 남의 도장은 못 찍음
+    with pytest.raises(HTTPException) as e:
+        update_member(room["code"], friend["memberId"], MemberUpdateRequest(arrivalCheck="arrived"),
+                      x_member_token=room["token"])
+    assert e.value.status_code in (403, 404)
+
+
+def test_room_name_is_saved_separately_from_place(fake_routes):
+    req = RoomCreateRequest(nickname="민석", arrival="대화", lat=37.5571, lng=126.9245,
+                            placeLabel="홍대 삼거리포차", name="  금요일 동기 모임 ", kind="drink")
+    room = create_room(req)
+    view = get_room(room["code"], now="22:00")
+    assert view["name"] == "금요일 동기 모임" and view["placeLabel"] == "홍대 삼거리포차"
+    # 이름을 안 정하면 None (화면에서 장소 이름을 씀)
+    other = create_room(RoomCreateRequest(nickname="민석", arrival="대화", lat=37.5571, lng=126.9245))
+    assert get_room(other["code"], now="22:00")["name"] is None
+
+
 def test_passed_member_goes_down(fake_routes):
     room = _create()
     join_room(room["code"], RoomJoinRequest(nickname="지훈", arrival="수원", prepMinutes=10))
@@ -264,3 +301,15 @@ def test_old_db_without_left_column_is_upgraded(tmp_path):
     conn.close()
     team_repo.set_db_path(path)
     assert team_repo.get_room("OLDROM", NOW)["members"][0]["left"] is False
+    assert team_repo.get_room("OLDROM", NOW)["kind"] == "drink"  # kind 칸이 없던 예전 방은 술자리
+
+
+def test_room_kind_saved_and_default(fake_routes):
+    assert get_room(_create()["code"], now="22:00")["kind"] == "drink"           # 안 고르면 술자리
+    assert get_room(_create(kind="cafe")["code"], now="22:00")["kind"] == "cafe"
+
+
+def test_room_kind_unknown_rejected():
+    from pydantic import ValidationError
+    with pytest.raises(ValidationError):
+        RoomCreateRequest(nickname="민석", arrival="대화", lat=HONGDAE[0], lng=HONGDAE[1], kind="<script>")

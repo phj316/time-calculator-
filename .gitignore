@@ -5,3 +5,8 @@ __pycache__/
 backend/resources/raw/
 # 그룹 방 저장소 (SQLite, 실행 중 생성)
 backend/resources/rooms.db*
+
+# 맥이 자동으로 만드는 파일
+.DS_Store
+# 화면 캡처 결과물 (다시 만들 수 있음)
+screenshots/

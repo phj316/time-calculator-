@@ -4,30 +4,42 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111A2E">
+  <meta name="theme-color" content="#F5F5F5">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
   <link rel="stylesheet" href="style.css">
   <title>막차시계 - 같이 보기 방 만들기</title>
 </head>
 <body>
   <main class="wrap">
     <div class="topbar">
-      <a class="back" href="index.html" aria-label="뒤로">
+      <a class="back" href="home.html" aria-label="뒤로">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
       </a>
       <div class="brand">막차<span>시계</span></div>
     </div>
 
     <div class="title-row">
-      <h1 class="title">같이 보기<br>방 만들기</h1>
+      <h1 class="title">방 만들기</h1>
     </div>
-    <p class="help room-help">술자리 장소를 정하면 가장 가까운 역이 모두의 출발역이 돼. 친구들은 코드로 들어와서 도착역만 넣으면 끝!</p>
 
     <form id="form" autocomplete="off">
-      <!-- 술자리 장소 -->
+      <!-- 모임 종류: 방 제목 앞 이모티콘이 됨. 버튼은 아래 스크립트가 ROOM_KINDS로 채움 -->
+      <fieldset class="card kind-card">
+        <legend class="card-title room-step">1. 어떤 모임이야?</legend>
+        <div class="kind-grid" id="kind-grid"></div>
+        <!-- 모임 이름: 장소와 따로 정함 (비워 두면 장소 이름이 그룹 이름이 됨) -->
+        <label class="field room-name-field">
+          <span>모임 이름</span>
+          <div class="room-name-box">
+            <span class="room-name-emoji" id="name-emoji" aria-hidden="true">🍻</span>
+            <input id="room-name" type="text" maxlength="20" placeholder="예: 금요일 동기 모임">
+          </div>
+        </label>
+      </fieldset>
+
+      <!-- 모임 장소 -->
       <div class="card locate">
-        <div class="card-title room-step">1. 술자리 장소</div>
+        <div class="card-title room-step">2. 모임 장소</div>
         <div class="locate-actions">
           <button type="button" class="chip" id="locate-me" hidden>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
@@ -48,7 +60,7 @@
 
       <!-- 방장 정보 -->
       <div class="card room-me">
-        <div class="card-title room-step">2. 나</div>
+        <div class="card-title room-step">3. 나</div>
         <label class="field">
           <span>닉네임</span>
           <input id="nickname" type="text" maxlength="12" placeholder="예: 민석">
@@ -80,12 +92,33 @@
   <script>
     let place = null;      // {lat, lng, label}
     let prep = 5;
+
+    // 모임 종류 버튼 만들기 (처음엔 '술'이 골라져 있음)
+    ROOM_KINDS.forEach((k, i) => {
+      const label = document.createElement('label');
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.name = 'kind';
+      input.value = k.id;
+      input.checked = i === 0;
+      const span = document.createElement('span');
+      const emoji = document.createElement('b');
+      emoji.textContent = k.emoji;
+      span.append(emoji, k.label);
+      label.append(input, span);
+      $('kind-grid').appendChild(label);
+    });
+    const pickedKind = () => document.querySelector('input[name="kind"]:checked').value;
+    // 모임 종류를 바꾸면 이름 칸 앞 이모티콘도 같이 바뀜
+    $('kind-grid').addEventListener('change', () => { $('name-emoji').textContent = kindEmoji(pickedKind()); });
+
     const arrival = stationField($('arrival'), $('arrival-list'), $('arrival-hint'), update);
 
     function update() {
       $('create').disabled = !(place && arrival.selected && $('nickname').value.trim());
     }
     $('nickname').addEventListener('input', update);
+    applyProfile($('nickname'), $('arrival'), arrival, update);  // 내 이름·즐겨찾기 역 (profile.html)
 
     document.querySelectorAll('.step').forEach(b => b.addEventListener('click', () => {
       prep = Math.min(20, Math.max(0, prep + Number(b.dataset.delta)));
@@ -144,7 +177,8 @@
       try {
         const res = await api('/api/rooms', { method: 'POST', body: {
           nickname: $('nickname').value.trim(), arrival: arrival.selected.name, prepMinutes: prep,
-          lat: place.lat, lng: place.lng, placeLabel: place.label,
+          lat: place.lat, lng: place.lng, placeLabel: place.label, kind: pickedKind(),
+          name: $('room-name').value.trim() || null,
         } });
         saveMembership(res.code, res.memberId, res.token);
         const next = new URLSearchParams({ code: res.code });

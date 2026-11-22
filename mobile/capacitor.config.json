@@ -1,0 +1,12 @@
+{
+  "appId": "com.makchasigye.demo",
+  "appName": "막차시계",
+  "webDir": "../frontend/t2-flow",
+  "server": {
+    "url": "http://localhost:8000/t2-flow/index.html",
+    "cleartext": true
+  },
+  "ios": {
+    "contentInset": "never"
+  }
+}

@@ -63,9 +63,12 @@ def find_last_route(departure: str, arrival: str, day_type: str, transfer_buffer
         return RouteResult(error="NO_CONNECTING_TRAIN", message="목적지까지 이어지는 열차가 없습니다",
                            excluded=[t for ex in excluded_by_leg for t in ex])
 
+    _attach_stops(chain, legs)
+
     target = None
     if arrive_by is not None:
         target_chain = find_last_train_chain(segments, walks, transfer_buffer_minutes, arrive_by)
+        _attach_stops(target_chain, legs)
         if target_chain is not None:
             target = _route_from_chain(target_chain, kept_by_leg)
 
@@ -74,6 +77,12 @@ def find_last_route(departure: str, arrival: str, day_type: str, transfer_buffer
         excluded=_relevant_excluded(chain, excluded_by_leg),
         target_route=target,
     )
+
+
+def _attach_stops(chain: list[dict] | None, legs: list[dict]) -> None:
+    """구간마다 지나는 역 목록(stops: 탄 역 → 내릴 역)을 붙인다. 지도에서 노선을 선으로 그릴 때 씀."""
+    for seg, leg in zip(chain or [], legs):
+        seg["stops"] = list(leg.get("stations") or [])
 
 
 def load_route_legs(departure: str, arrival: str, day_type: str) -> dict | RouteResult:

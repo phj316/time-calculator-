@@ -31,6 +31,23 @@ async function api(path, { method = 'GET', body, token, timeoutMs = 15000 } = {}
 const errorMessage = (err, fallback) =>
   (err && err.detail && err.detail.message) || (err && err.name === 'AbortError' ? '응답이 너무 늦어. 다시 해 줘' : fallback);
 
+// ----- 모임 종류 (방 제목 앞 이모티콘) -----
+// 서버(backend/main.py의 RoomCreateRequest.kind)와 id 목록을 맞춰야 함
+const ROOM_KINDS = [
+  { id: 'drink',  emoji: '🍻', label: '술' },
+  { id: 'meal',   emoji: '🍚', label: '밥' },
+  { id: 'cafe',   emoji: '☕', label: '카페' },
+  { id: 'show',   emoji: '🎤', label: '공연' },
+  { id: 'movie',  emoji: '🎬', label: '영화' },
+  { id: 'game',   emoji: '🎮', label: '놀이' },
+  { id: 'sports', emoji: '⚽', label: '운동' },
+  { id: 'etc',    emoji: '🎉', label: '기타' },
+];
+// 종류 id → 이모티콘 (모르는 값이거나 예전 방이면 🍻)
+const kindEmoji = id => (ROOM_KINDS.find(k => k.id === id) || ROOM_KINDS[0]).emoji;
+// 화면에 보일 그룹 이름: 방장이 정한 모임 이름 → 없으면 모임 장소 이름
+const groupTitle = r => (r && (r.name || r.placeLabel)) || '모임 방';
+
 // ----- 내 방 정보 (로그인 대신 이 폰에 토큰 저장) -----
 const memberKey = code => 'makcha-room:' + code.toUpperCase();
 function loadMembership(code) {
@@ -45,7 +62,15 @@ function saveMembership(code, memberId, token, extra = {}) {
 function forgetMembership(code) {
   try { localStorage.removeItem(memberKey(code)); } catch (e) { /* 무시 */ }
 }
-// 이 폰으로 들어가 있는 방 (끝난 방은 빼고 최근 순). 브라우저를 껐다 켜도 첫 화면에서 돌아갈 수 있게
+// 끝난 방으로 표시 (서버에서 방이 사라졌을 때). 지우지 않고 '종료된 그룹'에 회색으로 남김
+function markRoomEnded(code) {
+  try {
+    const r = JSON.parse(localStorage.getItem(memberKey(code)) || 'null');
+    if (r) localStorage.setItem(memberKey(code), JSON.stringify({ ...r, ended: true }));
+  } catch (e) { /* 무시 */ }
+}
+// 이 폰으로 들어가 있는 방 (최근 순). 끝난 방도 ended: true로 같이 돌려줌
+// 끝난 방 = 서버에서 사라졌다고 표시했거나(ended), 끝나는 시각(expiresAt, 다음 새벽 4시)이 지남
 function myRooms() {
   const rooms = [];
   try {
@@ -54,15 +79,17 @@ function myRooms() {
       if (!key || !key.startsWith('makcha-room:')) continue;
       const r = JSON.parse(localStorage.getItem(key) || 'null');
       if (!r) continue;
-      if (r.expiresAt && new Date(r.expiresAt).getTime() <= Date.now()) { localStorage.removeItem(key); i--; continue; }
-      rooms.push({ code: r.code || key.slice('makcha-room:'.length), placeLabel: r.placeLabel, nickname: r.nickname, seenAt: r.seenAt || 0 });
+      const expired = !!r.expiresAt && new Date(r.expiresAt).getTime() <= Date.now();
+      rooms.push({ code: r.code || key.slice('makcha-room:'.length), placeLabel: r.placeLabel, name: r.name, kind: r.kind,
+                   nickname: r.nickname, seenAt: r.seenAt || 0, expiresAt: r.expiresAt,
+                   memberId: r.memberId, token: r.token, ended: !!r.ended || expired });
     }
   } catch (e) { /* 저장소를 못 쓰면 빈 목록 */ }
   return rooms.sort((a, b) => b.seenAt - a.seenAt);
 }
-// 참여 중인 방 목록을 ul에 그림 (없으면 container를 숨김)
+// 참여 중인(안 끝난) 방 목록을 ul에 그림 (없으면 container를 숨김)
 function renderMyRooms(container, list) {
-  const rooms = myRooms();
+  const rooms = myRooms().filter(r => !r.ended);
   list.innerHTML = '';
   rooms.forEach(r => {
     const li = document.createElement('li');
@@ -70,7 +97,7 @@ function renderMyRooms(container, list) {
     a.className = 'my-room';
     a.href = 'room.html?code=' + encodeURIComponent(r.code);
     const b = document.createElement('b');
-    b.textContent = '🍻 ' + (r.placeLabel || '술자리 방');
+    b.textContent = kindEmoji(r.kind) + ' ' + groupTitle(r);
     const s = document.createElement('small');
     s.textContent = '코드 ' + r.code + (r.nickname ? ' · ' + r.nickname + '(으)로 참여 중' : '');
     a.append(b, s);
@@ -224,4 +251,51 @@ function setLink(a, { text, href, blank }) {
   a.textContent = text;
   a.href = href;
   if (blank) { a.target = '_blank'; a.rel = 'noopener'; } else { a.removeAttribute('target'); a.removeAttribute('rel'); }
+}
+
+// ----- 내 프로필 (profile.html에서 설정, 이 폰에만 저장) -----
+// 저장 모양: { name: '도윤', photo: 'data:image/jpeg;base64,...' 또는 '', stations: [{name, lines, fav}] }
+// stations = 즐겨찾기 칸의 역 목록, fav가 true인 역 = 즐겨찾기 (그룹 만들기·들어가기에서 버튼으로 뜸)
+// loadProfile()은 편하게 쓰라고 favorites(즐겨찾기만 골라낸 목록)도 같이 돌려줌
+const PROFILE_KEY = 'makcha-profile';
+function loadProfile() {
+  try {
+    const p = JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null') || {};
+    // 예전 저장 모양(favorites만 있음)이면 모두 ★ 켠 역으로 옮김
+    const stations = Array.isArray(p.stations) ? p.stations
+      : Array.isArray(p.favorites) ? p.favorites.map(f => ({ name: f.name, lines: f.lines, fav: true })) : [];
+    return { name: p.name || '', photo: p.photo || '', stations, favorites: stations.filter(st => st.fav) };
+  } catch (e) { return { name: '', photo: '', stations: [], favorites: [] }; }
+}
+// 저장 성공하면 true (사진이 너무 커서 저장 공간이 모자라면 false)
+function saveProfile(p) {
+  try {
+    localStorage.setItem(PROFILE_KEY, JSON.stringify({ name: p.name, photo: p.photo, stations: p.stations }));
+    return true;
+  } catch (e) { return false; }
+}
+
+// 그룹 만들기·들어가기 화면: 닉네임 칸을 내 이름으로 채우고, 도착역 칸 아래에 즐겨찾기 역 버튼을 붙임
+// stationFieldObj = stationField()가 돌려준 값, onChange = 버튼 상태 다시 계산하는 함수
+function applyProfile(nicknameInput, arrivalInput, stationFieldObj, onChange) {
+  const p = loadProfile();
+  if (p.name && !nicknameInput.value) nicknameInput.value = p.name;
+  if (p.favorites.length) {
+    const box = document.createElement('div');
+    box.className = 'fav-chips';
+    const label = document.createElement('span');
+    label.className = 'fav-chips-label';
+    label.textContent = '★ 즐겨찾기';
+    box.appendChild(label);
+    p.favorites.forEach(st => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'fav-chip';
+      b.textContent = st.name;
+      b.addEventListener('click', () => stationFieldObj.set(st));
+      box.appendChild(b);
+    });
+    arrivalInput.closest('.field').appendChild(box);
+  }
+  if (onChange) onChange();
 }

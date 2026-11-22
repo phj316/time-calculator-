@@ -9,6 +9,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 
+import fake_mode
 import route_service
 from data import station_repo, team_repo
 from logic.geo import walk_minutes
@@ -29,7 +30,7 @@ class InvalidInput(ValueError):
 
 
 def create_room(nickname: str, arrival: str, prep_minutes: int, lat: float, lng: float, place_label: str,
-                day_type: str, now: datetime) -> dict:
+                day_type: str, now: datetime, kind: str = "drink", name: str | None = None) -> dict:
     """방을 만들고 방장을 첫 멤버로 넣는다. 반환: {"code", "memberId", "token", "defaultDeparture"}"""
     nickname = check_nickname(nickname)
     check_station(arrival)
@@ -38,7 +39,7 @@ def create_room(nickname: str, arrival: str, prep_minutes: int, lat: float, lng:
         raise InvalidInput("NO_STATION", "근처에 역이 없습니다")
     departure = nearest[0]["name"]
     code = team_repo.create_room(place_label.strip() or "술자리", lat, lng, departure, day_type,
-                                 service_day_end(now), now)
+                                 service_day_end(now), now, kind, (name or "").strip() or None)
     member = team_repo.add_member(code, nickname, arrival, prep_minutes, now, is_host=True)
     return {"code": code, **member, "defaultDeparture": departure}
 
@@ -84,6 +85,8 @@ def room_view(code: str, now: datetime, now_minutes: int) -> dict:
 def _last_route(departure: str, arrival: str, day_type: str):
     if departure == arrival:
         return route_service.RouteResult(error="SAME_STATION", message="출발역과 도착역이 같습니다")
+    if fake_mode.is_on():  # 가짜 모드: 실제 시간표 대신 가짜 막차
+        return route_service.RouteResult(route=fake_mode.fake_last_route(departure, arrival, TRANSFER_BUFFER_MINUTES))
     return route_service.find_last_route(departure, arrival, day_type, TRANSFER_BUFFER_MINUTES)
 
 
@@ -94,7 +97,7 @@ def _member_result(m: dict, room: dict, routes: dict, now_minutes: int) -> dict:
     base = {
         "id": m["id"], "nickname": m["nickname"], "arrival": m["arrival"], "departure": departure,
         "departureIsDefault": departure == room["defaultDeparture"], "isHost": m["id"] == room["hostMemberId"],
-        "left": m["left"],
+        "left": m["left"], "arrivalCheck": m.get("arrivalCheck"),
         "prepMinutes": m["prepMinutes"], "walkMinutes": walk,
         "distanceM": round(distance) if distance is not None else None,
         "wakeUpTime": None, "wakeUpMinutes": None, "status": None, "error": None, "errorMessage": None,
@@ -126,5 +129,7 @@ def check_nickname(nickname: str) -> str:
 
 
 def check_station(name: str) -> None:
+    if fake_mode.is_on() and (name or "").strip():  # 가짜 모드: 목록에 없는 역도 통과
+        return
     if not station_repo.get_station(name):
         raise InvalidInput("UNKNOWN_STATION", f"역 목록에 없는 역: {name}")

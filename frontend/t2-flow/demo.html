@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<!-- 시연용: 열면 가짜 그룹 2개(+ 종료된 그룹 예시)를 이 폰에 '참여 중'으로 저장하고 첫 화면(로그인)으로 넘어감
+     서버가 가짜 모드(backend/.env FAKE_MODE=1)일 때 쓰는 것을 생각하고 만듦 (진짜 모드면 실제 역으로만 계산됨) -->
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="stylesheet" href="style.css">
+  <title>막차시계 - 시연 데이터</title>
+</head>
+<body>
+  <main class="wrap">
+    <div class="empty-state">
+      <p class="empty-title" id="msg">가짜 그룹을 만드는 중…</p>
+      <p class="empty-desc" id="sub"></p>
+    </div>
+  </main>
+  <script src="room-common.js"></script>
+  <script>
+    // 시연 그룹 2개 (내 이름은 도윤). check: 집 도착 확인 도장 (arrived 도착 완료 / failed 도착 실패)
+    const ME_NAME = '도윤';
+    const GROUPS = [
+      {
+        key: 'makcha-demo-room-v3',   // 만든 그룹 코드를 기억하는 칸 (다시 열어도 그룹이 늘지 않게)
+        place: { label: '홍대 삼거리포차', lat: 37.5571, lng: 126.9245, kind: 'drink' },
+        me: { arrival: '대화', check: 'arrived' },
+        friends: [
+          { nickname: '민석', arrival: '노원', check: 'failed' },
+          { nickname: '지훈', arrival: '수원', check: 'arrived' },
+          { nickname: '서연', arrival: '신촌', check: 'arrived' },
+          { nickname: '하늘', arrival: '인천', check: 'failed' },
+        ],
+      },
+      {
+        key: 'makcha-demo-room-b',
+        place: { label: '강남역 밥모임', lat: 37.4979, lng: 127.0276, kind: 'meal' },
+        me: { arrival: '대화' },
+        friends: [
+          { nickname: '유진', arrival: '잠실' },
+          { nickname: '현우', arrival: '분당' },
+        ],
+      },
+    ];
+    const OLD_DEMO_KEYS = ['makcha-demo-room', 'makcha-demo-room-v2'];  // 예전 시연 그룹 → 목록에서 빼기
+
+    // 종료된 그룹 예시: 서버에는 없고 이 폰 목록에만 있는 지난 모임 (끝난 시각이 지나서 회색으로 보임)
+    const ENDED = { code: 'DEMO00', placeLabel: '지난주 생일 파티', kind: 'meal', nickname: ME_NAME,
+                    expiresAt: '2026-11-12T04:00:00', ended: true };
+
+    // 그룹 하나 만들기 (이미 만든 게 아직 참여 중이면 그대로 둠)
+    async function makeGroup(g, seenAt) {
+      let old = null;
+      try { old = localStorage.getItem(g.key); } catch (e) { /* 무시 */ }
+      if (old && myRooms().some(r => r.code === old && !r.ended)) return;
+
+      const res = await api('/api/rooms', { method: 'POST', body: {
+        nickname: ME_NAME, arrival: g.me.arrival, prepMinutes: 5,
+        lat: g.place.lat, lng: g.place.lng, placeLabel: g.place.label, kind: g.place.kind,
+      } });
+      for (const f of g.friends) {
+        const joined = await api('/api/rooms/' + res.code + '/members', { method: 'POST',
+          body: { nickname: f.nickname, arrival: f.arrival, prepMinutes: 5 } });
+        if (f.check) {   // 도장 찍어 두기 (친구 본인 토큰으로)
+          await api('/api/rooms/' + res.code + '/members/' + joined.memberId, { method: 'PATCH',
+            body: { arrivalCheck: f.check }, token: joined.token });
+        }
+      }
+      if (g.me.check) {   // 내 도장
+        await api('/api/rooms/' + res.code + '/members/' + res.memberId, { method: 'PATCH',
+          body: { arrivalCheck: g.me.check }, token: res.token });
+      }
+      // 방이 끝나는 시각(다음 새벽 4시)을 서버에서 받아 같이 저장
+      const room = await api('/api/rooms/' + res.code);
+      saveMembership(res.code, res.memberId, res.token, {
+        placeLabel: room.placeLabel, kind: room.kind, nickname: ME_NAME, expiresAt: room.expiresAt, seenAt,
+      });
+      try { localStorage.setItem(g.key, res.code); } catch (e) { /* 무시 */ }
+    }
+
+    (async () => {
+      try {
+        if (!loadMembership(ENDED.code)) saveMembership(ENDED.code, 'demo-ended', 'demo-ended', { ...ENDED, seenAt: 1 });
+        try {
+          OLD_DEMO_KEYS.forEach(key => {
+            const older = localStorage.getItem(key);
+            if (older) { forgetMembership(older); localStorage.removeItem(key); }
+          });
+        } catch (e) { /* 무시 */ }
+
+        const now = Date.now();
+        for (let i = 0; i < GROUPS.length; i++) await makeGroup(GROUPS[i], now - i);  // 첫 그룹이 맨 위
+
+        // 내 이름이 비어 있으면 시연 이름으로
+        const profile = loadProfile();
+        if (!profile.name) { profile.name = ME_NAME; saveProfile(profile); }
+
+        // 첫 화면(로그인)부터 시작 + 메인에서 '어느 그룹을 볼까요?'가 꼭 뜨게
+        try { sessionStorage.removeItem('makcha-group-picked'); localStorage.removeItem('makcha-main-room'); } catch (e) { /* 무시 */ }
+        location.replace('index.html');
+      } catch (err) {
+        $('msg').textContent = '가짜 그룹을 못 만들었어요';
+        $('sub').textContent = errorMessage(err, '서버가 켜져 있는지, 가짜 모드(FAKE_MODE=1)인지 확인해 주세요');
+      }
+    })();
+  </script>
+</body>
+</html>

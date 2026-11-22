@@ -24,6 +24,8 @@ SCHEMA = """
 CREATE TABLE IF NOT EXISTS rooms (
     code              TEXT PRIMARY KEY,
     place_label       TEXT NOT NULL,
+    kind              TEXT NOT NULL DEFAULT 'drink',  -- 모임 종류 (drink, meal, cafe …). 이모티콘은 화면에서 붙임
+    name              TEXT,             -- 모임 이름 (방장이 정함). 없으면 화면에서 장소 이름을 씀
     lat               REAL NOT NULL,
     lng               REAL NOT NULL,
     default_departure TEXT NOT NULL,
@@ -41,7 +43,8 @@ CREATE TABLE IF NOT EXISTS members (
     prep_minutes INTEGER NOT NULL,
     token        TEXT NOT NULL,
     joined_at    TEXT NOT NULL,
-    left_at      TEXT                -- '나 먼저 갈게'를 누른 시각. NULL이면 아직 술자리에 있음
+    left_at      TEXT,               -- '나 먼저 갈게'를 누른 시각. NULL이면 아직 술자리에 있음
+    arrival_check TEXT               -- 집 도착 확인: 'arrived'(도착 완료) / 'failed'(도착 실패) / NULL(아직)
 );
 CREATE INDEX IF NOT EXISTS members_room ON members(room_code);
 """
@@ -70,11 +73,20 @@ def _connect() -> sqlite3.Connection:
     # 예전에 만든 rooms.db에는 left_at 칸이 없다 → 있으면 그대로, 없으면 추가
     if "left_at" not in {r["name"] for r in conn.execute("PRAGMA table_info(members)")}:
         conn.execute("ALTER TABLE members ADD COLUMN left_at TEXT")
+    # 예전 rooms.db에는 arrival_check(도착 확인) 칸이 없다 → 없으면 추가
+    if "arrival_check" not in {r["name"] for r in conn.execute("PRAGMA table_info(members)")}:
+        conn.execute("ALTER TABLE members ADD COLUMN arrival_check TEXT")
+    # 예전 rooms.db에는 name(모임 이름) 칸이 없다 → 없으면 추가
+    if "name" not in {r["name"] for r in conn.execute("PRAGMA table_info(rooms)")}:
+        conn.execute("ALTER TABLE rooms ADD COLUMN name TEXT")
+    # 예전 rooms.db에는 kind(모임 종류) 칸이 없다 → 없으면 추가 (예전 방은 모두 술자리)
+    if "kind" not in {r["name"] for r in conn.execute("PRAGMA table_info(rooms)")}:
+        conn.execute("ALTER TABLE rooms ADD COLUMN kind TEXT NOT NULL DEFAULT 'drink'")
     return conn
 
 
 def create_room(place_label: str, lat: float, lng: float, default_departure: str, day_type: str,
-                expires_at: datetime, now: datetime) -> str:
+                expires_at: datetime, now: datetime, kind: str = "drink", name: str | None = None) -> str:
     """방을 만들고 방 코드(예: K7Q2MD)를 돌려준다."""
     with closing(_connect()) as conn, conn:
         _purge_expired(conn, now)
@@ -82,9 +94,10 @@ def create_room(place_label: str, lat: float, lng: float, default_departure: str
             code = "".join(secrets.choice(CODE_ALPHABET) for _ in range(CODE_LENGTH))
             try:
                 conn.execute(
-                    "INSERT INTO rooms (code, place_label, lat, lng, default_departure, day_type, created_at, expires_at)"
-                    " VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                    (code, place_label, lat, lng, default_departure, day_type, now.isoformat(), expires_at.isoformat()))
+                    "INSERT INTO rooms (code, place_label, name, kind, lat, lng, default_departure, day_type, created_at, expires_at)"
+                    " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    (code, place_label, name, kind, lat, lng, default_departure, day_type, now.isoformat(),
+                     expires_at.isoformat()))
                 return code
             except sqlite3.IntegrityError:
                 continue  # 코드가 겹치면 다시
@@ -111,11 +124,13 @@ def get_room(code: str, now: datetime) -> dict:
     with closing(_connect()) as conn, conn:
         room = _require_room(conn, code, now)
         rows = conn.execute(
-            "SELECT id, nickname, arrival, departure, prep_minutes, joined_at, left_at FROM members"
+            "SELECT id, nickname, arrival, departure, prep_minutes, joined_at, left_at, arrival_check FROM members"
             " WHERE room_code = ? ORDER BY joined_at, rowid", (room["code"],)).fetchall()
     return {
         "code": room["code"],
         "placeLabel": room["place_label"],
+        "name": room["name"],
+        "kind": room["kind"],
         "lat": room["lat"],
         "lng": room["lng"],
         "defaultDeparture": room["default_departure"],
@@ -126,17 +141,19 @@ def get_room(code: str, now: datetime) -> dict:
         "members": [{
             "id": r["id"], "nickname": r["nickname"], "arrival": r["arrival"], "departure": r["departure"],
             "prepMinutes": r["prep_minutes"], "joinedAt": r["joined_at"], "left": r["left_at"] is not None,
+            "arrivalCheck": r["arrival_check"],
         } for r in rows],
     }
 
 
 UPDATABLE = {"nickname": "nickname", "arrival": "arrival", "departure": "departure", "prepMinutes": "prep_minutes",
-             "left": "left_at"}
+             "left": "left_at", "arrivalCheck": "arrival_check"}
 
 
 def update_member(code: str, member_id: str, token: str, changes: dict, now: datetime) -> None:
     """본인 정보 수정. changes 키: nickname, arrival, departure(None이면 방 기본값으로), prepMinutes,
-    left(True: 나 먼저 갈게 / False: 다시 있을래). 토큰이 틀리거나 다른 방 멤버면 NotYourMember."""
+    left(True: 나 먼저 갈게 / False: 다시 있을래), arrivalCheck('arrived' / 'failed' / None: 지우기).
+    토큰이 틀리거나 다른 방 멤버면 NotYourMember."""
     if "left" in changes:
         changes = {**changes, "left": now.isoformat() if changes["left"] else None}
     unknown = set(changes) - set(UPDATABLE)
