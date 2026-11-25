@@ -6,8 +6,9 @@
 #   걷는 시간 = 술자리 장소 → 그 멤버 출발역 거리로 추정 (logic/geo.walk_minutes)
 #   막차 계산 = route_service.find_last_route (단독 화면과 같은 계산, ODsay 경로는 캐시 재사용)
 
+import re
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import route_service
 from data import station_repo, team_repo
@@ -20,6 +21,12 @@ from logic.time_utils import service_day_end, to_hhmm
 TRANSFER_BUFFER_MINUTES = 2   # 단독 화면과 같은 환승 여유
 FALLBACK_WALK_MINUTES = 7     # 역 좌표가 없을 때
 NICKNAME_MAX = 12
+GROUP_NAME_MAX = 20
+ROOM_END_EXTRA_HOURS = 2   # 그룹은 운행일이 끝나는 새벽 4시에서 2시간 뒤, 다음 날 아침 6시에 끝난다 (모두 도착해도 6시까지는 그대로)
+GROUP_ICONS = ("moon", "subway", "bus", "clock")   # 기본 그림 id. 화면(room-common.js GROUP_ICONS)과 같은 목록
+# 직접 넣은 사진: 화면이 256px로 줄여 data URL(base64)로 보낸다. 형식·크기만 확인해서 그대로 저장
+PHOTO_PATTERN = re.compile(r"data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}")
+PHOTO_MAX_CHARS = 150_000   # 약 110KB. 256px JPEG는 보통 20~40KB
 
 
 class InvalidInput(ValueError):
@@ -29,24 +36,33 @@ class InvalidInput(ValueError):
 
 
 def create_room(nickname: str, arrival: str, prep_minutes: int, lat: float, lng: float, place_label: str,
-                day_type: str, now: datetime) -> dict:
-    """방을 만들고 방장을 첫 멤버로 넣는다. 반환: {"code", "memberId", "token", "defaultDeparture"}"""
+                day_type: str, now: datetime, group_name: str = "", group_icon: str = "moon",
+                avatar: str = "") -> dict:
+    """방을 만들고 방장을 첫 멤버로 넣는다. 반환: {"code", "memberId", "token", "defaultDeparture"}
+    group_name·group_icon: 방장이 정한 그룹 이름과 사진 (이름은 비워도 됨).
+    group_icon·avatar: 기본 그림 id 또는 직접 넣은 사진(data URL). avatar가 비면 화면이 닉네임 첫 글자를 보여 준다."""
     nickname = check_nickname(nickname)
     check_station(arrival)
+    group_name = (group_name or "").strip()
+    if len(group_name) > GROUP_NAME_MAX:
+        raise InvalidInput("GROUP_NAME_TOO_LONG", f"그룹 이름은 {GROUP_NAME_MAX}자까지 쓸 수 있습니다")
+    group_icon = check_picture(group_icon or "moon", "UNKNOWN_GROUP_ICON", "고를 수 없는 그룹 이미지입니다")
+    avatar = check_picture(avatar, "BAD_AVATAR", "쓸 수 없는 프로필 사진입니다", allow_empty=True)
     nearest = station_repo.nearest_stations(lat, lng, limit=1)
     if not nearest:
         raise InvalidInput("NO_STATION", "근처에 역이 없습니다")
     departure = nearest[0]["name"]
     code = team_repo.create_room(place_label.strip() or "술자리", lat, lng, departure, day_type,
-                                 service_day_end(now), now)
-    member = team_repo.add_member(code, nickname, arrival, prep_minutes, now, is_host=True)
+                                 room_end(now), now, group_name=group_name, group_icon=group_icon)
+    member = team_repo.add_member(code, nickname, arrival, prep_minutes, now, is_host=True, avatar=avatar)
     return {"code": code, **member, "defaultDeparture": departure}
 
 
-def join_room(code: str, nickname: str, arrival: str, prep_minutes: int, now: datetime) -> dict:
+def join_room(code: str, nickname: str, arrival: str, prep_minutes: int, now: datetime, avatar: str = "") -> dict:
     nickname = check_nickname(nickname)
     check_station(arrival)
-    member = team_repo.add_member(code, nickname, arrival, prep_minutes, now)
+    avatar = check_picture(avatar, "BAD_AVATAR", "쓸 수 없는 프로필 사진입니다", allow_empty=True)
+    member = team_repo.add_member(code, nickname, arrival, prep_minutes, now, avatar=avatar)
     return {"code": code.upper(), **member}
 
 
@@ -56,7 +72,36 @@ def update_member(code: str, member_id: str, token: str, changes: dict, now: dat
     for key in ("arrival", "departure"):
         if changes.get(key) is not None:
             check_station(changes[key])
+    if "avatar" in changes:
+        changes["avatar"] = check_picture(changes["avatar"], "BAD_AVATAR", "쓸 수 없는 프로필 사진입니다",
+                                          allow_empty=True)
+    # 도착하면 출발도 한 것 / 출발을 취소하면 도착도 취소
+    if changes.get("arrived") is True:
+        changes.setdefault("departed", True)
+    if changes.get("departed") is False:
+        changes["arrived"] = False
     team_repo.update_member(code, member_id, token, changes, now)
+
+
+def update_room(code: str, member_id: str, token: str, group_name: str | None, group_icon: str | None,
+                now: datetime) -> None:
+    """방장이 그룹 이름·사진 바꾸기. None인 항목은 그대로 둔다."""
+    changes = {}
+    if group_name is not None:
+        name = group_name.strip()
+        if len(name) > GROUP_NAME_MAX:
+            raise InvalidInput("GROUP_NAME_TOO_LONG", f"그룹 이름은 {GROUP_NAME_MAX}자까지 쓸 수 있습니다")
+        changes["groupName"] = name
+    if group_icon is not None:
+        changes["groupIcon"] = check_picture(group_icon or "moon", "UNKNOWN_GROUP_ICON", "고를 수 없는 그룹 이미지입니다")
+    if not changes:
+        raise InvalidInput("NO_CHANGES", "바꿀 내용이 없습니다")
+    team_repo.update_room(code, member_id, token, changes, now)
+
+
+def delete_by_member(code: str, member_id: str, token: str, now: datetime) -> dict:
+    """'삭제하기': 방장이면 방 전체 삭제, 멤버면 방에서 나가기. 반환: {"deleted": "room" | "member"}"""
+    return {"deleted": team_repo.delete_by_member(code, member_id, token, now)}
 
 
 def room_view(code: str, now: datetime, now_minutes: int) -> dict:
@@ -81,6 +126,11 @@ def room_view(code: str, now: datetime, now_minutes: int) -> dict:
     }
 
 
+def room_end(now: datetime) -> datetime:
+    """그룹이 저절로 끝나는 시각: 다음 날 아침 6시 (23:00 → 내일 06:00, 01:00 → 오늘 06:00)."""
+    return service_day_end(now) + timedelta(hours=ROOM_END_EXTRA_HOURS)
+
+
 def _last_route(departure: str, arrival: str, day_type: str):
     if departure == arrival:
         return route_service.RouteResult(error="SAME_STATION", message="출발역과 도착역이 같습니다")
@@ -92,9 +142,9 @@ def _member_result(m: dict, room: dict, routes: dict, now_minutes: int) -> dict:
     distance = station_repo.distance_to_station(departure, room["lat"], room["lng"])
     walk = walk_minutes(distance) if distance is not None else FALLBACK_WALK_MINUTES
     base = {
-        "id": m["id"], "nickname": m["nickname"], "arrival": m["arrival"], "departure": departure,
+        "id": m["id"], "nickname": m["nickname"], "avatar": m["avatar"], "arrival": m["arrival"], "departure": departure,
         "departureIsDefault": departure == room["defaultDeparture"], "isHost": m["id"] == room["hostMemberId"],
-        "left": m["left"],
+        "left": m["left"], "departed": m["departed"], "arrived": m["arrived"],
         "prepMinutes": m["prepMinutes"], "walkMinutes": walk,
         "distanceM": round(distance) if distance is not None else None,
         "wakeUpTime": None, "wakeUpMinutes": None, "status": None, "error": None, "errorMessage": None,
@@ -123,6 +173,19 @@ def check_nickname(nickname: str) -> str:
     if len(name) > NICKNAME_MAX:
         raise InvalidInput("BAD_NICKNAME", f"닉네임은 {NICKNAME_MAX}자까지입니다")
     return name
+
+
+def check_picture(value: str, error_code: str, message: str, allow_empty: bool = False) -> str:
+    """그룹·프로필 사진 값 확인: 기본 그림 id 또는 직접 넣은 사진(data URL). allow_empty면 빈 값도 됨."""
+    value = (value or "").strip()
+    if (allow_empty and not value) or value in GROUP_ICONS:
+        return value
+    if value.startswith("data:image/"):
+        if len(value) > PHOTO_MAX_CHARS:
+            raise InvalidInput("PHOTO_TOO_BIG", "사진이 너무 커요. 다른 사진으로 해 주세요")
+        if PHOTO_PATTERN.fullmatch(value):
+            return value
+    raise InvalidInput(error_code, message)
 
 
 def check_station(name: str) -> None:

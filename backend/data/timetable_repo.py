@@ -88,7 +88,7 @@ def _find_station_id(station_name: str, line: str) -> str:
     """역 이름 + 노선 → TAGO 지하철역 ID (ODsay 역 ID와 다른 체계). 환승역은 노선마다 ID가 다르다."""
     items = _call("GetKwrdFndSubwaySttnList", subwayStationName=station_name, numOfRows=50)
     for item in items:
-        if item["subwayStationName"] == station_name and _same_line(item.get("subwayRouteName", ""), line):
+        if _same_station(item["subwayStationName"], station_name) and _same_line(item.get("subwayRouteName", ""), line):
             return item["subwayStationId"]
     raise TimetableError(f"시간표 역을 찾지 못함: {station_name} ({line})")
 
@@ -139,9 +139,18 @@ def _items(body: dict, what: str) -> list[dict]:
 
 def _same_line(route_name: str, line: str) -> bool:
     """'서울 3호선' / '3호선', '경의중앙' / '경의중앙선', '공항' / '공항철도'처럼 표기 차이를 무시하고 비교
-    (시간표 API는 '경의중앙'·'공항'·'수인분당', ODsay는 '경의중앙선'·'공항철도'·'수인.분당선'으로 준다)"""
-    strip = lambda s: re.sub(r"(선|철도)$", "", re.sub(r"^(수도권|서울)\s*|[\s.·]", "", s))
+    (시간표 API는 '경의중앙'·'공항'·'수인분당'·'서해선', ODsay는 '경의중앙선'·'공항철도'·'수인.분당선'·'서해선(대곡-원시)'로 준다)
+    괄호 안 구간 설명, 가운데 점(. ·), 띄어쓰기를 빼고 비교한다."""
+    strip = lambda s: re.sub(r"(선|철도)$", "", re.sub(r"^(수도권|서울)\s*|\s|\([^)]*\)|[.·]", "", s))
     return strip(route_name) == strip(line)
+
+
+def _same_station(api_name: str, name: str) -> bool:
+    """'김포공항역' / '김포공항'처럼 끝의 '역'과 괄호 설명을 빼고 비교 (시간표 API가 노선마다 다르게 적음)"""
+    def strip(s: str) -> str:
+        s = re.sub(r"\([^)]*\)|\s", "", s)
+        return s[:-1] if s.endswith("역") and len(s) > 2 else s
+    return strip(api_name) == strip(name)
 
 
 def _hhmmss_to_hhmm(value: str) -> str:

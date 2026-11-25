@@ -8,6 +8,7 @@
 # (키가 없거나 토큰을 아끼고 싶을 때). 이때 저장된 경로가 없는 역 쌍은 ROUTE_NOT_CACHED로 실패한다.
 
 import os
+import re
 from dataclasses import dataclass, field
 
 from data import odsay_client, station_repo, timetable_repo
@@ -42,8 +43,19 @@ def warm_up() -> None:
 def find_last_route(departure: str, arrival: str, day_type: str, transfer_buffer_minutes: int = 0,
                     arrive_by: str | int | None = None) -> RouteResult:
     """진짜 막차 조합(route)을 찾는다. arrive_by("HH:MM" 또는 운행일 기준 분, 도착역 기준)를 주면
-    그 시각까지 도착하는 가장 늦은 조합(target_route)도 같은 시간표로 함께 찾는다."""
-    loaded = load_route_legs(departure, arrival, day_type)
+    그 시각까지 도착하는 가장 늦은 조합(target_route)도 같은 시간표로 함께 찾는다.
+    최단거리 경로로 열차가 이어지지 않으면(예: 시간표 데이터가 없는 GTX-A가 낀 경우) 최소환승 경로로 한 번 더 찾는다."""
+    found = _find_last_route(departure, arrival, day_type, transfer_buffer_minutes, arrive_by, sopt=1)
+    if found.error == "NO_CONNECTING_TRAIN":
+        retry = _find_last_route(departure, arrival, day_type, transfer_buffer_minutes, arrive_by, sopt=2)
+        if not retry.error:
+            return retry
+    return found
+
+
+def _find_last_route(departure: str, arrival: str, day_type: str, transfer_buffer_minutes: int,
+                     arrive_by: str | int | None, sopt: int) -> RouteResult:
+    loaded = load_route_legs(departure, arrival, day_type, sopt=sopt)
     if isinstance(loaded, RouteResult):
         return loaded
 
@@ -67,20 +79,20 @@ def find_last_route(departure: str, arrival: str, day_type: str, transfer_buffer
     if arrive_by is not None:
         target_chain = find_last_train_chain(segments, walks, transfer_buffer_minutes, arrive_by)
         if target_chain is not None:
-            target = _route_from_chain(target_chain, kept_by_leg)
+            target = _route_from_chain(target_chain, kept_by_leg, legs)
 
     return RouteResult(
-        route=_route_from_chain(chain, kept_by_leg),
+        route=_route_from_chain(chain, kept_by_leg, legs),
         excluded=_relevant_excluded(chain, excluded_by_leg),
         target_route=target,
     )
 
 
-def load_route_legs(departure: str, arrival: str, day_type: str) -> dict | RouteResult:
+def load_route_legs(departure: str, arrival: str, day_type: str, sopt: int = 1) -> dict | RouteResult:
     """ODsay 경로의 구간마다 역 목록과 걸러내지 않은 전체 시간표를 붙여 돌려준다 (막차 계산·플랜 B 공용).
     반환: {"legs": [{"line", "from", "to", "rideMinutes", "stations", "trains"}, ...], "walks": [환승 도보 분, ...]}
     실패하면 error가 든 RouteResult."""
-    odsay_route = _find_odsay_route(departure, arrival)
+    odsay_route = _find_odsay_route(departure, arrival, sopt)
     if isinstance(odsay_route, RouteResult):
         return odsay_route
 
@@ -102,14 +114,34 @@ def load_route_legs(departure: str, arrival: str, day_type: str) -> dict | Route
     return {"legs": legs, "walks": [t["walk_minutes"] for t in odsay_route["transfers"]]}
 
 
-def _route_from_chain(chain: list[dict], kept_by_leg: list[list[dict]]) -> dict:
-    """열차 조합에 행선지를 붙여 화면에 넘길 경로 형식으로."""
-    for seg, kept in zip(chain, kept_by_leg):
+def _route_from_chain(chain: list[dict], kept_by_leg: list[list[dict]], legs: list[dict] | None = None) -> dict:
+    """열차 조합에 행선지를 붙여 화면에 넘길 경로 형식으로.
+    legs를 주면 구간마다 지나는 역 전체와 실제 좌표(stops)도 붙인다 → 지도 탭에서 실제 노선 모양으로 그림."""
+    for i, (seg, kept) in enumerate(zip(chain, kept_by_leg)):
         seg["destination"] = next((t["destination"] for t in kept if t["depart"] == seg["depart"]), None)
+        if legs and i < len(legs):
+            seg["stops"] = [_stop(name, seg["line"]) for name in legs[i]["stations"]]
     return {"segments": chain, "transfers": [s["to"] for s in chain[:-1]]}
 
 
-def _find_odsay_route(departure: str, arrival: str) -> dict | RouteResult:
+def _line_key(line: str) -> str:
+    """'수도권 공항철도' · '서해선(대곡-원시)' · '수인.분당선' → '공항철도' · '서해선' · '수인분당선' (역 좌표 노선 이름과 맞추기)"""
+    return re.sub(r"^수도권\s*|\([^)]*\)|[.·\s]", "", line or "")
+
+
+def _stop(name: str, line: str) -> dict:
+    """지나는 역 하나: 이름 + 그 노선 승강장 좌표 (좌표가 없으면 lat·lng가 None)."""
+    try:
+        coords = (station_repo.get_station(name) or {}).get("coords") or {}
+    except KeyError:   # 역 목록에 없는 역 (테스트용 가짜 목록 등) → 좌표 없이
+        coords = {}
+    key = _line_key(line)
+    match = next((c for k, c in coords.items() if _line_key(k) == key), None)         or next((c for k, c in coords.items() if key and (key in _line_key(k) or _line_key(k) in key)), None)         or next(iter(coords.values()), None)
+    return {"name": name, "lat": match[0] if match else None, "lng": match[1] if match else None}
+
+
+def _find_odsay_route(departure: str, arrival: str, sopt: int = 1) -> dict | RouteResult:
+    """ODsay 지하철 경로. sopt 1=최단거리(기본), 2=최소환승."""
     start, end = station_repo.get_station(departure), station_repo.get_station(arrival)
     if not start or not end:
         return RouteResult(error="UNKNOWN_STATION", message=f"역 목록에 없는 역: {departure if not start else arrival}")
@@ -123,14 +155,15 @@ def _find_odsay_route(departure: str, arrival: str) -> dict | RouteResult:
     # (역 목록의 노선 순서가 바뀌어도 이미 받은 경로를 다시 쓰도록, 저장된 조합을 항상 먼저 쓴다)
     pairs = [(s, e) for s in start_ids for e in end_ids]
     cached = [(s, e) for s, e in pairs
-              if (odsay_client.DEFAULT_CACHE_DIR / f"subwayPath_{s}_{e}_sopt1.json").exists()]
+              if (odsay_client.DEFAULT_CACHE_DIR / f"subwayPath_{s}_{e}_sopt{sopt}.json").exists()]
     if cached:
         pairs = cached
     elif _odsay_cache_only():
             return RouteResult(error="ROUTE_NOT_CACHED",
                                message=f"{departure}→{arrival} 경로가 저장돼 있지 않습니다 (ODsay 호출 꺼 둠)")
 
-    result = odsay_client.find_route(*pairs[0])
+    # 최단거리(기본)는 예전과 똑같이 부르고, 최소환승일 때만 sopt를 넘긴다
+    result = odsay_client.find_route(*pairs[0]) if sopt == 1 else odsay_client.find_route(*pairs[0], sopt=sopt)
     if not result["ok"]:
         return RouteResult(error="ROUTE_FAILED", message=result.get("message", ""))
     return result

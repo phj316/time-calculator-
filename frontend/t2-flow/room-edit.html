@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<!-- 같이 보기: 방 수정하기 (첫 화면 '참여 중인 방' ⋯ 메뉴에서 옴)
+     방장: 그룹 사진·이름 + 내 프로필 / 멤버: 내 프로필만. 이 폰에 저장된 토큰이 있어야 바꿀 수 있다 -->
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111A2E">
+  <script>/* 저장된 화면 모드(다크/화이트)를 그리기 전에 적용 */try{if(localStorage.getItem('makcha-theme')==='light'){document.documentElement.dataset.theme='light';document.querySelector('meta[name="theme-color"]').content='#F3F5FA';}}catch(e){}</script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+  <link rel="stylesheet" href="style.css?v=20261120i">
+  <title>막차시계 - 방 수정하기</title>
+</head>
+<body>
+  <main class="wrap">
+    <div class="topbar">
+      <a class="back" href="index.html" aria-label="뒤로">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+      </a>
+      <div class="brand">막차<span>시계</span></div>
+    </div>
+
+    <div class="title-row">
+      <h1 class="title">방<br>수정하기</h1>
+    </div>
+    <p class="help room-help" id="status" aria-live="polite">방 정보를 불러오는 중…</p>
+
+    <form id="form" autocomplete="off" hidden>
+      <!-- 그룹 사진·이름 (방장만 보임) -->
+      <div class="card room-group-card" id="group-card" hidden>
+        <div class="profile-row">
+          <div id="group-avatar"></div>
+          <label class="field">
+            <span>그룹 이름</span>
+            <input id="group-name" type="text" maxlength="20" placeholder="예: 금요일 동기 모임">
+          </label>
+        </div>
+        <div id="group-avatar-panel" hidden></div>
+      </div>
+
+      <!-- 내 프로필 -->
+      <div class="card room-me">
+        <div class="card-title room-step">내 프로필</div>
+        <div class="profile-row">
+          <div id="my-avatar"></div>
+          <label class="field">
+            <span>닉네임</span>
+            <input id="nickname" type="text" maxlength="12" placeholder="예: 민석">
+          </label>
+        </div>
+        <div id="my-avatar-panel" hidden></div>
+        <div class="field station-field">
+          <label for="arrival">목적지</label>
+          <input id="arrival" type="text" placeholder="예: 대화">
+          <ul class="suggest" id="arrival-list" hidden></ul>
+          <p class="hint" id="arrival-hint" aria-live="polite"></p>
+        </div>
+        <div class="row">
+          <span class="label">나갈 준비<small>짐 챙기기, 계산</small></span>
+          <div class="stepper">
+            <button type="button" class="step" data-delta="-1" aria-label="준비 시간 줄이기">−</button>
+            <span class="val" id="prep-val">5분</span>
+            <button type="button" class="step" data-delta="1" aria-label="준비 시간 늘리기">+</button>
+          </div>
+        </div>
+      </div>
+
+      <p class="hint error room-error" id="form-error" role="alert"></p>
+      <div class="spacer"></div>
+      <button class="btn primary" type="submit" id="save" disabled>저장하기</button>
+      <a class="room-join-link" id="to-room" href="#">홈으로 돌아가기 →</a>
+    </form>
+  </main>
+
+  <script src="room-common.js?v=20261120i"></script>
+  <script>
+    const code = (new URLSearchParams(location.search).get('code') || '').trim().toUpperCase();
+    const me = code ? loadMembership(code) : null;
+    $('to-room').href = 'index.html#home';
+
+    let room = null, mine = null, prep = 5, groupPic = null, myPic = null;
+    const arrival = stationField($('arrival'), $('arrival-list'), $('arrival-hint'), update);
+
+    function fail(text) { $('status').textContent = text; $('form').hidden = true; }
+    function update() { $('save').disabled = !(arrival.selected && $('nickname').value.trim()); }
+    $('nickname').addEventListener('input', () => { update(); if (myPic) myPic.refresh(); });
+    document.querySelectorAll('.step').forEach(b => b.addEventListener('click', () => {
+      prep = Math.min(20, Math.max(0, prep + Number(b.dataset.delta)));
+      $('prep-val').textContent = prep + '분';
+    }));
+
+    async function load() {
+      if (!code || !me) return fail('이 폰에서 들어간 방이 아니라서 수정할 수 없어. 첫 화면으로 돌아가 줘.');
+      try {
+        room = await api('/api/rooms/' + encodeURIComponent(code), { timeoutMs: 30000 });
+      } catch (err) {
+        if (err.status === 404) { forgetMembership(code); return fail('방이 없거나 이미 끝났어.'); }
+        return fail(errorMessage(err, '방 정보를 못 불러왔어. 서버가 켜져 있는지 확인해 줘.'));
+      }
+      mine = room.members.find(m => m.id === me.memberId);
+      if (!mine) { forgetMembership(code); return fail('이 방에서 내 정보를 못 찾았어. 방에서 나갔거나 방이 바뀌었어.'); }
+
+      // 방장만 그룹 사진·이름을 바꿀 수 있다
+      if (mine.isHost) {
+        $('group-card').hidden = false;
+        $('group-name').value = room.groupName || '';
+        groupPic = avatarPicker($('group-avatar'), $('group-avatar-panel'), {
+          initial: room.groupIcon || DEFAULT_GROUP_ICON, label: '그룹 사진',
+          fallback: () => $('group-name').value || room.placeLabel });
+      }
+      $('nickname').value = mine.nickname;
+      myPic = avatarPicker($('my-avatar'), $('my-avatar-panel'), {
+        initial: mine.avatar || '', label: '내 프로필 사진', fallback: () => $('nickname').value || '나' });
+      prep = mine.prepMinutes;
+      $('prep-val').textContent = prep + '분';
+      // 지금 목적지를 골라 둔 상태로 시작 (노선 표시를 위해 역 목록에서 찾음)
+      let station = { name: mine.arrival, lines: [] };
+      try {
+        const found = await api('/api/stations?q=' + encodeURIComponent(mine.arrival));
+        station = found.find(s => s.name === mine.arrival) || station;
+      } catch (e) { /* 노선 표시만 빠짐 */ }
+      arrival.set(station);
+
+      $('status').textContent = '';
+      $('form').hidden = false;
+      update();
+    }
+
+    $('form').addEventListener('submit', async e => {
+      e.preventDefault();
+      if ($('save').disabled) return;
+      $('save').disabled = true;
+      $('save').textContent = '저장하는 중…';
+      $('form-error').textContent = '';
+      try {
+        // 바뀐 것만 보낸다
+        const body = {};
+        const nickname = $('nickname').value.trim();
+        if (nickname !== mine.nickname) body.nickname = nickname;
+        if (arrival.selected.name !== mine.arrival) body.arrival = arrival.selected.name;
+        if (prep !== mine.prepMinutes) body.prepMinutes = prep;
+        if (myPic.value !== (mine.avatar || '')) body.avatar = myPic.value;
+        if (Object.keys(body).length) {
+          await api('/api/rooms/' + encodeURIComponent(code) + '/members/' + encodeURIComponent(me.memberId),
+                    { method: 'PATCH', body, token: me.token });
+        }
+        const extra = { nickname };
+        if (mine.isHost) {
+          const groupName = $('group-name').value.trim();
+          const groupBody = {};
+          if (groupName !== (room.groupName || '')) groupBody.groupName = groupName;
+          if (groupPic.value !== room.groupIcon) groupBody.groupIcon = groupPic.value;
+          if (Object.keys(groupBody).length) {
+            await api('/api/rooms/' + encodeURIComponent(code), {
+              method: 'PATCH', body: { memberId: me.memberId, ...groupBody }, token: me.token });
+          }
+          Object.assign(extra, { groupName, groupIcon: groupPic.value });
+        }
+        saveMembership(code, me.memberId, me.token, extra);  // 첫 화면 목록도 바로 바뀌게
+        openRoomHome(code);
+      } catch (err) {
+        $('form-error').textContent = errorMessage(err, '저장하지 못했어. 다시 해 줘');
+        $('save').textContent = '저장하기';
+        update();
+      }
+    });
+
+    load();
+  </script>
+</body>
+</html>
