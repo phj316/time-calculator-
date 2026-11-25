@@ -101,3 +101,13 @@ def test_transfer_count_mismatch_rejected():
 def test_empty_legs_rejected():
     with pytest.raises(ValueError):
         follow_route([], 0)
+
+
+def test_branch_train_drops_at_junction():
+    # 1호선 수원 → 평택: 남은 열차가 서동탄행뿐이면 병점(갈림역, 위치 2)에서 내린다
+    stations = ["수원", "세류", "병점", "세마", "오산대", "오산"]
+    legs = [{"line": "1호선", "from": "수원", "to": "오산", "rideMinutes": 15,
+             "stations": stations, "trains": [{"depart": "23:50", "destination": "서동탄"}]}]
+    res = follow_route(legs, to_minutes("23:40"))
+    assert res["reachesArrival"] is False
+    assert res["dropStation"] == "병점"

@@ -14,4 +14,7 @@ def test_timetable_time_and_line_normalizing():
     # 실제 시간표 API(2026-11-06)는 공항철도를 '공항'으로 준다
     assert timetable_repo._same_line("공항", "공항철도")
     assert not timetable_repo._same_line("공항", "김포골드라인")
+    # 실제 시간표 API(2026-11-18)는 '수인분당', ODsay는 '수인.분당선'
+    assert timetable_repo._same_line("수인분당", "수인.분당선")
+    assert not timetable_repo._same_line("수인분당", "4호선")
     assert timetable_repo._hhmmss_to_hhmm("234830") == "23:48"  # 초 단위가 붙어 오는 경우
