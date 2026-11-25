@@ -93,13 +93,56 @@ async function fillMyProfile({ nickname, picker, arrival }) {
   if (nickname && !nickname.value.trim()) { nickname.value = user.nickname; nickname.dispatchEvent(new Event('input')); }
   if (picker && user.avatar && !picker.value) picker.set(user.avatar);
   if (arrival && user.homeStation && !arrival.selected) {
-    let station = { name: user.homeStation, lines: [] };
-    try {
-      const found = await api('/api/stations?q=' + encodeURIComponent(user.homeStation));
-      station = found.find(s => s.name === user.homeStation) || station;
-    } catch (e) { /* 노선 표시만 빠짐 */ }
+    const station = await lookupStation(user.homeStation);
     if (!arrival.selected) arrival.set(station);
   }
+}
+// 역 이름 → 역 정보(노선 포함). 못 찾으면 이름만
+async function lookupStation(name) {
+  try {
+    const found = await api('/api/stations?q=' + encodeURIComponent(name));
+    return found.find(s => s.name === name) || { name, lines: [] };
+  } catch (e) {
+    return { name, lines: [] };   // 노선 표시만 빠짐
+  }
+}
+
+// ----- 즐겨찾기 역: 역 입력칸 아래 동그란 버튼 (로그인한 사람의 집 근처 역 + 내 프로필의 즐겨찾기 역) -----
+// 누르면 그 역이 바로 채워지고, 지금 고른 역의 버튼은 파랗게 켜진다
+function favoriteStations() {
+  const login = loadAuth();
+  const user = login && login.user;
+  if (!user) return [];
+  const items = user.homeStation ? [{ station: user.homeStation, label: '집' }] : [];
+  (user.favorites || []).forEach(f => { if (!items.some(i => i.station === f.station)) items.push(f); });
+  return items;
+}
+function favoriteChips(field, input) {
+  const items = favoriteStations();
+  if (!items.length) return;
+  const box = document.createElement('div');
+  box.className = 'fav-chips';
+  box.setAttribute('role', 'group');
+  box.setAttribute('aria-label', '즐겨찾기 역');
+  const buttons = items.map(f => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'fav-chip';
+    if (f.label) {
+      const tag = document.createElement('b');
+      tag.textContent = f.label;
+      b.appendChild(tag);
+    }
+    b.appendChild(document.createTextNode(f.station));
+    b.addEventListener('click', async () => field.set(await lookupStation(f.station)));
+    box.appendChild(b);
+    return [b, f.station];
+  });
+  const sync = () => buttons.forEach(([b, name]) =>
+    b.setAttribute('aria-pressed', String(!!field.selected && field.selected.name === name)));
+  field.watch(sync);
+  sync();
+  (input.closest('.station-field') || input.parentNode).appendChild(box);
 }
 
 // ----- 앱 안 팝업 (브라우저 기본 confirm/alert/prompt 대신, 나중에 앱으로 바꿔도 그대로) -----
@@ -548,7 +591,9 @@ async function deleteMyRoom(r, container, list) {
 // ----- 역 자동완성 -----
 // input 아래 ul.suggest 에 /api/stations 후보를 보여 주고, 고르면 onChoose(station) 호출
 function stationField(input, list, hint, onChoose) {
-  const field = { selected: null };
+  const watchers = [];   // 고른 역이 바뀔 때 알려 줄 곳 (즐겨찾기 버튼 켜기·끄기)
+  const field = { selected: null, watch: fn => watchers.push(fn) };
+  const changed = () => watchers.forEach(fn => fn(field.selected));
   let timer = null, no = 0, results = [];
   function close() { list.hidden = true; list.innerHTML = ''; results = []; }
   function setHint(text, error) { hint.textContent = text; hint.classList.toggle('error', !!error); }
@@ -556,13 +601,15 @@ function stationField(input, list, hint, onChoose) {
     field.selected = st;
     input.value = st.name;
     close();
-    setHint('✓ ' + st.lines.join(' · '));
+    setHint(st.lines.length ? '✓ ' + st.lines.join(' · ') : '✓');
     if (onChoose) onChoose(st);
+    changed();
   }
   field.set = st => choose(st);
   input.addEventListener('input', () => {
     field.selected = null;
     if (onChoose) onChoose(null);
+    changed();
     setHint('');
     clearTimeout(timer);
     timer = setTimeout(async () => {

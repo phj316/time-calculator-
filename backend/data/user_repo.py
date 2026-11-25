@@ -9,6 +9,7 @@
 #   - 카카오로 가입한 계정은 비밀번호가 없다 (kakao_id로 찾는다).
 
 import base64
+import json
 import hashlib
 import hmac
 import secrets
@@ -33,6 +34,7 @@ CREATE TABLE IF NOT EXISTS users (
     nickname      TEXT NOT NULL,
     avatar        TEXT NOT NULL DEFAULT '',   -- 기본 그림 id 또는 사진 data URL ('': 닉네임 첫 글자)
     home_station  TEXT NOT NULL DEFAULT '',   -- 집 근처 역 (그룹 목적지 기본값)
+    favorites     TEXT NOT NULL DEFAULT '[]', -- 즐겨찾기 역 JSON: [{"station": "강남", "label": "회사"}, ...]
     created_at    TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS sessions (
@@ -61,6 +63,9 @@ def _connect() -> sqlite3.Connection:
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     conn.executescript(SCHEMA)
+    # 예전에 만든 users.db에는 favorites 칸이 없다 → 없으면 추가
+    if "favorites" not in {r["name"] for r in conn.execute("PRAGMA table_info(users)")}:
+        conn.execute("ALTER TABLE users ADD COLUMN favorites TEXT NOT NULL DEFAULT '[]'")
     return conn
 
 
@@ -127,7 +132,7 @@ def find_by_kakao_id(kakao_id: str) -> dict | None:
     return _public(row) if row else None
 
 
-PROFILE_FIELDS = {"nickname": "nickname", "avatar": "avatar", "homeStation": "home_station"}
+PROFILE_FIELDS = {"nickname": "nickname", "avatar": "avatar", "homeStation": "home_station", "favorites": "favorites"}
 
 
 def update_profile(user_id: str, changes: dict) -> dict:
@@ -136,6 +141,8 @@ def update_profile(user_id: str, changes: dict) -> dict:
         raise ValueError(f"바꿀 수 없는 항목: {sorted(unknown)}")
     with closing(_connect()) as conn, conn:
         for key, value in changes.items():
+            if key == "favorites":
+                value = json.dumps(value, ensure_ascii=False)
             conn.execute(f"UPDATE users SET {PROFILE_FIELDS[key]} = ? WHERE id = ?", (value, user_id))
     return get_user(user_id)
 
@@ -144,8 +151,16 @@ def _public(row: sqlite3.Row) -> dict:
     """화면에 돌려줄 정보 (비밀번호 해시·카카오 회원번호는 빼고)."""
     return {
         "id": row["id"], "loginId": row["login_id"], "nickname": row["nickname"], "avatar": row["avatar"],
-        "homeStation": row["home_station"], "provider": "kakao" if row["kakao_id"] else "password",
+        "homeStation": row["home_station"], "favorites": _favorites(row["favorites"]), "provider": "kakao" if row["kakao_id"] else "password",
     }
+
+
+def _favorites(raw: str) -> list:
+    try:
+        value = json.loads(raw or "[]")
+    except ValueError:
+        return []
+    return value if isinstance(value, list) else []
 
 
 # ---------------------------------------------------------------- 로그인 상태

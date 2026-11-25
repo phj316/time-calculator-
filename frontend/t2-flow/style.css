@@ -1088,3 +1088,47 @@ body.chat-open .tabbar, body.chat-open .fab { display: none; }
 .chat-viewer img { display: block; max-width: 94vw; max-height: 90vh; border-radius: 16px; }
 .ended-rooms .my-room[data-code] { cursor: pointer; }
 .ended-rooms .my-room[data-code]:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; border-radius: 14px; }
+
+/* ===== ⭐ 즐겨찾기 역 (room-common.js favoriteChips · signup.html 내 프로필) ===== */
+.fav-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.fav-chip {
+  display: inline-flex; align-items: center; gap: 5px; height: 34px; padding: 0 13px;
+  border: 2px solid var(--line); border-radius: 999px; background: var(--soft); color: var(--ink);
+  font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.fav-chip b { font-weight: 700; color: var(--accent); }
+.fav-chip[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.fav-chip[aria-pressed="true"] b { color: var(--on-primary); opacity: .85; }
+.fav-chip:focus-visible, .fav-del:focus-visible, .fav-add-btn:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+
+.fav-list { list-style: none; margin: 0; padding: 0 16px 6px; display: flex; flex-direction: column; gap: 8px; }
+.fav-list[hidden] { display: none; }
+.fav-item {
+  display: flex; align-items: center; gap: 10px; padding: 10px 8px 10px 14px;
+  border: 2px solid var(--line); border-radius: 16px; background: var(--soft);
+}
+.fav-item > div { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 8px; overflow: hidden; }
+.fav-item b { flex: none; font-size: 13px; color: var(--accent); }
+.fav-item span { font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fav-del {
+  flex: none; display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0;
+  border: 0; border-radius: 50%; background: transparent; color: var(--sub); cursor: pointer;
+}
+.fav-del:hover { background: var(--hover); color: var(--ink); }
+.fav-add { display: grid; grid-template-columns: 112px minmax(0, 1fr) 60px; align-items: end; }
+.fav-add > * { min-width: 0; }
+.fav-add input { width: 100%; min-width: 0; }
+.fav-add[hidden] { display: none; }
+.fav-add .field { padding-right: 0; }
+.fav-add .fav-label { padding-right: 0; }
+.fav-add .fav-station { padding-left: 8px; }
+.fav-add .station-field .suggest { left: -96px; right: -46px; }   /* 목록은 칸 전체 너비로 */
+.fav-add-btn {   /* 작은 동그라미: 역 칸과 10px 띄우고, 칸 높이(46px) 가운데에 맞춤 */
+  width: 34px; height: 34px; margin: 0 16px 16px 0; padding: 0; justify-self: end;
+  display: flex; align-items: center; justify-content: center;
+  border: 0; border-radius: 50%; background: var(--primary); color: var(--on-primary); cursor: pointer;
+  box-shadow: 0 2px 0 var(--primary-shadow);
+}
+.fav-add-btn:disabled { background: var(--soft); color: var(--muted-ink); box-shadow: 0 2px 0 var(--card-shadow); cursor: not-allowed; }
+.fav-card > .hint { margin: 0 16px 10px; }
+.fav-card > .hint:empty { display: none; }

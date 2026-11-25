@@ -9,7 +9,7 @@
   <script>/* 저장된 화면 모드(다크/화이트)를 그리기 전에 적용 */try{if(localStorage.getItem('makcha-theme')==='light'){document.documentElement.dataset.theme='light';document.querySelector('meta[name="theme-color"]').content='#F3F5FA';}}catch(e){}</script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
-  <link rel="stylesheet" href="style.css?v=20261125a">
+  <link rel="stylesheet" href="style.css?v=20261125b">
   <title>막차시계 - 회원가입</title>
 </head>
 <body>
@@ -45,6 +45,27 @@
         </div>
       </div>
 
+      <!-- 즐겨찾기 역 (내 프로필 수정 때만): 그룹 만들기·들어가기의 도착역 칸 아래 버튼으로 나온다 -->
+      <div class="card room-me fav-card" id="fav-card" hidden>
+        <div class="card-title room-step">즐겨찾기 역</div>
+        <ul class="fav-list" id="fav-list"></ul>
+        <div class="fav-add" id="fav-add">
+          <label class="field fav-label">
+            <span>이름표</span>
+            <input id="fav-label" type="text" maxlength="10" autocomplete="off" placeholder="예: 회사">
+          </label>
+          <div class="field station-field fav-station">
+            <label for="fav-station">역</label>
+            <input id="fav-station" type="text" autocomplete="off" placeholder="예: 강남">
+            <ul class="suggest" id="fav-station-list" hidden></ul>
+          </div>
+          <button type="button" class="fav-add-btn" id="fav-add-btn" aria-label="즐겨찾기에 추가" disabled>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+        </div>
+        <p class="hint" id="fav-station-hint" aria-live="polite"></p>
+      </div>
+
       <!-- 계정 (내 프로필 수정 때는 숨김) -->
       <div class="card auth-card" id="account-card">
         <div class="card-title room-step">계정</div>
@@ -68,7 +89,7 @@
     </form>
   </main>
 
-  <script src="room-common.js?v=20261125a"></script>
+  <script src="room-common.js?v=20261125b"></script>
   <script>
     const params = new URLSearchParams(location.search);
     const editing = params.get('mode') === 'edit';
@@ -109,6 +130,58 @@
       }
     }
 
+    // ----- 즐겨찾기 역 (내 프로필 수정 때만). [저장하기]를 눌러야 서버에 저장된다
+    const FAVORITES_MAX = 8;   // backend auth_service.FAVORITES_MAX와 같음
+    let favorites = [];
+    const favStation = stationField($('fav-station'), $('fav-station-list'), $('fav-station-hint'), syncFavAdd);
+    function syncFavAdd() { $('fav-add-btn').disabled = !favStation.selected || favorites.length >= FAVORITES_MAX; }
+    function renderFavs() {
+      const list = $('fav-list');
+      list.textContent = '';
+      favorites.forEach((f, i) => {
+        const li = document.createElement('li');
+        li.className = 'fav-item';
+        const text = document.createElement('div');
+        if (f.label) {
+          const tag = document.createElement('b');
+          tag.textContent = f.label;
+          text.appendChild(tag);
+        }
+        const st = document.createElement('span');
+        st.textContent = f.station;
+        text.appendChild(st);
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'fav-del';
+        del.setAttribute('aria-label', (f.label || f.station) + ' 즐겨찾기 지우기');
+        del.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+        del.addEventListener('click', () => { favorites.splice(i, 1); renderFavs(); clearError(); });
+        li.append(text, del);
+        list.appendChild(li);
+      });
+      list.hidden = !favorites.length;
+      $('fav-add').hidden = favorites.length >= FAVORITES_MAX;
+      syncFavAdd();
+    }
+    $('fav-add-btn').addEventListener('click', () => {
+      if (!favStation.selected) return;
+      const station = favStation.selected.name;
+      if (favorites.some(f => f.station === station)) {
+        $('fav-station-hint').textContent = '이미 즐겨찾기한 역이야';
+        $('fav-station-hint').classList.add('error');
+        return;
+      }
+      favorites.push({ station, label: $('fav-label').value.trim() });
+      $('fav-label').value = '';
+      $('fav-station').value = '';
+      favStation.selected = null;
+      $('fav-station-hint').textContent = '';
+      $('fav-station-hint').classList.remove('error');
+      renderFavs();
+      clearError();
+      $('fav-label').focus();
+    });
+
     // 내 프로필 수정 모드: 계정 칸·카카오 버튼 숨기고 지금 값 채우기
     if (editing) {
       document.title = '막차시계 - 내 프로필';
@@ -120,6 +193,9 @@
         const user = await refreshMe();
         if (!user) { location.replace('login.html'); return; }
         $('nickname').value = '';   // fillMyProfile은 빈 칸만 채운다
+        favorites = (user.favorites || []).map(f => ({ station: f.station, label: f.label || '' }));
+        renderFavs();
+        $('fav-card').hidden = false;
         await fillMyProfile({ nickname: $('nickname'), picker: pic, arrival: home });
       })();
     }
@@ -135,6 +211,7 @@
       $('form-error').textContent = '';
       const profile = { nickname: $('nickname').value.trim(), avatar: pic.value,
                         homeStation: home.selected ? home.selected.name : '' };
+      if (editing) profile.favorites = favorites;
       try {
         if (editing) {
           const user = await api('/api/auth/me', { method: 'PATCH', body: profile, auth: true });

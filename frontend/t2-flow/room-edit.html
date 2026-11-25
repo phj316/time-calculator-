@@ -9,7 +9,7 @@
   <script>/* 저장된 화면 모드(다크/화이트)를 그리기 전에 적용 */try{if(localStorage.getItem('makcha-theme')==='light'){document.documentElement.dataset.theme='light';document.querySelector('meta[name="theme-color"]').content='#F3F5FA';}}catch(e){}</script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
-  <link rel="stylesheet" href="style.css?v=20261125a">
+  <link rel="stylesheet" href="style.css?v=20261125b">
   <title>막차시계 - 방 수정하기</title>
 </head>
 <body>
@@ -73,7 +73,7 @@
     </form>
   </main>
 
-  <script src="room-common.js?v=20261125a"></script>
+  <script src="room-common.js?v=20261125b"></script>
   <script>
     const code = (new URLSearchParams(location.search).get('code') || '').trim().toUpperCase();
     const me = code ? loadMembership(code) : null;
@@ -81,6 +81,7 @@
 
     let room = null, mine = null, prep = 5, groupPic = null, myPic = null;
     const arrival = stationField($('arrival'), $('arrival-list'), $('arrival-hint'), update);
+    favoriteChips(arrival, $('arrival'));   // 집 근처 역 + 즐겨찾기 역 버튼
 
     function fail(text) { $('status').textContent = text; $('form').hidden = true; }
     function update() { $('save').disabled = !(arrival.selected && $('nickname').value.trim()); }

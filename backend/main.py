@@ -505,10 +505,16 @@ class LoginRequest(BaseModel):
     password: str = Field(max_length=128)
 
 
+class FavoriteStation(BaseModel):
+    station: str = Field(max_length=40)
+    label: str = Field(default="", max_length=40)   # 이름표 (10자 제한은 auth_service)
+
+
 class ProfileUpdateRequest(BaseModel):
     nickname: str | None = Field(default=None, max_length=40)
     avatar: str | None = Field(default=None, max_length=200_000)
     homeStation: str | None = Field(default=None, max_length=40)
+    favorites: list[FavoriteStation] | None = Field(default=None, max_length=20)  # 즐겨찾기 역 (개수 제한 8개는 auth_service)
 
 
 def _bearer(authorization: str) -> str:
@@ -545,7 +551,7 @@ def auth_me(authorization: str = Header(default="")):
 
 @app.patch("/api/auth/me")
 def update_profile(req: ProfileUpdateRequest, authorization: str = Header(default="")):
-    changes = {k: v for k, v in req.model_dump().items() if v is not None}
+    changes = {k: v for k, v in req.model_dump().items() if v is not None}   # favorites는 dict 목록으로 옴
     try:
         return auth_service.update_profile(_bearer(authorization), changes, datetime.now())
     except auth_service.AuthError as e:
