@@ -38,7 +38,7 @@ def test_signup_returns_token_and_profile():
     res = _signup(loginId="  JiHyun_01 ")
     assert res["token"]
     assert res["user"] == {"id": res["user"]["id"], "loginId": "jihyun_01", "nickname": "지현", "avatar": "bus",
-                           "homeStation": "대화", "provider": "password"}
+                           "homeStation": "대화", "favorites": [], "provider": "password"}
     assert auth_me(bearer(res["token"]))["nickname"] == "지현"
 
 

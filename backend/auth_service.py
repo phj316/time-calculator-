@@ -16,6 +16,8 @@ PASSWORD_MIN, PASSWORD_MAX = 8, 64
 MAX_FAILS, LOCK_MINUTES = 5, 10          # 같은 아이디로 10분 안에 5번 틀리면 10분 동안 막기
 KAKAO_STATE_MINUTES = 10                 # 카카오 로그인 화면에 다녀오는 데 주는 시간
 KAKAO_DEFAULT_NICKNAME = "카카오친구"
+FAVORITES_MAX = 8                        # 즐겨찾기 역 최대 개수
+FAVORITE_LABEL_MAX = 10                  # 이름표 글자 수 (예: 회사, 학교, 여친집)
 
 _lock = threading.Lock()
 _fails: dict[str, list[datetime]] = {}   # 아이디 → 최근에 틀린 시각들 (서버 메모리)
@@ -76,8 +78,33 @@ def update_profile(token: str, changes: dict, now: datetime) -> dict:
     user = me(token, now)
     checked = check_profile(changes.get("nickname", user["nickname"]), changes.get("avatar", user["avatar"]),
                             changes.get("homeStation", user["homeStation"]))
-    return user_repo.update_profile(user["id"], {"nickname": checked["nickname"], "avatar": checked["avatar"],
-                                                 "homeStation": checked["home_station"]})
+    fields = {"nickname": checked["nickname"], "avatar": checked["avatar"], "homeStation": checked["home_station"]}
+    if "favorites" in changes:
+        fields["favorites"] = check_favorites(changes["favorites"])
+    return user_repo.update_profile(user["id"], fields)
+
+
+def check_favorites(items) -> list:
+    """즐겨찾기 역 검사: 역 목록에 있는 역만, 같은 역은 한 번만, 최대 FAVORITES_MAX개. 이름표는 비워도 됨."""
+    if not isinstance(items, list):
+        raise AuthError("BAD_FAVORITES", "즐겨찾기 형식이 맞지 않아요")
+    if len(items) > FAVORITES_MAX:
+        raise AuthError("TOO_MANY_FAVORITES", f"즐겨찾기는 {FAVORITES_MAX}개까지예요")
+    result, seen = [], set()
+    for item in items:
+        station = str((item or {}).get("station") or "").strip()
+        label = str((item or {}).get("label") or "").strip()
+        if len(label) > FAVORITE_LABEL_MAX:
+            raise AuthError("BAD_FAVORITE_LABEL", f"이름표는 {FAVORITE_LABEL_MAX}자까지예요")
+        try:
+            team_service.check_station(station)
+        except team_service.InvalidInput as e:
+            raise AuthError(e.code, str(e))
+        if station in seen:
+            raise AuthError("DUPLICATE_FAVORITE", f"이미 즐겨찾기한 역이에요: {station}")
+        seen.add(station)
+        result.append({"station": station, "label": label})
+    return result
 
 
 # ---------------------------------------------------------------- 카카오 로그인
