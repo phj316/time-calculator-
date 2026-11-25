@@ -1023,3 +1023,68 @@ body.has-tabbar .wrap { padding-bottom: calc(112px + env(safe-area-inset-bottom)
 
 /* 스크롤바 자리를 늘 비워 둔다: 내용이 긴 탭(홈)과 짧은 탭(그룹)을 오갈 때 화면 너비가 같아서 아래 툴바·화면이 좌우로 움직이지 않음 */
 html { scrollbar-gutter: stable; }
+
+/* ===== 💬 그룹 채팅 (index.html + chat.js) ===== */
+.chat {
+  position: fixed; inset: 0; z-index: 50; background: var(--bg);
+  display: flex; flex-direction: column;
+  max-width: 440px; margin: 0 auto;
+  padding: calc(16px + env(safe-area-inset-top)) 0 calc(12px + env(safe-area-inset-bottom));
+}
+.chat[hidden] { display: none; }
+body.chat-open { overflow: hidden; }
+body.chat-open .tabbar, body.chat-open .fab { display: none; }
+.chat-top { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 8px; padding: 0 16px 12px; border-bottom: 2px solid var(--line); }
+.chat-title {
+  margin: 0; text-align: center; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-family: "Jua", sans-serif; font-weight: 400; font-size: 22px;
+}
+.chat-scroll { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 8px 16px 12px; }
+.chat-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.chat-day {
+  align-self: center; margin: 8px 0 2px; padding: 3px 12px; border-radius: 999px;
+  background: var(--soft); color: var(--sub); font-size: 12px;
+}
+.chat-msg { display: flex; align-items: flex-start; gap: 8px; max-width: 86%; }
+.chat-msg.cont { margin-top: -6px; }
+.chat-msg.mine { align-self: flex-end; }
+.chat-msg .avatar.chat-pic { width: 36px; height: 36px; border: 2px solid var(--line); }
+.chat-msg .avatar.chat-pic .avatar-initial { font-size: 16px; }
+.chat-msg.cont .avatar.chat-pic { visibility: hidden; }   /* 같은 사람이 이어서 보내면 사진은 첫 줄에만 */
+.chat-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.chat-msg.mine .chat-body { align-items: flex-end; }
+.chat-name { font-size: 13px; color: var(--sub); font-weight: 600; }
+.chat-row { display: flex; align-items: flex-end; gap: 6px; min-width: 0; }
+.chat-msg.mine .chat-row { flex-direction: row-reverse; }
+.chat-bubble {
+  min-width: 0; padding: 9px 13px; border-radius: 18px; border-top-left-radius: 6px;
+  background: var(--card); border: 2px solid var(--line); color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.chat-msg.mine .chat-bubble { background: var(--primary); border-color: var(--primary); color: var(--on-primary); border-top-left-radius: 18px; border-top-right-radius: 6px; }
+.chat-bubble p { margin: 0; white-space: pre-wrap; }
+.chat-bubble.photo-only { padding: 0; border: 0; background: transparent; }
+.chat-photo { display: block; max-width: min(220px, 60vw); max-height: 280px; border-radius: 14px; cursor: zoom-in; object-fit: cover; }
+.chat-bubble:not(.photo-only) .chat-photo { margin: -3px -7px 6px; max-width: calc(100% + 14px); }
+.chat-time { flex: none; font-size: 11px; color: var(--placeholder); }
+.chat-error { margin: 0 16px; min-height: 0; }
+.chat-error:empty { display: none; }
+.chat-form { display: flex; align-items: center; gap: 8px; padding: 10px 16px 0; border-top: 2px solid var(--line); }
+.chat-form[hidden] { display: none; }
+.chat-photo-btn {
+  flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0;
+  border: 2px solid var(--line); border-radius: 50%; background: var(--card); color: var(--sub); cursor: pointer;
+}
+.chat-photo-btn:disabled { opacity: .5; cursor: wait; }
+.chat-photo-btn:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+.chat-input {
+  flex: 1; min-width: 0; height: 46px; padding: 0 16px; border-radius: 999px;
+  border: 2px solid var(--line); background: var(--card); color: var(--ink); font: inherit;
+}
+.chat-input:focus { outline: none; border-color: var(--accent); background: var(--focus-bg); }
+.chat-send { flex: none; width: 46px; height: 46px; border-radius: 50%; box-shadow: 0 3px 0 var(--primary-shadow); }
+.chat-send:disabled { box-shadow: 0 3px 0 var(--card-shadow); }
+.chat-viewer { padding: 0; background: transparent; border: 0; max-width: 94vw; max-height: 90vh; }
+.chat-viewer img { display: block; max-width: 94vw; max-height: 90vh; border-radius: 16px; }
+.ended-rooms .my-room[data-code] { cursor: pointer; }
+.ended-rooms .my-room[data-code]:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; border-radius: 14px; }

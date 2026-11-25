@@ -104,6 +104,30 @@ def delete_by_member(code: str, member_id: str, token: str, now: datetime) -> di
     return {"deleted": team_repo.delete_by_member(code, member_id, token, now)}
 
 
+CHAT_TEXT_MAX = 500
+CHAT_PHOTO_MAX_CHARS = 600_000   # 약 450KB. 화면에서 긴 변 960px JPEG로 줄여 보내면 보통 100~250KB
+
+
+def send_message(code: str, member_id: str, token: str, text: str, photo: str, now: datetime) -> dict:
+    """채팅 보내기: 글이나 사진 중 하나는 있어야 한다."""
+    text = (text or "").strip()
+    photo = (photo or "").strip()
+    if len(text) > CHAT_TEXT_MAX:
+        raise InvalidInput("CHAT_TOO_LONG", f"메시지는 {CHAT_TEXT_MAX}자까지입니다")
+    if photo:
+        if len(photo) > CHAT_PHOTO_MAX_CHARS:
+            raise InvalidInput("PHOTO_TOO_BIG", "사진이 너무 커요. 다른 사진으로 해 주세요")
+        if not PHOTO_PATTERN.fullmatch(photo):
+            raise InvalidInput("BAD_PHOTO", "사진 파일만 보낼 수 있어요")
+    if not text and not photo:
+        raise InvalidInput("EMPTY_MESSAGE", "보낼 내용이 없습니다")
+    return team_repo.add_message(code, member_id, token, text, photo, now)
+
+
+def chat_messages(code: str, member_id: str, token: str, after: int, now: datetime) -> dict:
+    return team_repo.list_messages(code, member_id, token, max(0, after), now)
+
+
 def room_view(code: str, now: datetime, now_minutes: int) -> dict:
     """방 정보 + 멤버별 계산 결과(먼저 일어날 순서). now_minutes는 상태 판정용 (시연 모드면 그 시각)."""
     room = team_repo.get_room(code, now)
