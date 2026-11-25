@@ -3,7 +3,8 @@
 # 술자리 방(rooms)과 멤버(members)를 SQLite 파일 하나에 저장한다 (설치할 것 없음, 파이썬 기본 sqlite3).
 #   파일: backend/resources/rooms.db (git에 올리지 않음). 테스트는 set_db_path()로 임시 파일을 쓴다.
 #
-# 방은 운행일이 끝나는 다음 새벽 04:00(expires_at)에 사라진다. 읽거나 만들 때 지난 방을 지운다.
+# 방은 expires_at(다음 날 아침)에 끝난다. 끝난 방은 방 기능(보기·들어가기·수정)에서는 없는 방으로 보이지만,
+# 채팅을 다시 볼 수 있게 ENDED_KEEP_DAYS일 동안 남겨 두었다가 지운다 (읽거나 만들 때 지움).
 # 로그인이 없으므로 멤버마다 비밀 토큰을 주고, 수정할 때 토큰이 맞아야 본인 정보만 바꿀 수 있다.
 
 import hmac
@@ -11,12 +12,14 @@ import secrets
 import sqlite3
 import uuid
 from contextlib import closing
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 DEFAULT_DB_PATH = Path(__file__).resolve().parent.parent / "resources" / "rooms.db"
 CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # 헷갈리는 0·O·1·I 제외
 CODE_LENGTH = 6
+ENDED_KEEP_DAYS = 30   # 끝난 방(채팅 기록 포함)을 남겨 두는 날 수 (화면의 종료된 그룹 보관 기간과 같음)
+CHAT_PAGE = 200        # 채팅을 한 번에 돌려주는 최대 개수 (최근 것부터)
 
 _db_path = DEFAULT_DB_PATH
 
@@ -49,6 +52,16 @@ CREATE TABLE IF NOT EXISTS members (
     arrived_at   TEXT                -- 홈 [도착]을 누른 시각 (집에 도착). NULL이면 아직
 );
 CREATE INDEX IF NOT EXISTS members_room ON members(room_code);
+CREATE TABLE IF NOT EXISTS messages (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    room_code  TEXT NOT NULL REFERENCES rooms(code) ON DELETE CASCADE,
+    member_id  TEXT NOT NULL,        -- 보낸 멤버 (방에서 나가도 메시지는 남음)
+    nickname   TEXT NOT NULL,        -- 보낼 때 닉네임 (나간 멤버도 이름이 보이게)
+    text       TEXT NOT NULL DEFAULT '',
+    photo      TEXT NOT NULL DEFAULT '',   -- 사진 data URL (없으면 '')
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS messages_room ON messages(room_code, id);
 """
 
 
@@ -57,6 +70,11 @@ class RoomNotFound(Exception):
 
 
 class NotYourMember(Exception):
+    pass
+
+
+class RoomEnded(Exception):
+    """끝난 방에 채팅을 보내려 할 때 (끝난 방 채팅은 보기만 된다)."""
     pass
 
 
@@ -216,13 +234,53 @@ def _check_member(conn: sqlite3.Connection, code: str, member_id: str, token: st
         raise NotYourMember(member_id)
 
 
-def _require_room(conn: sqlite3.Connection, code: str, now: datetime) -> sqlite3.Row:
+# ---------------------------------------------------------------- 채팅
+def add_message(code: str, member_id: str, token: str, text: str, photo: str, now: datetime) -> dict:
+    """채팅 보내기 (그 방 멤버만, 진행 중인 방만). 반환: 저장한 메시지."""
+    with closing(_connect()) as conn, conn:
+        room = _require_room(conn, code, now, allow_ended=True)
+        _check_member(conn, room["code"], member_id, token)
+        if room["expires_at"] <= now.isoformat():
+            raise RoomEnded(code)
+        nickname = conn.execute("SELECT nickname FROM members WHERE id = ?", (member_id,)).fetchone()["nickname"]
+        cur = conn.execute(
+            "INSERT INTO messages (room_code, member_id, nickname, text, photo, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+            (room["code"], member_id, nickname, text, photo, now.isoformat()))
+        row = conn.execute(_MESSAGE_SELECT + " WHERE m.id = ?", (cur.lastrowid,)).fetchone()
+    return _message(row)
+
+
+def list_messages(code: str, member_id: str, token: str, after: int, now: datetime) -> dict:
+    """채팅 읽기 (그 방 멤버만). 끝난 방도 ENDED_KEEP_DAYS 동안은 읽을 수 있다.
+    after: 이 id보다 새 메시지만 (0이면 최근 CHAT_PAGE개). 반환: {"messages": [...], "ended": bool}"""
+    with closing(_connect()) as conn, conn:
+        room = _require_room(conn, code, now, allow_ended=True)
+        _check_member(conn, room["code"], member_id, token)
+        rows = conn.execute(_MESSAGE_SELECT + " WHERE m.room_code = ? AND m.id > ? ORDER BY m.id DESC LIMIT ?",
+                            (room["code"], after, CHAT_PAGE)).fetchall()
+    return {"messages": [_message(r) for r in reversed(rows)], "ended": room["expires_at"] <= now.isoformat()}
+
+
+# 프로필 사진은 지금 멤버 정보에서 가져온다 (나간 멤버면 빈 값 → 닉네임 첫 글자)
+_MESSAGE_SELECT = ("SELECT m.id, m.member_id, m.nickname, m.text, m.photo, m.created_at, COALESCE(u.avatar, '') AS avatar"
+                   " FROM messages m LEFT JOIN members u ON u.id = m.member_id")
+
+
+def _message(r: sqlite3.Row) -> dict:
+    return {"id": r["id"], "memberId": r["member_id"], "nickname": r["nickname"], "avatar": r["avatar"],
+            "text": r["text"], "photo": r["photo"], "createdAt": r["created_at"]}
+
+
+def _require_room(conn: sqlite3.Connection, code: str, now: datetime, allow_ended: bool = False) -> sqlite3.Row:
+    """방 찾기. 없거나 끝난 방이면 RoomNotFound (allow_ended면 끝난 방도 돌려줌: 채팅 다시 보기용)."""
     _purge_expired(conn, now)
     room = conn.execute("SELECT * FROM rooms WHERE code = ?", ((code or "").upper(),)).fetchone()
-    if room is None:
+    if room is None or (not allow_ended and room["expires_at"] <= now.isoformat()):
         raise RoomNotFound(code)
     return room
 
 
 def _purge_expired(conn: sqlite3.Connection, now: datetime) -> None:
-    conn.execute("DELETE FROM rooms WHERE expires_at <= ?", (now.isoformat(),))
+    """끝난 지 ENDED_KEEP_DAYS일이 지난 방을 지운다 (멤버·채팅도 같이 지워짐)."""
+    cutoff = (now - timedelta(days=ENDED_KEEP_DAYS)).isoformat()
+    conn.execute("DELETE FROM rooms WHERE expires_at <= ?", (cutoff,))

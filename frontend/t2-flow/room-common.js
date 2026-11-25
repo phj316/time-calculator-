@@ -445,6 +445,7 @@ function renderMyRooms(container, list, { ended = false } = {}) {
     const a = document.createElement(ended ? 'div' : 'a');
     a.className = 'my-room has-icon';
     if (!ended) a.href = 'room.html?code=' + encodeURIComponent(r.code);
+    else { a.dataset.code = r.code; a.tabIndex = 0; a.setAttribute('role', 'button'); }   // 종료된 그룹: 누르면 채팅 다시 보기 (index.html)
     const icon = avatarNode(r.groupIcon || DEFAULT_GROUP_ICON, r.groupName || r.placeLabel, 'small');
     const text = document.createElement('div');
     const b = document.createElement('b');

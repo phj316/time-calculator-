@@ -77,16 +77,10 @@ function renderTop() {
   $('group-count').setAttribute('aria-label', '인원 ' + count + '명');
   $('prev-group').hidden = $('next-group').hidden = rooms.length < 2;
 
-  const login = loadAuth();
-  const me = $('me-btn');
-  if (login && login.user) {
-    me.href = 'signup.html?mode=edit';
-    me.textContent = '';
-    me.appendChild(avatarNode(login.user.avatar, login.user.nickname, 'tiny'));
-  } else {
-    me.href = 'login.html';
-  }
+  // 💬 채팅: 보고 있는 그룹이 있을 때만 (자리는 그대로 두고 안 보이게만 해서 위쪽 배치가 안 흔들림)
+  $('chat-btn').style.visibility = current && loadMembership(current) ? 'visible' : 'hidden';
 }
+$('chat-btn').addEventListener('click', () => { if (current) openChat(current); });
 
 // ---------------------------------------------------------------- 🏠 대시보드
 async function loadRoom() {
@@ -272,6 +266,16 @@ $('my-room-list').addEventListener('click', e => {
   showTab('home');
 });
 
+// 종료된 그룹을 누르면 그날 채팅 다시 보기
+$('ended-room-list').addEventListener('click', e => {
+  const item = e.target.closest('.my-room[data-code]');
+  if (item) openChat(item.dataset.code, { ended: true });
+});
+$('ended-room-list').addEventListener('keydown', e => {
+  const item = e.target.closest('.my-room[data-code]');
+  if (item && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openChat(item.dataset.code, { ended: true }); }
+});
+
 // ---------------------------------------------------------------- 🚩 초대 코드
 const CODE_LENGTH = 6;  // 방 코드 길이 (backend team_repo.CODE_LENGTH와 같음)
 // 초대 코드 칸: 홈(그룹이 없을 때)과 지도 탭에 하나씩. 6자리를 다 넣으면 → 버튼이 파래진다
@@ -288,6 +292,7 @@ function codeForm(formId, inputId, goId) {
 codeForm('home-code-form', 'home-code-input', 'home-code-go');
 
 // ---------------------------------------------------------------- ⚙️ 설정 (화면 모드 · 내 프로필 · 로그아웃)
+// 내 프로필은 여기서만 들어간다 (홈 왼쪽 위 자리는 💬 채팅)
 $('settings-btn').addEventListener('click', openSettings);
 function openSettings() {
   const login = loadAuth();

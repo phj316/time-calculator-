@@ -23,7 +23,8 @@
 #
 # 그룹 방(team_service.py): POST /api/rooms(방 만들기) · GET /api/rooms/{code}(멤버별 결과) ·
 # POST /api/rooms/{code}/members(들어가기) · PATCH /api/rooms/{code}/members/{id}(본인 정보 수정, X-Member-Token)
-# 방은 SQLite(resources/rooms.db)에 저장되고 다음 새벽 04:00에 사라진다.
+# 채팅: GET·POST /api/rooms/{code}/chat (그 방 멤버만, X-Member-Token). 끝난 그룹 채팅은 보기만 된다.
+# 방은 SQLite(resources/rooms.db)에 저장되고 다음 날 아침에 끝난다 (채팅 다시 보기용으로 30일 보관).
 
 import hashlib
 from contextlib import asynccontextmanager
@@ -382,6 +383,8 @@ def _room_error(e: Exception):
         return HTTPException(status_code=403, detail={"code": "NOT_YOUR_MEMBER", "message": "본인 정보만 바꿀 수 있습니다"})
     if isinstance(e, team_repo.NotHost):
         return HTTPException(status_code=403, detail={"code": "NOT_HOST", "message": "그룹 정보는 방장만 바꿀 수 있습니다"})
+    if isinstance(e, team_repo.RoomEnded):
+        return HTTPException(status_code=409, detail={"code": "ROOM_ENDED", "message": "끝난 그룹에는 보낼 수 없어요"})
     if isinstance(e, team_service.InvalidInput):
         return HTTPException(status_code=422, detail={"code": e.code, "message": str(e)})
     raise e
@@ -456,6 +459,33 @@ def delete_by_member(code: str, member_id: str, x_member_token: str = Header(def
     try:
         return team_service.delete_by_member(code, member_id, x_member_token, datetime.now())
     except (team_repo.RoomNotFound, team_repo.NotYourMember) as e:
+        raise _room_error(e)
+
+
+# ---------------------------------------------------------------- 그룹 채팅
+
+class ChatSendRequest(BaseModel):
+    memberId: str
+    text: str = Field(default="", max_length=2000)       # 글자 수 제한(500자)은 team_service에서
+    photo: str = Field(default="", max_length=700_000)   # 사진 data URL (크기·형식 검사는 team_service)
+
+
+@app.get("/api/rooms/{code}/chat")
+def chat_messages(code: str, memberId: str, after: int = Query(default=0, ge=0),
+                  x_member_token: str = Header(default="")):
+    """채팅 읽기 (after보다 새 메시지만). 끝난 그룹도 볼 수 있고 ended가 true로 온다."""
+    try:
+        return team_service.chat_messages(code, memberId, x_member_token, after, datetime.now())
+    except (team_repo.RoomNotFound, team_repo.NotYourMember) as e:
+        raise _room_error(e)
+
+
+@app.post("/api/rooms/{code}/chat")
+def send_message(code: str, req: ChatSendRequest, x_member_token: str = Header(default="")):
+    """채팅 보내기 (글 또는 사진). 끝난 그룹에는 못 보낸다(409)."""
+    try:
+        return team_service.send_message(code, req.memberId, x_member_token, req.text, req.photo, datetime.now())
+    except (team_repo.RoomNotFound, team_repo.NotYourMember, team_repo.RoomEnded, team_service.InvalidInput) as e:
         raise _room_error(e)
 
 
