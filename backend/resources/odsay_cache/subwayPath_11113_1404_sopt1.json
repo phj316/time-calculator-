@@ -1,0 +1,153 @@
+{
+  "result": {
+    "globalStartName": "사리",
+    "globalEndName": "평택",
+    "globalTravelTime": 61,
+    "globalDistance": 50.1,
+    "globalStationCount": 15,
+    "fare": 2450,
+    "cashFare": 2550,
+    "driveInfoSet": {
+      "driveInfo": [
+        {
+          "laneID": "116",
+          "laneName": "수인.분당선",
+          "startName": "사리",
+          "stationCount": 5,
+          "wayCode": 1,
+          "wayName": "청량리"
+        },
+        {
+          "laneID": "1",
+          "laneName": "1호선",
+          "startName": "수원",
+          "stationCount": 10,
+          "wayCode": 2,
+          "wayName": "신창"
+        }
+      ]
+    },
+    "exChangeInfoSet": {
+      "exChangeInfo": [
+        {
+          "laneName": "수인.분당선",
+          "startName": "사리",
+          "exName": "수원",
+          "exSID": 184,
+          "fastTrain": 6,
+          "fastDoor": 4,
+          "exWalkTime": 300
+        }
+      ]
+    },
+    "stationSet": {
+      "stations": [
+        {
+          "startID": 11113,
+          "startName": "사리",
+          "endSID": 11112,
+          "endName": "야목",
+          "travelTime": 5
+        },
+        {
+          "startID": 11112,
+          "startName": "야목",
+          "endSID": 11111,
+          "endName": "어천",
+          "travelTime": 8
+        },
+        {
+          "startID": 11111,
+          "startName": "어천",
+          "endSID": 11110,
+          "endName": "오목천",
+          "travelTime": 13
+        },
+        {
+          "startID": 11110,
+          "startName": "오목천",
+          "endSID": 11109,
+          "endName": "고색",
+          "travelTime": 15
+        },
+        {
+          "startID": 11109,
+          "startName": "고색",
+          "endSID": 1545,
+          "endName": "수원",
+          "travelTime": 18
+        },
+        {
+          "startID": 184,
+          "startName": "수원",
+          "endSID": 185,
+          "endName": "세류",
+          "travelTime": 27
+        },
+        {
+          "startID": 185,
+          "startName": "세류",
+          "endSID": 186,
+          "endName": "병점",
+          "travelTime": 31
+        },
+        {
+          "startID": 186,
+          "startName": "병점",
+          "endSID": 187,
+          "endName": "세마",
+          "travelTime": 35
+        },
+        {
+          "startID": 187,
+          "startName": "세마",
+          "endSID": 188,
+          "endName": "오산대",
+          "travelTime": 39
+        },
+        {
+          "startID": 188,
+          "startName": "오산대",
+          "endSID": 189,
+          "endName": "오산",
+          "travelTime": 43
+        },
+        {
+          "startID": 189,
+          "startName": "오산",
+          "endSID": 190,
+          "endName": "진위",
+          "travelTime": 46
+        },
+        {
+          "startID": 190,
+          "startName": "진위",
+          "endSID": 1401,
+          "endName": "송탄",
+          "travelTime": 50
+        },
+        {
+          "startID": 1401,
+          "startName": "송탄",
+          "endSID": 1402,
+          "endName": "서정리",
+          "travelTime": 53
+        },
+        {
+          "startID": 1402,
+          "startName": "서정리",
+          "endSID": 1403,
+          "endName": "평택지제",
+          "travelTime": 57
+        },
+        {
+          "startID": 1403,
+          "startName": "평택지제",
+          "endSID": 1404,
+          "endName": "평택",
+          "travelTime": 61
+        }
+      ]
+    }
+  }
+}

@@ -12,6 +12,7 @@
 # 중간역 도착 시각은 구간 승차 시간을 역 수로 나눠 추정한다.
 
 from logic.time_utils import to_hhmm, to_minutes
+from logic.train_filter import branch_leave_index
 
 
 def follow_route(legs: list[dict], start: int, transfer_walk_minutes: list[int] | None = None,
@@ -89,6 +90,9 @@ def _reach_index(destination: str | None, stations: list[str]) -> int:
     dest = (destination or "").strip()
     if dest in stations:
         return stations.index(dest)
+    leave = branch_leave_index(dest, stations)  # 갈림역에서 다른 갈래로 빠지면 거기서 내린다
+    if leave is not None:
+        return leave
     return len(stations) - 1
 
 
