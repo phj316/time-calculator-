@@ -60,6 +60,16 @@ def get_leg_departures(line: str, from_name: str, to_name: str, day_type: str, d
     return get_departures(from_name, line, day_type, direction)
 
 
+def uses_csv(line: str, from_name: str, to_name: str, day_type: str) -> bool:
+    """get_leg_departures가 이 구간을 CSV(1~9호선)로 계산하는지. 아니면 TAGO."""
+    line_no = _csv_line_no(line)
+    if not line_no or not CSV_PATH.exists() or day_type not in CSV_DAY:
+        return False
+    by_station, _ = _load_csv(str(CSV_PATH))
+    day = CSV_DAY[day_type]
+    return all((line_no, day, _norm_station(n)) in by_station for n in (from_name, to_name))
+
+
 # ================================================================ TAGO API
 
 def get_departures(station_name: str, line: str, day_type: str, direction: str) -> list[dict]:
@@ -139,16 +149,18 @@ def _items(body: dict, what: str) -> list[dict]:
 
 def _same_line(route_name: str, line: str) -> bool:
     """'서울 3호선' / '3호선', '경의중앙' / '경의중앙선', '공항' / '공항철도'처럼 표기 차이를 무시하고 비교
-    (시간표 API는 '경의중앙'·'공항'·'수인분당'·'서해선', ODsay는 '경의중앙선'·'공항철도'·'수인.분당선'·'서해선(대곡-원시)'로 준다)
-    괄호 안 구간 설명, 가운데 점(. ·), 띄어쓰기를 빼고 비교한다."""
-    strip = lambda s: re.sub(r"(선|철도)$", "", re.sub(r"^(수도권|서울)\s*|\s|\([^)]*\)|[.·]", "", s))
+    (시간표 API는 '경의중앙'·'공항'·'수인분당'·'서해선'·'의정부',
+     ODsay는 '경의중앙선'·'공항철도'·'수인.분당선'·'서해선(대곡-원시)'·'의정부경전철'로 준다)
+    괄호 안 구간 설명, 가운데 점(. ·), 띄어쓰기, 끝의 '선'·'철도'·'경전철'을 빼고 비교한다."""
+    strip = lambda s: re.sub(r"(경전철|선|철도)$", "", re.sub(r"^(수도권|서울)\s*|\s|\([^)]*\)|[.·]", "", s))
     return strip(route_name) == strip(line)
 
 
 def _same_station(api_name: str, name: str) -> bool:
-    """'김포공항역' / '김포공항'처럼 끝의 '역'과 괄호 설명을 빼고 비교 (시간표 API가 노선마다 다르게 적음)"""
+    """'김포공항역' / '김포공항', '전대.에버랜드' / '전대·에버랜드'처럼 끝의 '역', 괄호 설명, 가운데 점을 빼고 비교
+    (시간표 API가 노선마다 다르게 적음)"""
     def strip(s: str) -> str:
-        s = re.sub(r"\([^)]*\)|\s", "", s)
+        s = re.sub(r"\([^)]*\)|\s|[.·]", "", s)
         return s[:-1] if s.endswith("역") and len(s) > 2 else s
     return strip(api_name) == strip(name)
 
@@ -169,8 +181,9 @@ def _csv_line_no(line: str) -> str | None:
 
 
 def _norm_station(name: str) -> str:
-    """역 이름 비교용: 괄호 부분과 끝의 '역'을 뗀다. '서울역' → '서울', '총신대입구(이수)' → '총신대입구'"""
-    name = re.sub(r"\(.*?\)", "", name or "").strip()
+    """역 이름 비교용: 괄호 부분, 가운데 점, 끝의 '역'을 뗀다. '서울역' → '서울', '총신대입구(이수)' → '총신대입구',
+    '전대·에버랜드' / '전대.에버랜드' → '전대에버랜드'"""
+    name = re.sub(r"\(.*?\)|[.·]", "", name or "").strip()
     return name[:-1] if len(name) > 2 and name.endswith("역") else name
 
 

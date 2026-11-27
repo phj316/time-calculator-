@@ -49,8 +49,9 @@ BRANCH_JUNCTIONS: dict[str, dict[str, set[str]]] = {
 
 
 def _norm(name: str | None) -> str:
-    """역 이름 비교용: 괄호 부분과 끝의 '역'을 뗀다. '죽전(단국대)' → '죽전', '서울역' → '서울'"""
-    name = re.sub(r"\(.*?\)", "", name or "").strip()
+    """역 이름 비교용: 괄호 부분, 가운데 점, 끝의 '역'을 뗀다. '죽전(단국대)' → '죽전', '서울역' → '서울',
+    '전대.에버랜드'(시간표 API) / '전대·에버랜드'(역 목록) → '전대에버랜드'"""
+    name = re.sub(r"\(.*?\)|[.·]", "", name or "").strip()
     return name[:-1] if len(name) > 2 and name.endswith("역") else name
 
 
