@@ -1,0 +1,153 @@
+{
+  "result": {
+    "globalStartName": "강남",
+    "globalEndName": "여주",
+    "globalTravelTime": 63,
+    "globalDistance": 69.0,
+    "globalStationCount": 15,
+    "fare": 3650,
+    "cashFare": 3750,
+    "driveInfoSet": {
+      "driveInfo": [
+        {
+          "laneID": "109",
+          "laneName": "신분당선",
+          "startName": "강남",
+          "stationCount": 4,
+          "wayCode": 2,
+          "wayName": "광교(경기대)"
+        },
+        {
+          "laneID": "112",
+          "laneName": "경강선",
+          "startName": "판교",
+          "stationCount": 11,
+          "wayCode": 2,
+          "wayName": "여주"
+        }
+      ]
+    },
+    "exChangeInfoSet": {
+      "exChangeInfo": [
+        {
+          "laneName": "신분당선",
+          "startName": "강남",
+          "exName": "판교",
+          "exSID": 11221,
+          "fastTrain": 3,
+          "fastDoor": 1,
+          "exWalkTime": 120
+        }
+      ]
+    },
+    "stationSet": {
+      "stations": [
+        {
+          "startID": 1910,
+          "startName": "강남",
+          "endSID": 1911,
+          "endName": "양재",
+          "travelTime": 2
+        },
+        {
+          "startID": 1911,
+          "startName": "양재",
+          "endSID": 1912,
+          "endName": "양재시민의숲",
+          "travelTime": 4
+        },
+        {
+          "startID": 1912,
+          "startName": "양재시민의숲",
+          "endSID": 1913,
+          "endName": "청계산입구",
+          "travelTime": 6
+        },
+        {
+          "startID": 1913,
+          "startName": "청계산입구",
+          "endSID": 1914,
+          "endName": "판교",
+          "travelTime": 12
+        },
+        {
+          "startID": 11221,
+          "startName": "판교",
+          "endSID": 11290,
+          "endName": "성남",
+          "travelTime": 16
+        },
+        {
+          "startID": 11290,
+          "startName": "성남",
+          "endSID": 11222,
+          "endName": "이매",
+          "travelTime": 17
+        },
+        {
+          "startID": 11222,
+          "startName": "이매",
+          "endSID": 11223,
+          "endName": "삼동",
+          "travelTime": 22
+        },
+        {
+          "startID": 11223,
+          "startName": "삼동",
+          "endSID": 11224,
+          "endName": "경기광주",
+          "travelTime": 27
+        },
+        {
+          "startID": 11224,
+          "startName": "경기광주",
+          "endSID": 11225,
+          "endName": "초월",
+          "travelTime": 31
+        },
+        {
+          "startID": 11225,
+          "startName": "초월",
+          "endSID": 11226,
+          "endName": "곤지암",
+          "travelTime": 36
+        },
+        {
+          "startID": 11226,
+          "startName": "곤지암",
+          "endSID": 11227,
+          "endName": "신둔도예촌",
+          "travelTime": 41
+        },
+        {
+          "startID": 11227,
+          "startName": "신둔도예촌",
+          "endSID": 11228,
+          "endName": "이천",
+          "travelTime": 47
+        },
+        {
+          "startID": 11228,
+          "startName": "이천",
+          "endSID": 11229,
+          "endName": "부발",
+          "travelTime": 51
+        },
+        {
+          "startID": 11229,
+          "startName": "부발",
+          "endSID": 11230,
+          "endName": "세종대왕릉",
+          "travelTime": 58
+        },
+        {
+          "startID": 11230,
+          "startName": "세종대왕릉",
+          "endSID": 11231,
+          "endName": "여주",
+          "travelTime": 63
+        }
+      ]
+    }
+  }
+}

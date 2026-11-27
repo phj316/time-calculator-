@@ -1,0 +1,49 @@
+{
+  "result": {
+    "totalCityList": {
+      "includeCity": [
+        {
+          "cityName": "서울",
+          "CID": 1000
+        }
+      ]
+    },
+    "totalCount": 2,
+    "station": [
+      {
+        "stationClass": 2,
+        "stationName": "인천시청",
+        "stationID": 20124,
+        "x": 126.702216,
+        "y": 37.457619,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "I124",
+        "do": "인천광역시",
+        "gu": "남동구",
+        "dong": "간석1동",
+        "type": 21,
+        "laneName": "인천 1호선",
+        "laneCity": "인천",
+        "ebid": "I124"
+      },
+      {
+        "stationClass": 2,
+        "stationName": "인천시청",
+        "stationID": 20230,
+        "x": 126.70114,
+        "y": 37.456899,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "I221",
+        "do": "인천광역시",
+        "gu": "남동구",
+        "dong": "간석1동",
+        "type": 22,
+        "laneName": "인천 2호선",
+        "laneCity": "인천",
+        "ebid": "I221"
+      }
+    ]
+  }
+}

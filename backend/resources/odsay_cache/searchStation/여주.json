@@ -1,0 +1,32 @@
+{
+  "result": {
+    "totalCityList": {
+      "includeCity": [
+        {
+          "cityName": "서울",
+          "CID": 1000
+        }
+      ]
+    },
+    "totalCount": 1,
+    "station": [
+      {
+        "stationClass": 2,
+        "stationName": "여주",
+        "stationID": 11231,
+        "x": 127.628583,
+        "y": 37.282882,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "K420",
+        "do": "경기도",
+        "gu": "여주시",
+        "dong": "교동",
+        "type": 112,
+        "laneName": "수도권 경강선",
+        "laneCity": "수도권",
+        "ebid": "K420"
+      }
+    ]
+  }
+}
