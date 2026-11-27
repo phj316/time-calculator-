@@ -54,6 +54,13 @@
             <div class="dash-rail"></div>
           </div>
         </div>
+        <!-- 🚕 플랜 B: 내가 막차를 놓쳤을 때만 (A안 바로 택시 / B안 갈 수 있는 데까지 열차 + 택시, plan-b-view.js) -->
+        <section class="card plan-b-card dash-plan-b" id="plan-b-card" aria-live="polite" hidden>
+          <div class="card-title">막차는 놓쳤지만, 이렇게 갈 수 있어</div>
+          <p class="plan-b-status" id="plan-b-status">택시비 계산 중…</p>
+          <ul class="plans" id="plans"></ul>
+          <p class="plan-b-foot" id="plan-b-foot" hidden></p>
+        </section>
         <ul class="dash-members" id="members"></ul>
       </div>
       <div class="dash-empty" id="dash-empty" hidden>
@@ -175,6 +182,7 @@
   <script src="room-common.js?v=20261125b"></script>
   <script src="map-view.js?v=20261125b"></script>
   <script src="chat.js?v=20261125b"></script>
+  <script src="plan-b-view.js?v=20261127"></script>
   <script src="dashboard.js?v=20261125b"></script>
 </body>
 </html>
