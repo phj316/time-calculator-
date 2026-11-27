@@ -440,7 +440,7 @@ function openRoomHome(code, { replace = false } = {}) {
   if (replace) location.replace('index.html#home'); else location.href = 'index.html#home';
 }
 // 이 폰으로 들어가 있는 방 (끝난 방은 빼고 최근 순). 브라우저를 껐다 켜도 첫 화면에서 돌아갈 수 있게
-// 이 폰에 저장된 그룹 전부. 끝난 그룹(새벽 4시 지남)도 '종료된 그룹'으로 남겨 두고, 끝난 지 30일이 지나면 지운다
+// 이 폰에 저장된 그룹 전부. 끝난 그룹(다음 날 아침 6시 지남)도 '종료된 그룹'으로 남겨 두고, 끝난 지 30일이 지나면 지운다
 const ENDED_KEEP_DAYS = 30;
 function storedRooms() {
   const rooms = [];

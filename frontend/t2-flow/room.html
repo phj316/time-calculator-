@@ -199,7 +199,7 @@
       } catch (err) {
         if (err.status === 404) {
           forgetIfDeleted(code); // 지워진 방은 목록에서 지우고, 끝난 방은 '종료된 그룹'으로 남김
-          return showError('방을 못 찾았어', '코드가 틀렸거나 방이 끝났어 (방은 새벽 4시에 사라져).');
+          return showError('방을 못 찾았어', '코드가 틀렸거나 방이 끝났어 (방은 다음 날 아침 6시에 끝나).');
         }
         if (!room) return showError('방을 못 불러왔어', errorMessage(err, '서버가 켜져 있는지 확인해 줘.'));
         return; // 이미 보이는 화면이 있으면 다음 새로고침까지 그대로
