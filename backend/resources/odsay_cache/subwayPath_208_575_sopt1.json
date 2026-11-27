@@ -1,0 +1,132 @@
+{
+  "result": {
+    "globalStartName": "왕십리",
+    "globalEndName": "마천",
+    "globalTravelTime": 31,
+    "globalDistance": 16.7,
+    "globalStationCount": 15,
+    "fare": 1750,
+    "cashFare": 1850,
+    "driveInfoSet": {
+      "driveInfo": [
+        {
+          "laneID": "5",
+          "laneName": "5호선",
+          "startName": "왕십리",
+          "stationCount": 15,
+          "wayCode": 2,
+          "wayName": "마천"
+        }
+      ]
+    },
+    "stationSet": {
+      "stations": [
+        {
+          "startID": 540,
+          "startName": "왕십리",
+          "endSID": 541,
+          "endName": "마장",
+          "travelTime": 2
+        },
+        {
+          "startID": 541,
+          "startName": "마장",
+          "endSID": 542,
+          "endName": "답십리",
+          "travelTime": 4
+        },
+        {
+          "startID": 542,
+          "startName": "답십리",
+          "endSID": 543,
+          "endName": "장한평",
+          "travelTime": 6
+        },
+        {
+          "startID": 543,
+          "startName": "장한평",
+          "endSID": 544,
+          "endName": "군자",
+          "travelTime": 9
+        },
+        {
+          "startID": 544,
+          "startName": "군자",
+          "endSID": 545,
+          "endName": "아차산",
+          "travelTime": 11
+        },
+        {
+          "startID": 545,
+          "startName": "아차산",
+          "endSID": 546,
+          "endName": "광나루",
+          "travelTime": 13
+        },
+        {
+          "startID": 546,
+          "startName": "광나루",
+          "endSID": 547,
+          "endName": "천호",
+          "travelTime": 16
+        },
+        {
+          "startID": 547,
+          "startName": "천호",
+          "endSID": 548,
+          "endName": "강동",
+          "travelTime": 18
+        },
+        {
+          "startID": 548,
+          "startName": "강동",
+          "endSID": 569,
+          "endName": "둔촌동",
+          "travelTime": 20
+        },
+        {
+          "startID": 569,
+          "startName": "둔촌동",
+          "endSID": 570,
+          "endName": "올림픽공원",
+          "travelTime": 22
+        },
+        {
+          "startID": 570,
+          "startName": "올림픽공원",
+          "endSID": 571,
+          "endName": "방이",
+          "travelTime": 24
+        },
+        {
+          "startID": 571,
+          "startName": "방이",
+          "endSID": 572,
+          "endName": "오금",
+          "travelTime": 26
+        },
+        {
+          "startID": 572,
+          "startName": "오금",
+          "endSID": 573,
+          "endName": "개롱",
+          "travelTime": 28
+        },
+        {
+          "startID": 573,
+          "startName": "개롱",
+          "endSID": 574,
+          "endName": "거여",
+          "travelTime": 29
+        },
+        {
+          "startID": 574,
+          "startName": "거여",
+          "endSID": 575,
+          "endName": "마천",
+          "travelTime": 31
+        }
+      ]
+    }
+  }
+}

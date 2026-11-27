@@ -1,0 +1,32 @@
+{
+  "result": {
+    "totalCityList": {
+      "includeCity": [
+        {
+          "cityName": "서울",
+          "CID": 1000
+        }
+      ]
+    },
+    "totalCount": 1,
+    "station": [
+      {
+        "stationClass": 2,
+        "stationName": "문산",
+        "stationID": 1629,
+        "x": 126.787841,
+        "y": 37.854587,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "K335",
+        "do": "경기도",
+        "gu": "파주시",
+        "dong": "문산읍",
+        "type": 104,
+        "laneName": "경의중앙선",
+        "laneCity": "수도권",
+        "ebid": "K335"
+      }
+    ]
+  }
+}

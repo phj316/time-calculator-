@@ -1,0 +1,32 @@
+{
+  "result": {
+    "totalCityList": {
+      "includeCity": [
+        {
+          "cityName": "서울",
+          "CID": 1000
+        }
+      ]
+    },
+    "totalCount": 1,
+    "station": [
+      {
+        "stationClass": 2,
+        "stationName": "북한산우이",
+        "stationID": 11321,
+        "x": 127.012798,
+        "y": 37.662909,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "S110",
+        "do": "서울특별시",
+        "gu": "강북구",
+        "dong": "우이동",
+        "type": 113,
+        "laneName": "수도권 우이신설경전철",
+        "laneCity": "수도권",
+        "ebid": "S110"
+      }
+    ]
+  }
+}

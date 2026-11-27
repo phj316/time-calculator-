@@ -1,0 +1,32 @@
+{
+  "result": {
+    "totalCityList": {
+      "includeCity": [
+        {
+          "cityName": "서울",
+          "CID": 1000
+        }
+      ]
+    },
+    "totalCount": 1,
+    "station": [
+      {
+        "stationClass": 2,
+        "stationName": "관악산(서울대)",
+        "stationID": 11721,
+        "x": 126.945149,
+        "y": 37.468935,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "S411",
+        "do": "서울특별시",
+        "gu": "관악구",
+        "dong": "신림동",
+        "type": 117,
+        "laneName": "수도권 신림선",
+        "laneCity": "수도권",
+        "ebid": "S411"
+      }
+    ]
+  }
+}

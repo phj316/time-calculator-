@@ -1,0 +1,32 @@
+{
+  "result": {
+    "totalCityList": {
+      "includeCity": [
+        {
+          "cityName": "서울",
+          "CID": 1000
+        }
+      ]
+    },
+    "totalCount": 1,
+    "station": [
+      {
+        "stationClass": 2,
+        "stationName": "마천",
+        "stationID": 575,
+        "x": 127.152806,
+        "y": 37.495027,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "P555",
+        "do": "서울특별시",
+        "gu": "송파구",
+        "dong": "마천1동",
+        "type": 5,
+        "laneName": "수도권 5호선",
+        "laneCity": "수도권",
+        "ebid": "P555"
+      }
+    ]
+  }
+}

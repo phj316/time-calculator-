@@ -1,0 +1,167 @@
+{
+  "result": {
+    "globalStartName": "인천시청",
+    "globalEndName": "검단오류(검단산업단지)",
+    "globalTravelTime": 36,
+    "globalDistance": 22.4,
+    "globalStationCount": 20,
+    "fare": 1850,
+    "cashFare": 1950,
+    "driveInfoSet": {
+      "driveInfo": [
+        {
+          "laneID": "22",
+          "laneName": "2호선",
+          "startName": "인천시청",
+          "stationCount": 20,
+          "wayCode": 1,
+          "wayName": "검단오류(검단산업단지)"
+        }
+      ]
+    },
+    "stationSet": {
+      "stations": [
+        {
+          "startID": 20230,
+          "startName": "인천시청",
+          "endSID": 20229,
+          "endName": "석바위시장",
+          "travelTime": 2
+        },
+        {
+          "startID": 20229,
+          "startName": "석바위시장",
+          "endSID": 20228,
+          "endName": "시민공원(문화창작지대)",
+          "travelTime": 3
+        },
+        {
+          "startID": 20228,
+          "startName": "시민공원(문화창작지대)",
+          "endSID": 20227,
+          "endName": "주안",
+          "travelTime": 5
+        },
+        {
+          "startID": 20227,
+          "startName": "주안",
+          "endSID": 20226,
+          "endName": "주안국가산단(인천J밸리)",
+          "travelTime": 6
+        },
+        {
+          "startID": 20226,
+          "startName": "주안국가산단(인천J밸리)",
+          "endSID": 20225,
+          "endName": "가재울",
+          "travelTime": 8
+        },
+        {
+          "startID": 20225,
+          "startName": "가재울",
+          "endSID": 20224,
+          "endName": "인천가좌",
+          "travelTime": 11
+        },
+        {
+          "startID": 20224,
+          "startName": "인천가좌",
+          "endSID": 20223,
+          "endName": "서부여성회관",
+          "travelTime": 12
+        },
+        {
+          "startID": 20223,
+          "startName": "서부여성회관",
+          "endSID": 20222,
+          "endName": "석남(거북시장)",
+          "travelTime": 14
+        },
+        {
+          "startID": 20222,
+          "startName": "석남(거북시장)",
+          "endSID": 20221,
+          "endName": "가정중앙시장",
+          "travelTime": 15
+        },
+        {
+          "startID": 20221,
+          "startName": "가정중앙시장",
+          "endSID": 20220,
+          "endName": "가정(루원시티)",
+          "travelTime": 17
+        },
+        {
+          "startID": 20220,
+          "startName": "가정(루원시티)",
+          "endSID": 20219,
+          "endName": "서구청",
+          "travelTime": 20
+        },
+        {
+          "startID": 20219,
+          "startName": "서구청",
+          "endSID": 20218,
+          "endName": "아시아드경기장(공촌사거리)",
+          "travelTime": 21
+        },
+        {
+          "startID": 20218,
+          "startName": "아시아드경기장(공촌사거리)",
+          "endSID": 20217,
+          "endName": "검바위",
+          "travelTime": 23
+        },
+        {
+          "startID": 20217,
+          "startName": "검바위",
+          "endSID": 20216,
+          "endName": "검암",
+          "travelTime": 25
+        },
+        {
+          "startID": 20216,
+          "startName": "검암",
+          "endSID": 20215,
+          "endName": "독정",
+          "travelTime": 27
+        },
+        {
+          "startID": 20215,
+          "startName": "독정",
+          "endSID": 20214,
+          "endName": "완정",
+          "travelTime": 28
+        },
+        {
+          "startID": 20214,
+          "startName": "완정",
+          "endSID": 20213,
+          "endName": "마전",
+          "travelTime": 30
+        },
+        {
+          "startID": 20213,
+          "startName": "마전",
+          "endSID": 20212,
+          "endName": "검단사거리",
+          "travelTime": 32
+        },
+        {
+          "startID": 20212,
+          "startName": "검단사거리",
+          "endSID": 20211,
+          "endName": "왕길",
+          "travelTime": 34
+        },
+        {
+          "startID": 20211,
+          "startName": "왕길",
+          "endSID": 20210,
+          "endName": "검단오류(검단산업단지)",
+          "travelTime": 36
+        }
+      ]
+    }
+  }
+}

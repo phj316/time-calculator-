@@ -1,0 +1,191 @@
+{
+  "result": {
+    "globalStartName": "노원",
+    "globalEndName": "탑석",
+    "globalTravelTime": 32,
+    "globalDistance": 17.67,
+    "globalStationCount": 18,
+    "fare": 1950,
+    "cashFare": 2050,
+    "driveInfoSet": {
+      "driveInfo": [
+        {
+          "laneID": "7",
+          "laneName": "7호선",
+          "startName": "노원",
+          "stationCount": 3,
+          "wayCode": 1,
+          "wayName": "장암"
+        },
+        {
+          "laneID": "1",
+          "laneName": "1호선",
+          "startName": "도봉산",
+          "stationCount": 2,
+          "wayCode": 1,
+          "wayName": "연천"
+        },
+        {
+          "laneID": "110",
+          "laneName": "의정부경전철",
+          "startName": "회룡",
+          "stationCount": 13,
+          "wayCode": 2,
+          "wayName": "탑석"
+        }
+      ]
+    },
+    "exChangeInfoSet": {
+      "exChangeInfo": [
+        {
+          "laneName": "7호선",
+          "startName": "노원",
+          "exName": "도봉산",
+          "exSID": 114,
+          "fastTrain": 1,
+          "fastDoor": 1,
+          "exWalkTime": 120
+        },
+        {
+          "laneName": "1호선",
+          "startName": "도봉산",
+          "exName": "회룡",
+          "exSID": 11002,
+          "fastTrain": 5,
+          "fastDoor": 3,
+          "exWalkTime": 180
+        }
+      ]
+    },
+    "stationSet": {
+      "stations": [
+        {
+          "startID": 713,
+          "startName": "노원",
+          "endSID": 712,
+          "endName": "마들",
+          "travelTime": 2
+        },
+        {
+          "startID": 712,
+          "startName": "마들",
+          "endSID": 711,
+          "endName": "수락산",
+          "travelTime": 5
+        },
+        {
+          "startID": 711,
+          "startName": "수락산",
+          "endSID": 710,
+          "endName": "도봉산",
+          "travelTime": 8
+        },
+        {
+          "startID": 114,
+          "startName": "도봉산",
+          "endSID": 113,
+          "endName": "망월사",
+          "travelTime": 13
+        },
+        {
+          "startID": 113,
+          "startName": "망월사",
+          "endSID": 112,
+          "endName": "회룡",
+          "travelTime": 15
+        },
+        {
+          "startID": 11002,
+          "startName": "회룡",
+          "endSID": 11003,
+          "endName": "범골",
+          "travelTime": 19
+        },
+        {
+          "startID": 11003,
+          "startName": "범골",
+          "endSID": 11004,
+          "endName": "경전철의정부",
+          "travelTime": 20
+        },
+        {
+          "startID": 11004,
+          "startName": "경전철의정부",
+          "endSID": 11005,
+          "endName": "의정부시청",
+          "travelTime": 21
+        },
+        {
+          "startID": 11005,
+          "startName": "의정부시청",
+          "endSID": 11006,
+          "endName": "흥선",
+          "travelTime": 23
+        },
+        {
+          "startID": 11006,
+          "startName": "흥선",
+          "endSID": 11007,
+          "endName": "의정부중앙",
+          "travelTime": 24
+        },
+        {
+          "startID": 11007,
+          "startName": "의정부중앙",
+          "endSID": 11008,
+          "endName": "동오",
+          "travelTime": 25
+        },
+        {
+          "startID": 11008,
+          "startName": "동오",
+          "endSID": 11009,
+          "endName": "새말",
+          "travelTime": 26
+        },
+        {
+          "startID": 11009,
+          "startName": "새말",
+          "endSID": 11010,
+          "endName": "경기도청북부청사",
+          "travelTime": 27
+        },
+        {
+          "startID": 11010,
+          "startName": "경기도청북부청사",
+          "endSID": 11011,
+          "endName": "효자",
+          "travelTime": 28
+        },
+        {
+          "startID": 11011,
+          "startName": "효자",
+          "endSID": 11012,
+          "endName": "곤제",
+          "travelTime": 29
+        },
+        {
+          "startID": 11012,
+          "startName": "곤제",
+          "endSID": 11013,
+          "endName": "어룡",
+          "travelTime": 30
+        },
+        {
+          "startID": 11013,
+          "startName": "어룡",
+          "endSID": 11014,
+          "endName": "송산",
+          "travelTime": 32
+        },
+        {
+          "startID": 11014,
+          "startName": "송산",
+          "endSID": 11015,
+          "endName": "탑석",
+          "travelTime": 32
+        }
+      ]
+    }
+  }
+}

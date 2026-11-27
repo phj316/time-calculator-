@@ -1,0 +1,32 @@
+{
+  "result": {
+    "totalCityList": {
+      "includeCity": [
+        {
+          "cityName": "서울",
+          "CID": 1000
+        }
+      ]
+    },
+    "totalCount": 1,
+    "station": [
+      {
+        "stationClass": 2,
+        "stationName": "검단오류(검단산업단지)",
+        "stationID": 20210,
+        "x": 126.628007,
+        "y": 37.594849,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "I201",
+        "do": "인천광역시",
+        "gu": "서구",
+        "dong": "검단5동",
+        "type": 22,
+        "laneName": "인천 2호선",
+        "laneCity": "인천",
+        "ebid": "I201"
+      }
+    ]
+  }
+}

@@ -1,0 +1,153 @@
+{
+  "result": {
+    "globalStartName": "왕십리",
+    "globalEndName": "하남검단산",
+    "globalTravelTime": 37,
+    "globalDistance": 22.0,
+    "globalStationCount": 18,
+    "fare": 1850,
+    "cashFare": 1950,
+    "driveInfoSet": {
+      "driveInfo": [
+        {
+          "laneID": "5",
+          "laneName": "5호선",
+          "startName": "왕십리",
+          "stationCount": 18,
+          "wayCode": 2,
+          "wayName": "하남검단산"
+        }
+      ]
+    },
+    "stationSet": {
+      "stations": [
+        {
+          "startID": 540,
+          "startName": "왕십리",
+          "endSID": 541,
+          "endName": "마장",
+          "travelTime": 2
+        },
+        {
+          "startID": 541,
+          "startName": "마장",
+          "endSID": 542,
+          "endName": "답십리",
+          "travelTime": 4
+        },
+        {
+          "startID": 542,
+          "startName": "답십리",
+          "endSID": 543,
+          "endName": "장한평",
+          "travelTime": 6
+        },
+        {
+          "startID": 543,
+          "startName": "장한평",
+          "endSID": 544,
+          "endName": "군자",
+          "travelTime": 9
+        },
+        {
+          "startID": 544,
+          "startName": "군자",
+          "endSID": 545,
+          "endName": "아차산",
+          "travelTime": 11
+        },
+        {
+          "startID": 545,
+          "startName": "아차산",
+          "endSID": 546,
+          "endName": "광나루",
+          "travelTime": 13
+        },
+        {
+          "startID": 546,
+          "startName": "광나루",
+          "endSID": 547,
+          "endName": "천호",
+          "travelTime": 16
+        },
+        {
+          "startID": 547,
+          "startName": "천호",
+          "endSID": 548,
+          "endName": "강동",
+          "travelTime": 18
+        },
+        {
+          "startID": 548,
+          "startName": "강동",
+          "endSID": 549,
+          "endName": "길동",
+          "travelTime": 20
+        },
+        {
+          "startID": 549,
+          "startName": "길동",
+          "endSID": 550,
+          "endName": "굽은다리",
+          "travelTime": 21
+        },
+        {
+          "startID": 550,
+          "startName": "굽은다리",
+          "endSID": 551,
+          "endName": "명일",
+          "travelTime": 23
+        },
+        {
+          "startID": 551,
+          "startName": "명일",
+          "endSID": 552,
+          "endName": "고덕",
+          "travelTime": 25
+        },
+        {
+          "startID": 552,
+          "startName": "고덕",
+          "endSID": 553,
+          "endName": "상일동",
+          "travelTime": 27
+        },
+        {
+          "startID": 553,
+          "startName": "상일동",
+          "endSID": 554,
+          "endName": "강일",
+          "travelTime": 29
+        },
+        {
+          "startID": 554,
+          "startName": "강일",
+          "endSID": 555,
+          "endName": "미사",
+          "travelTime": 31
+        },
+        {
+          "startID": 555,
+          "startName": "미사",
+          "endSID": 556,
+          "endName": "하남풍산",
+          "travelTime": 33
+        },
+        {
+          "startID": 556,
+          "startName": "하남풍산",
+          "endSID": 557,
+          "endName": "하남시청(덕풍.신장)",
+          "travelTime": 35
+        },
+        {
+          "startID": 557,
+          "startName": "하남시청(덕풍.신장)",
+          "endSID": 558,
+          "endName": "하남검단산",
+          "travelTime": 37
+        }
+      ]
+    }
+  }
+}

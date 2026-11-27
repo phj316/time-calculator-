@@ -1,0 +1,149 @@
+{
+  "result": {
+    "globalStartName": "여의나루",
+    "globalEndName": "관악산(서울대)",
+    "globalTravelTime": 27,
+    "globalDistance": 9.35,
+    "globalStationCount": 12,
+    "fare": 1550,
+    "cashFare": 1650,
+    "driveInfoSet": {
+      "driveInfo": [
+        {
+          "laneID": "5",
+          "laneName": "5호선",
+          "startName": "여의나루",
+          "stationCount": 1,
+          "wayCode": 1,
+          "wayName": "방화"
+        },
+        {
+          "laneID": "9",
+          "laneName": "9호선",
+          "startName": "여의도",
+          "stationCount": 1,
+          "wayCode": 1,
+          "wayName": "중앙보훈병원"
+        },
+        {
+          "laneID": "117",
+          "laneName": "신림선",
+          "startName": "샛강",
+          "stationCount": 10,
+          "wayCode": 2,
+          "wayName": "관악산(서울대)"
+        }
+      ]
+    },
+    "exChangeInfoSet": {
+      "exChangeInfo": [
+        {
+          "laneName": "5호선",
+          "startName": "여의나루",
+          "exName": "여의도",
+          "exSID": 915,
+          "fastTrain": 6,
+          "fastDoor": 1,
+          "exWalkTime": 120
+        },
+        {
+          "laneName": "9호선",
+          "startName": "여의도",
+          "exName": "샛강",
+          "exSID": 11711,
+          "fastTrain": 3,
+          "fastDoor": 4,
+          "exWalkTime": 240
+        }
+      ]
+    },
+    "stationSet": {
+      "stations": [
+        {
+          "startID": 527,
+          "startName": "여의나루",
+          "endSID": 526,
+          "endName": "여의도",
+          "travelTime": 2
+        },
+        {
+          "startID": 915,
+          "startName": "여의도",
+          "endSID": 916,
+          "endName": "샛강",
+          "travelTime": 6
+        },
+        {
+          "startID": 11711,
+          "startName": "샛강",
+          "endSID": 11712,
+          "endName": "대방",
+          "travelTime": 12
+        },
+        {
+          "startID": 11712,
+          "startName": "대방",
+          "endSID": 11713,
+          "endName": "서울지방병무청",
+          "travelTime": 13
+        },
+        {
+          "startID": 11713,
+          "startName": "서울지방병무청",
+          "endSID": 11714,
+          "endName": "보라매",
+          "travelTime": 15
+        },
+        {
+          "startID": 11714,
+          "startName": "보라매",
+          "endSID": 11715,
+          "endName": "보라매공원",
+          "travelTime": 16
+        },
+        {
+          "startID": 11715,
+          "startName": "보라매공원",
+          "endSID": 11716,
+          "endName": "보라매병원",
+          "travelTime": 18
+        },
+        {
+          "startID": 11716,
+          "startName": "보라매병원",
+          "endSID": 11717,
+          "endName": "당곡",
+          "travelTime": 19
+        },
+        {
+          "startID": 11717,
+          "startName": "당곡",
+          "endSID": 11718,
+          "endName": "신림",
+          "travelTime": 21
+        },
+        {
+          "startID": 11718,
+          "startName": "신림",
+          "endSID": 11719,
+          "endName": "서원",
+          "travelTime": 22
+        },
+        {
+          "startID": 11719,
+          "startName": "서원",
+          "endSID": 11720,
+          "endName": "서울대벤처타운",
+          "travelTime": 24
+        },
+        {
+          "startID": 11720,
+          "startName": "서울대벤처타운",
+          "endSID": 11721,
+          "endName": "관악산(서울대)",
+          "travelTime": 27
+        }
+      ]
+    }
+  }
+}

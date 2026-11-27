@@ -1,0 +1,32 @@
+{
+  "result": {
+    "totalCityList": {
+      "includeCity": [
+        {
+          "cityName": "서울",
+          "CID": 1000
+        }
+      ]
+    },
+    "totalCount": 1,
+    "station": [
+      {
+        "stationClass": 2,
+        "stationName": "하남검단산",
+        "stationID": 558,
+        "x": 127.2231,
+        "y": 37.539827,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "558",
+        "do": "경기도",
+        "gu": "하남시",
+        "dong": "창우동",
+        "type": 5,
+        "laneName": "수도권 5호선",
+        "laneCity": "수도권",
+        "ebid": "558"
+      }
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "result": {
+    "totalCityList": {
+      "includeCity": [
+        {
+          "cityName": "서울",
+          "CID": 1000
+        }
+      ]
+    },
+    "totalCount": 1,
+    "station": [
+      {
+        "stationClass": 2,
+        "stationName": "소요산",
+        "stationID": 100,
+        "x": 127.06088,
+        "y": 37.947987,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "100",
+        "do": "경기도",
+        "gu": "동두천시",
+        "dong": "상봉암동",
+        "type": 1,
+        "laneName": "수도권 1호선",
+        "laneCity": "수도권",
+        "ebid": "100"
+      }
+    ]
+  }
+}

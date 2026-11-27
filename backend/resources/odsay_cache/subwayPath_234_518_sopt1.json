@@ -1,0 +1,55 @@
+{
+  "result": {
+    "globalStartName": "신도림",
+    "globalEndName": "까치산",
+    "globalTravelTime": 12,
+    "globalDistance": 6.0,
+    "globalStationCount": 4,
+    "fare": 1550,
+    "cashFare": 1650,
+    "driveInfoSet": {
+      "driveInfo": [
+        {
+          "laneID": "2",
+          "laneName": "2호선",
+          "startName": "신도림",
+          "stationCount": 4,
+          "wayCode": 2,
+          "wayName": "까치산"
+        }
+      ]
+    },
+    "stationSet": {
+      "stations": [
+        {
+          "startID": 234,
+          "startName": "신도림",
+          "endSID": 261,
+          "endName": "도림천",
+          "travelTime": 2
+        },
+        {
+          "startID": 261,
+          "startName": "도림천",
+          "endSID": 262,
+          "endName": "양천구청",
+          "travelTime": 5
+        },
+        {
+          "startID": 262,
+          "startName": "양천구청",
+          "endSID": 263,
+          "endName": "신정네거리",
+          "travelTime": 9
+        },
+        {
+          "startID": 263,
+          "startName": "신정네거리",
+          "endSID": 264,
+          "endName": "까치산",
+          "travelTime": 12
+        }
+      ]
+    }
+  }
+}

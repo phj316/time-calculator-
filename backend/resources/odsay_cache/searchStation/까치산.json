@@ -1,0 +1,49 @@
+{
+  "result": {
+    "totalCityList": {
+      "includeCity": [
+        {
+          "cityName": "서울",
+          "CID": 1000
+        }
+      ]
+    },
+    "totalCount": 2,
+    "station": [
+      {
+        "stationClass": 2,
+        "stationName": "까치산",
+        "stationID": 264,
+        "x": 126.846929,
+        "y": 37.531405,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "234-4",
+        "do": "서울특별시",
+        "gu": "강서구",
+        "dong": "화곡8동",
+        "type": 2,
+        "laneName": "수도권 2호선",
+        "laneCity": "수도권",
+        "ebid": "234-4"
+      },
+      {
+        "stationClass": 2,
+        "stationName": "까치산",
+        "stationID": 518,
+        "x": 126.846533,
+        "y": 37.532101,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "518",
+        "do": "서울특별시",
+        "gu": "강서구",
+        "dong": "화곡동",
+        "type": 5,
+        "laneName": "수도권 5호선",
+        "laneCity": "수도권",
+        "ebid": "518"
+      }
+    ]
+  }
+}

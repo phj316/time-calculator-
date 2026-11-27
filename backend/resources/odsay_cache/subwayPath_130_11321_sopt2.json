@@ -1,0 +1,160 @@
+{
+  "result": {
+    "globalStartName": "종로3가",
+    "globalEndName": "북한산우이",
+    "globalTravelTime": 29,
+    "globalDistance": 14.0,
+    "globalStationCount": 16,
+    "fare": 1650,
+    "cashFare": 1750,
+    "driveInfoSet": {
+      "driveInfo": [
+        {
+          "laneID": "1",
+          "laneName": "1호선",
+          "startName": "종로3가",
+          "stationCount": 4,
+          "wayCode": 1,
+          "wayName": "연천"
+        },
+        {
+          "laneID": "113",
+          "laneName": "우이신설경전철",
+          "startName": "신설동",
+          "stationCount": 12,
+          "wayCode": 2,
+          "wayName": "북한산우이"
+        }
+      ]
+    },
+    "exChangeInfoSet": {
+      "exChangeInfo": [
+        {
+          "laneName": "1호선",
+          "startName": "종로3가",
+          "exName": "신설동",
+          "exSID": 11333,
+          "fastTrain": 9,
+          "fastDoor": 4,
+          "exWalkTime": 180
+        }
+      ]
+    },
+    "stationSet": {
+      "stations": [
+        {
+          "startID": 130,
+          "startName": "종로3가",
+          "endSID": 129,
+          "endName": "종로5가",
+          "travelTime": 2
+        },
+        {
+          "startID": 129,
+          "startName": "종로5가",
+          "endSID": 128,
+          "endName": "동대문",
+          "travelTime": 4
+        },
+        {
+          "startID": 128,
+          "startName": "동대문",
+          "endSID": 199,
+          "endName": "동묘앞",
+          "travelTime": 6
+        },
+        {
+          "startID": 199,
+          "startName": "동묘앞",
+          "endSID": 127,
+          "endName": "신설동",
+          "travelTime": 8
+        },
+        {
+          "startID": 11333,
+          "startName": "신설동",
+          "endSID": 11332,
+          "endName": "보문",
+          "travelTime": 13
+        },
+        {
+          "startID": 11332,
+          "startName": "보문",
+          "endSID": 11331,
+          "endName": "성신여대입구",
+          "travelTime": 14
+        },
+        {
+          "startID": 11331,
+          "startName": "성신여대입구",
+          "endSID": 11330,
+          "endName": "정릉",
+          "travelTime": 16
+        },
+        {
+          "startID": 11330,
+          "startName": "정릉",
+          "endSID": 11329,
+          "endName": "북한산보국문",
+          "travelTime": 18
+        },
+        {
+          "startID": 11329,
+          "startName": "북한산보국문",
+          "endSID": 11328,
+          "endName": "솔샘",
+          "travelTime": 20
+        },
+        {
+          "startID": 11328,
+          "startName": "솔샘",
+          "endSID": 11327,
+          "endName": "삼양사거리",
+          "travelTime": 21
+        },
+        {
+          "startID": 11327,
+          "startName": "삼양사거리",
+          "endSID": 11326,
+          "endName": "삼양",
+          "travelTime": 22
+        },
+        {
+          "startID": 11326,
+          "startName": "삼양",
+          "endSID": 11325,
+          "endName": "화계",
+          "travelTime": 24
+        },
+        {
+          "startID": 11325,
+          "startName": "화계",
+          "endSID": 11324,
+          "endName": "가오리",
+          "travelTime": 25
+        },
+        {
+          "startID": 11324,
+          "startName": "가오리",
+          "endSID": 11323,
+          "endName": "4.19민주묘지",
+          "travelTime": 26
+        },
+        {
+          "startID": 11323,
+          "startName": "4.19민주묘지",
+          "endSID": 11322,
+          "endName": "솔밭공원",
+          "travelTime": 27
+        },
+        {
+          "startID": 11322,
+          "startName": "솔밭공원",
+          "endSID": 11321,
+          "endName": "북한산우이",
+          "travelTime": 29
+        }
+      ]
+    }
+  }
+}

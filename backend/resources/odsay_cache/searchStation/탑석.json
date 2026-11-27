@@ -1,0 +1,32 @@
+{
+  "result": {
+    "totalCityList": {
+      "includeCity": [
+        {
+          "cityName": "서울",
+          "CID": 1000
+        }
+      ]
+    },
+    "totalCount": 1,
+    "station": [
+      {
+        "stationClass": 2,
+        "stationName": "탑석",
+        "stationID": 11015,
+        "x": 127.088914,
+        "y": 37.733507,
+        "CID": 1000,
+        "cityName": "서울",
+        "arsID": "U125",
+        "do": "경기도",
+        "gu": "의정부시",
+        "dong": "용현동",
+        "type": 110,
+        "laneName": "수도권 의정부경전철",
+        "laneCity": "수도권",
+        "ebid": "U125"
+      }
+    ]
+  }
+}
