@@ -48,6 +48,10 @@ CID_SEOUL_METRO = 1000  # 수도권
 
 DEFAULT_CACHE_DIR = Path(__file__).resolve().parent.parent / "resources" / "odsay_cache"
 
+# subwayPath는 인천 1·2호선도 laneName을 "1호선"·"2호선"으로만 준다 (laneID로만 구분, 2026-11-27 확인).
+# 그대로 두면 서울 1·2호선 시간표로 계산되므로 laneID로 이름을 바로잡는다 (역 목록·시간표 API의 이름과 같게).
+LANE_NAME_BY_ID = {"21": "인천1호선", "22": "인천2호선"}
+
 
 def _fail(error: str, message: str) -> dict:
     return {"ok": False, "error": error, "message": message}
@@ -137,7 +141,7 @@ def parse_subway_path(raw: dict) -> dict:
         walk = walk_minutes[i - 1] if i > 0 and i - 1 < len(walk_minutes) else 0
         legs.append(
             {
-                "line": drive.get("laneName"),
+                "line": LANE_NAME_BY_ID.get(str(drive.get("laneID")), drive.get("laneName")),
                 "lane_id": str(drive.get("laneID")),
                 "direction": drive.get("wayName"),
                 "way_code": drive.get("wayCode"),

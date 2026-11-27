@@ -10,10 +10,12 @@
 import os
 import re
 from dataclasses import dataclass, field
+from functools import lru_cache
 
 from data import odsay_client, station_repo, timetable_repo
 from logic.reverse_calc import find_last_train_chain
 from logic.time_utils import to_minutes
+from logic.train_direction import choose_direction
 from logic.train_filter import filter_trains
 from scripts.build_stations import find_odsay_id, search_key, split_name  # 역 목록을 만들 때와 같은 기준으로 역 ID를 고른다
 
@@ -100,7 +102,7 @@ def load_route_legs(departure: str, arrival: str, day_type: str, sopt: int = 1) 
     for leg in odsay_route["legs"]:
         direction = WAY_CODE_TO_DIRECTION.get(leg["way_code"])
         try:
-            trains = _leg_departures(leg["line"], leg["from"], leg["to"], day_type, direction)
+            trains = _leg_departures(leg["line"], leg["from"], leg["to"], day_type, direction, leg["stations"])
         except (timetable_repo.TimetableError, ValueError) as e:
             return RouteResult(error="TIMETABLE_FAILED", message=f"{leg['line']} {leg['from']} 시간표: {e}")
         if trains and not any(t.get("destination") for t in trains):
@@ -214,15 +216,51 @@ def _odsay_cache_only() -> bool:
     return os.environ.get("ODSAY_CACHE_ONLY", "").strip().lower() in ("1", "true", "yes")
 
 
-def _leg_departures(line: str, from_name: str, to_name: str, day_type: str, direction: str) -> list[dict]:
+def _leg_departures(line: str, from_name: str, to_name: str, day_type: str, direction: str,
+                    stations: list[str] | None = None) -> list[dict]:
     key = (line, from_name, to_name, day_type, direction)
     if key not in _departures_cache:
-        trains = timetable_repo.get_leg_departures(line, from_name, to_name, day_type, direction)
-        if not trains and day_type == "SATURDAY":
-            # 코레일 노선(경의중앙선 등)은 TAGO에 토요일 시간표가 없고(0건) 휴일 시간표를 같이 쓴다 (2026-11-04 확인)
-            trains = timetable_repo.get_leg_departures(line, from_name, to_name, "HOLIDAY", direction)
+        trains = _fetch_departures(line, from_name, to_name, day_type, direction)
+        # TAGO 구간은 상행·하행 기준이 노선마다 달라서(우이신설) 또는 두 방향이 섞여 와서(신분당선)
+        # 반대 방향도 받아 실제로 이 구간을 가는 열차를 고른다 (logic/train_direction.py)
+        if stations and direction in ("U", "D") and not timetable_repo.uses_csv(line, from_name, to_name, day_type):
+            try:
+                opposite = _fetch_departures(line, from_name, to_name, day_type, "D" if direction == "U" else "U")
+            except timetable_repo.TimetableError:
+                opposite = []
+            trains = choose_direction(trains, opposite, stations, _coords_by_name)
         _departures_cache[key] = trains
     return _departures_cache[key]
+
+
+def _fetch_departures(line: str, from_name: str, to_name: str, day_type: str, direction: str) -> list[dict]:
+    trains = timetable_repo.get_leg_departures(line, from_name, to_name, day_type, direction)
+    if day_type == "SATURDAY" and _unusable(trains, from_name):
+        # 코레일 노선(경의중앙선 등)은 TAGO에 토요일 시간표가 없고(0건) 휴일 시간표를 같이 쓴다 (2026-11-04 확인)
+        # 우이신설경전철 신설동은 토요일 행선지가 전부 '신설동'(출발역 자신)으로 잘못 들어 있다 (2026-11-27 확인, 휴일과 시각은 같음)
+        trains = timetable_repo.get_leg_departures(line, from_name, to_name, "HOLIDAY", direction)
+    return trains
+
+
+def _unusable(trains: list[dict], from_name: str) -> bool:
+    """쓸 수 없는 시간표: 비었거나, 모든 열차의 행선지가 출발역 자신(데이터 오류)."""
+    here = timetable_repo._norm_station(from_name)
+    return not trains or all(timetable_repo._norm_station(t.get("destination") or "") == here for t in trains)
+
+
+def _coords_by_name(name: str) -> tuple[float, float] | None:
+    """역 이름(시간표 API 행선지 표기 포함, 예: '광교(경기대)') → 좌표. 모르면 None."""
+    return _coords_index().get(timetable_repo._norm_station(name))
+
+
+@lru_cache(maxsize=1)
+def _coords_index() -> dict[str, tuple[float, float]]:
+    index = {}
+    for s in station_repo._load():
+        coords = list((s.get("coords") or {}).values())
+        if coords:
+            index.setdefault(timetable_repo._norm_station(s["name"]), tuple(coords[0]))
+    return index
 
 
 def _relevant_excluded(chain: list[dict], excluded_by_leg: list[list[dict]]) -> list[dict]:

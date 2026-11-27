@@ -43,7 +43,8 @@ def test_real_route_flow(fake_data):
     assert [(s["depart"], s["arrive"], s["destination"]) for s in segs] == [
         ("23:26", "23:46", "문산"), ("00:01", "00:14", "대화")]
     assert r.route["transfers"] == ["대곡"]
-    assert fake_data == [("경의중앙선", "WEEKDAY", "U"), ("3호선", "WEEKDAY", "U")]
+    # 경의중앙선은 TAGO 구간이라 반대 방향도 받아 실제 방향을 확인한다 (3호선은 CSV라 한 번)
+    assert fake_data == [("경의중앙선", "WEEKDAY", "U"), ("경의중앙선", "WEEKDAY", "D"), ("3호선", "WEEKDAY", "U")]
     # 낮 열차(08:26 능곡행)는 빼고, 고른 열차보다 늦은 23:50 능곡행만 제외 목록에 보인다
     assert [(t["depart"], t["reason"]) for t in r.excluded] == [("23:50", "목적지 미도달")]
 
@@ -56,7 +57,7 @@ def test_arrive_by_returns_target_route_with_last_train(fake_data):
     assert [(s["depart"], s["arrive"], s["destination"]) for s in segs] == [
         ("23:08", "23:28", "문산"), ("23:45", "23:58", "대화")]
     assert r.target_route["transfers"] == ["대곡"]
-    assert len(fake_data) == 2  # 시간표는 한 번만 받는다
+    assert len(fake_data) == 3  # 시간표는 한 번만 받는다 (경의중앙선 두 방향 + 3호선)
 
 
 def test_arrive_by_too_early_has_no_target(fake_data):
@@ -72,7 +73,7 @@ def test_no_arrive_by_has_no_target(fake_data):
 def test_same_leg_timetable_is_fetched_once(fake_data):
     route_service.find_last_route("홍대입구", "대화", "WEEKDAY", 1)
     route_service.find_last_route("홍대입구", "대화", "WEEKDAY", 1)
-    assert len(fake_data) == 2
+    assert len(fake_data) == 3  # 경의중앙선 두 방향 + 3호선, 두 번째 계산은 저장해 둔 것 사용
 
 
 def test_saturday_falls_back_to_holiday_when_empty(fake_data):
