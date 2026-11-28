@@ -1,13 +1,13 @@
 // 그룹 채팅 (index.html): 홈 왼쪽 위 💬 버튼, 또는 '종료된 그룹'을 누르면 열린다
 //   진행 중인 그룹: 글·사진 보내기 + 3초마다 새 메시지 가져오기
-//   종료된 그룹: 보기만 (보내는 칸 숨김). 서버가 끝난 뒤 30일 동안 기록을 남겨 둔다
+//   종료된 그룹: 그룹 탭 '종료된 그룹' 줄 오른쪽 💬. 끝난 뒤에도 계속 보고 보낼 수 있다 (기록은 자동으로 안 지움)
 // 서버: GET·POST /api/rooms/{code}/chat (이 폰에 저장된 멤버 토큰으로)
 
 const CHAT_POLL_MS = 3000;
 const CHAT_PHOTO_SIDE = 960;   // 사진은 긴 변을 960px로 줄여 보낸다 (서버 제한 약 450KB)
 
 const chat = {
-  code: null, me: null, lastId: 0, timer: null, ended: false, busy: false,
+  code: null, me: null, lastId: 0, timer: null, busy: false,
 };
 
 // 사진을 비율 그대로 긴 변 maxSide px JPEG로 (프로필용 photoToDataUrl은 정사각형으로 자르므로 따로)
@@ -33,25 +33,23 @@ function chatPhotoDataUrl(file, maxSide = CHAT_PHOTO_SIDE) {
   });
 }
 
-function openChat(code, { ended = false } = {}) {
+function openChat(code) {
   const me = loadMembership(code);
   if (!me) return;
   const info = storedRooms().find(r => r.code === code.toUpperCase()) || {};
   chat.code = code.toUpperCase();
   chat.me = me;
   chat.lastId = 0;
-  chat.ended = ended;
   $('chat-title').textContent = info.groupName || info.placeLabel || '그룹';
   $('chat-list').textContent = '';
   $('chat-error').textContent = '';
-  $('chat-form').hidden = ended;
   $('chat').hidden = false;
   document.body.classList.add('chat-open');
   history.pushState({ chat: chat.code }, '', location.href);   // 폰 뒤로 가기로 닫히게
   pollChat(true);
   clearInterval(chat.timer);
   chat.timer = setInterval(() => { if (!document.hidden) pollChat(); }, CHAT_POLL_MS);
-  if (!ended) $('chat-input').focus({ preventScroll: true });
+  $('chat-input').focus({ preventScroll: true });
 }
 
 function closeChat({ fromHistory = false } = {}) {
@@ -77,7 +75,6 @@ async function pollChat(first = false) {
     if (code !== chat.code) return;   // 그 사이 다른 채팅을 열었으면 버림
     $('chat-error').textContent = '';
     addMessages(res.messages, first);
-    if (res.ended && !chat.ended) { chat.ended = true; $('chat-form').hidden = true; }
   } catch (err) {
     if (code !== chat.code) return;
     if (err.status === 404 || err.status === 403) { clearInterval(chat.timer); chat.timer = null; }
@@ -182,7 +179,6 @@ async function sendChat(body) {
   if (code === chat.code) addMessages([res], true);
 }
 function chatSendError(err) {
-  if (err.status === 409) { chat.ended = true; $('chat-form').hidden = true; }
   $('chat-error').textContent = errorMessage(err, '못 보냈어. 다시 해 줘');
 }
 

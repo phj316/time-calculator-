@@ -137,5 +137,6 @@ const PlanBView = (() => {
     el('plan-b-foot').hidden = false;
   }
 
-  return { render, status, clear };
+  // planItem·surchargeText·taxiLine·won은 홈 맨 아래 택시비 카드(taxi-plan.js)도 같이 쓴다
+  return { render, status, clear, planItem, surchargeText, taxiLine, won };
 })();

@@ -433,7 +433,6 @@ body {
 /* ----- 결과 화면: 플랜 B (막차를 놓쳤을 때 A안·B안 비교) ----- */
 .plan-b-card[hidden], .plan-b-foot[hidden], .plan-b-status[hidden] { display: none; }
 .plan-b-card .card-title { color: var(--yellow-ink); }
-.dash-plan-b { margin: 4px 0 6px; }   /* 홈 대시보드: 큰 시각과 멤버 목록 사이 */
 .plan-b-status { margin: 0; padding: 12px 18px 16px; font-size: 14px; color: var(--sub); }
 .plans { list-style: none; margin: 0; padding: 8px 12px 4px; display: flex; flex-direction: column; gap: 10px; }
 .plan { padding: 12px 14px; border-radius: 16px; background: var(--soft); border: 2px solid transparent; }
@@ -1087,8 +1086,6 @@ body.chat-open .tabbar, body.chat-open .fab { display: none; }
 .chat-send:disabled { box-shadow: 0 3px 0 var(--card-shadow); }
 .chat-viewer { padding: 0; background: transparent; border: 0; max-width: 94vw; max-height: 90vh; }
 .chat-viewer img { display: block; max-width: 94vw; max-height: 90vh; border-radius: 16px; }
-.ended-rooms .my-room[data-code] { cursor: pointer; }
-.ended-rooms .my-room[data-code]:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; border-radius: 14px; }
 
 /* ===== ⭐ 즐겨찾기 역 (room-common.js favoriteChips · signup.html 내 프로필) ===== */
 .fav-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
@@ -1133,3 +1130,54 @@ body.chat-open .tabbar, body.chat-open .fab { display: none; }
 .fav-add-btn:disabled { background: var(--soft); color: var(--muted-ink); box-shadow: 0 2px 0 var(--card-shadow); cursor: not-allowed; }
 .fav-card > .hint { margin: 0 16px 10px; }
 .fav-card > .hint:empty { display: none; }
+
+/* 🚕 홈 맨 아래 택시비 (index.html + taxi-plan.js): 결과 화면 플랜 B 카드 모양을 그대로 쓰고 멤버 목록과 띄움 */
+.taxi-card { margin-top: 16px; }
+.taxi-card[hidden] { display: none; }
+
+/* 🚕 택시 같이 타기 (index.html + taxi-plan.js) */
+.share-card { margin-top: 16px; }
+.share-card[hidden] { display: none; }
+.share-card .card-title { color: var(--yellow-ink); }
+.share-groups { list-style: none; margin: 0; padding: 4px 12px 12px; display: flex; flex-direction: column; gap: 10px; }
+.share-group { padding: 12px 14px; border-radius: 16px; background: var(--soft); }
+.share-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.share-head b { font-size: 15px; word-break: keep-all; }
+.share-total { flex: none; font-family: "Jua", sans-serif; font-size: 18px; color: var(--accent); font-variant-numeric: tabular-nums; }
+.share-sub { display: block; margin-top: 2px; font-size: 12px; color: var(--sub); }
+.share-riders { list-style: none; margin: 8px 0 0; padding: 0; }
+.share-rider { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
+.share-rider + .share-rider { border-top: 2px dashed var(--line); }
+.share-rider .avatar.tiny { width: 32px; height: 32px; border: 2px solid var(--line); }
+.share-rider.me .avatar.tiny { border-color: var(--accent); }
+.share-who { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 6px; }
+.share-who b { font-size: 15px; }
+.share-who small { font-size: 12px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.share-pay { flex: none; text-align: right; }
+.share-pay b { display: block; font-family: "Jua", sans-serif; font-size: 18px; font-weight: 400; color: var(--ink); font-variant-numeric: tabular-nums; }
+.share-pay small { font-size: 12px; color: var(--placeholder); }
+.share-pay s { text-decoration-thickness: 1.5px; }
+.share-pay em { font-style: normal; font-weight: 700; color: var(--yellow-ink); }
+
+/* 🚕 접는 카드 머리 (택시비 · 택시 같이 타기): 제목 · 요약 · ▽ */
+.fold-head {
+  display: flex; align-items: center; gap: 8px; width: 100%; padding: 0 14px 0 0; margin: 0;
+  border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.fold-head .card-title { flex: none; }
+.fold-sum { flex: 1; min-width: 0; text-align: right; font-size: 14px; font-weight: 700; color: var(--ink);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fold-chev { flex: none; color: var(--sub); transition: transform .2s; }
+.fold-head[aria-expanded="true"] .fold-chev { transform: rotate(180deg); }
+.fold-head:focus-visible { outline: 3px solid var(--yellow); outline-offset: -3px; border-radius: var(--radius); }
+.fold-card [hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .fold-chev { transition: none; } }
+.fold-head .card-title { padding: 14px 0 14px 18px; }
+
+/* 💬 종료된 그룹 줄 오른쪽 채팅 버튼 (⋯ 메뉴 버튼과 같은 크기) */
+.my-room-chat {
+  flex: none; width: 44px; padding: 0; display: flex; align-items: center; justify-content: center;
+  border: 2px solid var(--line); border-radius: 14px; background: var(--soft); color: var(--accent); cursor: pointer;
+}
+.my-room-chat:hover { background: var(--hover); }
+.my-room-chat:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
