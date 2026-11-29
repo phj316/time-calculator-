@@ -440,8 +440,7 @@ function openRoomHome(code, { replace = false } = {}) {
   if (replace) location.replace('index.html#home'); else location.href = 'index.html#home';
 }
 // 이 폰으로 들어가 있는 방 (끝난 방은 빼고 최근 순). 브라우저를 껐다 켜도 첫 화면에서 돌아갈 수 있게
-// 이 폰에 저장된 그룹 전부. 끝난 그룹(다음 날 아침 6시 지남)도 '종료된 그룹'으로 남겨 두고, 끝난 지 30일이 지나면 지운다
-const ENDED_KEEP_DAYS = 30;
+// 이 폰에 저장된 그룹 전부. 끝난 그룹(다음 날 아침 6시 지남)도 '종료된 그룹'으로 계속 남겨 둔다 (⋯ → 목록에서 지우기로만 빠짐)
 function storedRooms() {
   const rooms = [];
   const now = Date.now();
@@ -452,7 +451,6 @@ function storedRooms() {
       const r = JSON.parse(localStorage.getItem(key) || 'null');
       if (!r) continue;
       const ends = r.expiresAt ? new Date(r.expiresAt).getTime() : NaN;
-      if (ends && now - ends > ENDED_KEEP_DAYS * 86400000) { localStorage.removeItem(key); i--; continue; }
       rooms.push({ code: r.code || key.slice('makcha-room:'.length), placeLabel: r.placeLabel, nickname: r.nickname,
                    groupName: r.groupName, groupIcon: r.groupIcon, isHost: r.isHost,
                    memberId: r.memberId, token: r.token, seenAt: r.seenAt || 0,
@@ -488,7 +486,6 @@ function renderMyRooms(container, list, { ended = false } = {}) {
     const a = document.createElement(ended ? 'div' : 'a');
     a.className = 'my-room has-icon';
     if (!ended) a.href = 'room.html?code=' + encodeURIComponent(r.code);
-    else { a.dataset.code = r.code; a.tabIndex = 0; a.setAttribute('role', 'button'); }   // 종료된 그룹: 누르면 채팅 다시 보기 (index.html)
     const icon = avatarNode(r.groupIcon || DEFAULT_GROUP_ICON, r.groupName || r.placeLabel, 'small');
     const text = document.createElement('div');
     const b = document.createElement('b');
@@ -528,7 +525,17 @@ function renderMyRooms(container, list, { ended = false } = {}) {
       menu.hidden = !open;
       more.setAttribute('aria-expanded', String(open));
     });
-    li.append(a, more, menu);
+    // 종료된 그룹: 오른쪽 💬 → 그 그룹 채팅 (index.html chat.js). 끝난 뒤에도 계속 보고 보낼 수 있다
+    let chatBtn = null;
+    if (ended) {
+      chatBtn = document.createElement('button');
+      chatBtn.type = 'button';
+      chatBtn.className = 'my-room-chat';
+      chatBtn.dataset.code = r.code;
+      chatBtn.setAttribute('aria-label', b.textContent + ' 채팅');
+      chatBtn.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5c0 4.1-3.6 7.5-8 7.5-1.2 0-2.3-.2-3.3-.6L4 20l1.3-3.7C4.5 15 4 13.3 4 11.5 4 7.4 7.6 4 12 4s8 3.4 8 7.5z"/></svg>';
+    }
+    li.append(...[a, chatBtn, more, menu].filter(Boolean));
     list.appendChild(li);
   });
   container.hidden = rooms.length === 0;

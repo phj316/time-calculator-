@@ -8,7 +8,7 @@
   <script>/* 저장된 화면 모드(다크/화이트)를 그리기 전에 적용 */try{if(localStorage.getItem('makcha-theme')==='light'){document.documentElement.dataset.theme='light';document.querySelector('meta[name="theme-color"]').content='#F3F5FA';}}catch(e){}</script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
-  <link rel="stylesheet" href="style.css?v=20261125b">
+  <link rel="stylesheet" href="style.css?v=20261128d">
   <title>막차시계</title>
 </head>
 <body class="has-tabbar">
@@ -54,14 +54,29 @@
             <div class="dash-rail"></div>
           </div>
         </div>
-        <!-- 🚕 플랜 B: 내가 막차를 놓쳤을 때만 (A안 바로 택시 / B안 갈 수 있는 데까지 열차 + 택시, plan-b-view.js) -->
-        <section class="card plan-b-card dash-plan-b" id="plan-b-card" aria-live="polite" hidden>
-          <div class="card-title">막차는 놓쳤지만, 이렇게 갈 수 있어</div>
-          <p class="plan-b-status" id="plan-b-status">택시비 계산 중…</p>
-          <ul class="plans" id="plans"></ul>
-          <p class="plan-b-foot" id="plan-b-foot" hidden></p>
-        </section>
         <ul class="dash-members" id="members"></ul>
+        <!-- 🚕 택시비 (taxi-plan.js): 내가 막차를 놓쳤을 때만. 접힌 상태에서 추천, ▽를 누르면 방법 목록 -->
+        <section class="card plan-b-card taxi-card fold-card" id="taxi-card" aria-live="polite" hidden>
+          <button type="button" class="fold-head" id="taxi-toggle" aria-expanded="false" aria-controls="taxi-body">
+            <span class="card-title">택시비</span>
+            <span class="fold-sum" id="taxi-sum"></span>
+            <svg class="fold-chev" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div id="taxi-body" hidden>
+            <ul class="plans" id="taxi-plans"></ul>
+          </div>
+        </section>
+        <!-- 🚕 택시 같이 타기 (taxi-plan.js): 내릴 곳이 역 1~2개 차이인 사람끼리. ▽를 누르면 펼침 -->
+        <section class="card share-card fold-card" id="share-card" aria-live="polite" hidden>
+          <button type="button" class="fold-head" id="share-toggle" aria-expanded="false" aria-controls="share-body">
+            <span class="card-title">택시 같이 타기</span>
+            <span class="fold-sum" id="share-sum"></span>
+            <svg class="fold-chev" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div id="share-body" hidden>
+            <ul class="share-groups" id="share-groups"></ul>
+          </div>
+        </section>
       </div>
       <div class="dash-empty" id="dash-empty" hidden>
         <svg class="hero-art" viewBox="0 0 260 220" role="img" aria-label="달빛 아래 웃고 있는 지하철 캐릭터">
@@ -179,10 +194,11 @@
     </button>
   </nav>
 
-  <script src="room-common.js?v=20261125b"></script>
-  <script src="map-view.js?v=20261125b"></script>
-  <script src="chat.js?v=20261125b"></script>
-  <script src="plan-b-view.js?v=20261127"></script>
-  <script src="dashboard.js?v=20261125b"></script>
+  <script src="room-common.js?v=20261128d"></script>
+  <script src="map-view.js?v=20261128d"></script>
+  <script src="chat.js?v=20261128d"></script>
+  <script src="plan-b-view.js?v=20261128d"></script>
+  <script src="taxi-plan.js?v=20261129"></script>
+  <script src="dashboard.js?v=20261128d"></script>
 </body>
 </html>

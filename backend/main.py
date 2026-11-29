@@ -23,8 +23,8 @@
 #
 # 그룹 방(team_service.py): POST /api/rooms(방 만들기) · GET /api/rooms/{code}(멤버별 결과) ·
 # POST /api/rooms/{code}/members(들어가기) · PATCH /api/rooms/{code}/members/{id}(본인 정보 수정, X-Member-Token)
-# 채팅: GET·POST /api/rooms/{code}/chat (그 방 멤버만, X-Member-Token). 끝난 그룹 채팅은 보기만 된다.
-# 방은 SQLite(resources/rooms.db)에 저장되고 다음 날 아침에 끝난다 (채팅 다시 보기용으로 30일 보관).
+# 채팅: GET·POST /api/rooms/{code}/chat (그 방 멤버만, X-Member-Token). 끝난 그룹도 계속 채팅을 보고 보낼 수 있다.
+# 방은 SQLite(resources/rooms.db)에 저장되고 다음 날 아침에 끝난다 (채팅 기록은 자동으로 지우지 않음).
 
 import hashlib
 from contextlib import asynccontextmanager
@@ -40,6 +40,7 @@ import auth_service
 import plan_b_service
 import route_service
 import team_service
+import taxi_share_service
 from data import kakao_client, station_repo, team_repo, timetable_repo
 from data.env import get_key, load_env
 from logic.calendar_ics import UTC_PATTERN, build_ics
@@ -383,8 +384,6 @@ def _room_error(e: Exception):
         return HTTPException(status_code=403, detail={"code": "NOT_YOUR_MEMBER", "message": "본인 정보만 바꿀 수 있습니다"})
     if isinstance(e, team_repo.NotHost):
         return HTTPException(status_code=403, detail={"code": "NOT_HOST", "message": "그룹 정보는 방장만 바꿀 수 있습니다"})
-    if isinstance(e, team_repo.RoomEnded):
-        return HTTPException(status_code=409, detail={"code": "ROOM_ENDED", "message": "끝난 그룹에는 보낼 수 없어요"})
     if isinstance(e, team_service.InvalidInput):
         return HTTPException(status_code=422, detail={"code": e.code, "message": str(e)})
     raise e
@@ -410,6 +409,18 @@ def get_room(code: str, now: str | None = Query(default=None, pattern=r"^\d{2}:\
     now_minutes = to_minutes(now or current.strftime("%H:%M"))
     try:
         return team_service.room_view(code, current, now_minutes)
+    except team_repo.RoomNotFound as e:
+        raise _room_error(e)
+
+
+@app.get("/api/rooms/{code}/taxi-share")
+def taxi_share(code: str, now: str | None = Query(default=None, pattern=r"^\d{2}:\d{2}$")):
+    """택시 같이 타기: 방향이 비슷한 멤버끼리 한 대로 묶고, 탄 구간만큼 나눈 요금을 따로 탈 때와 비교.
+    now는 시연 모드 (할증 시각에만 씀)."""
+    current = datetime.now()
+    now_minutes = to_minutes(now or current.strftime("%H:%M"))
+    try:
+        return taxi_share_service.share_plan(code, current, now_minutes)
     except team_repo.RoomNotFound as e:
         raise _room_error(e)
 
@@ -482,10 +493,10 @@ def chat_messages(code: str, memberId: str, after: int = Query(default=0, ge=0),
 
 @app.post("/api/rooms/{code}/chat")
 def send_message(code: str, req: ChatSendRequest, x_member_token: str = Header(default="")):
-    """채팅 보내기 (글 또는 사진). 끝난 그룹에는 못 보낸다(409)."""
+    """채팅 보내기 (글 또는 사진). 끝난 그룹에도 보낼 수 있다."""
     try:
         return team_service.send_message(code, req.memberId, x_member_token, req.text, req.photo, datetime.now())
-    except (team_repo.RoomNotFound, team_repo.NotYourMember, team_repo.RoomEnded, team_service.InvalidInput) as e:
+    except (team_repo.RoomNotFound, team_repo.NotYourMember, team_service.InvalidInput) as e:
         raise _room_error(e)
 
 

@@ -125,7 +125,6 @@ function renderDash(mine) {
   $('dash-train').style.left = 'calc((100% - 92px) * ' + pct.toFixed(3) + ')';
   $('my-time').classList.toggle('soon', !!mine && left <= 10 && left > 0);
   $('my-time').classList.toggle('missed', missed);
-  updatePlanB(mine, missed);
 
   // 멤버: 일어날 시각이 빠른 사람이 맨 위, 늦은 사람이 맨 아래 (막차를 못 찾은 사람·먼저 간 사람은 맨 아래)
   const rank = m => m.left ? 2 : m.wakeUpMinutes == null ? 1 : 0;
@@ -225,39 +224,7 @@ function renderDash(mine) {
     }
     list.appendChild(li);
   });
-}
-
-// ---------------------------------------------------------------- 🚕 플랜 B
-// 내가 막차를 놓쳤으면 (출발·먼저 감·막차 못 찾음은 제외) 큰 시각 아래에 A안·B안 택시비 카드.
-// 대시보드는 20초마다 새로 불러오지만 택시비(카카오 API)는 처음 한 번, 그 뒤로는 5분마다만 다시 계산한다.
-// A안 택시는 술자리 장소에서 출발로 본다 (폰은 http라 현재 위치를 못 쓰고, 그룹에 장소 좌표가 있음).
-const PLAN_B_REFRESH_MS = 5 * 60 * 1000;
-const planB = { key: null, at: 0, busy: false };
-function updatePlanB(mine, missed) {
-  if (!missed || mine.left || mine.error) {
-    planB.key = null;
-    PlanBView.clear();
-    return;
-  }
-  const key = [current, mine.departure, mine.arrival, mine.walkMinutes, room.dayType].join('|');
-  const fresh = key !== planB.key;   // 그룹을 넘겼거나 출발역·목적지가 바뀜 → 처음부터
-  if (planB.busy || (!fresh && Date.now() - planB.at < PLAN_B_REFRESH_MS)) return;
-  planB.key = key;
-  planB.at = Date.now();
-  planB.busy = true;
-  if (fresh) { PlanBView.clear(); PlanBView.status('택시비 계산 중…'); }
-  const placeLabel = room.placeLabel || '술자리';
-  const body = { departure: mine.departure, arrival: mine.arrival, dayType: room.dayType,
-                 walkMinutes: mine.walkMinutes, lat: room.lat, lng: room.lng };
-  if (DEMO_NOW) body.now = room.now;   // 시연 모드: 화면과 같은 시각 기준
-  api('/api/plan-b', { method: 'POST', body, timeoutMs: 15000 })
-    .then(pb => { if (planB.key === key) PlanBView.render(pb, { originLabel: placeLabel }); })
-    .catch(() => {
-      if (planB.key !== key) return;
-      planB.at = 0;   // 다음 새로고침(20초 뒤)에 다시 시도
-      if (fresh) PlanBView.status('택시비를 계산하지 못했어. 잠시 뒤에 다시 해 줘.');
-    })
-    .finally(() => { planB.busy = false; });
+  renderTaxiPlan(room, mine, DEMO_NOW);   // 🚕 맨 아래 택시비(내가 놓쳤을 때)·택시 같이 타기 (taxi-plan.js)
 }
 
 // [출발] · [도착]: 내 줄에만. 누르면 켜지고, 한 번 더 누르면 취소 (도착하면 출발도 같이, 출발 취소하면 도착도 같이)
@@ -300,14 +267,10 @@ $('my-room-list').addEventListener('click', e => {
   showTab('home');
 });
 
-// 종료된 그룹을 누르면 그날 채팅 다시 보기
+// 종료된 그룹 줄 오른쪽 💬 → 그 그룹 채팅 (끝난 뒤에도 계속 채팅)
 $('ended-room-list').addEventListener('click', e => {
-  const item = e.target.closest('.my-room[data-code]');
-  if (item) openChat(item.dataset.code, { ended: true });
-});
-$('ended-room-list').addEventListener('keydown', e => {
-  const item = e.target.closest('.my-room[data-code]');
-  if (item && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openChat(item.dataset.code, { ended: true }); }
+  const btn = e.target.closest('.my-room-chat');
+  if (btn) openChat(btn.dataset.code);
 });
 
 // ---------------------------------------------------------------- 🚩 초대 코드

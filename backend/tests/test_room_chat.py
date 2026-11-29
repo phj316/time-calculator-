@@ -1,4 +1,4 @@
-# 그룹 채팅: 글·사진 보내기, 멤버만 읽기, 끝난 그룹은 보기만 (임시 DB, 외부 API 호출 없음)
+# 그룹 채팅: 글·사진 보내기, 멤버만 읽기, 끝난 그룹도 계속 채팅 (기록은 자동으로 안 지움) (임시 DB, 외부 API 호출 없음)
 from datetime import datetime, timedelta
 
 import pytest
@@ -60,22 +60,23 @@ def test_only_members_with_token(room):
         team_service.send_message(code, host["memberId"], "틀린토큰", "hi", "", NOW)
 
 
-def test_ended_group_chat_is_read_only_and_kept(room):
+def test_ended_group_chat_keeps_working(room):
     code, host, friend, ends = room
     _send(code, host, "잘 들어가!")
     later = ends + timedelta(hours=1)
     # 방 기능에서는 끝난 방
     with pytest.raises(team_repo.RoomNotFound):
         team_repo.get_room(code, later)
-    # 채팅은 다시 볼 수 있지만 보내기는 안 됨
-    got = team_service.chat_messages(code, friend["memberId"], friend["token"], 0, later)
-    assert got["ended"] is True and got["messages"][0]["text"] == "잘 들어가!"
-    with pytest.raises(team_repo.RoomEnded):
-        _send(code, friend, "늦게 보냄", now=later)
-    # 보관 기간이 지나면 지워짐
-    gone = ends + timedelta(days=team_repo.ENDED_KEEP_DAYS, minutes=1)
-    with pytest.raises(team_repo.RoomNotFound):
-        team_service.chat_messages(code, friend["memberId"], friend["token"], 0, gone)
+    # 채팅은 계속 보고, 글·사진도 보낼 수 있음
+    _send(code, friend, "사진 올려 줄게", now=later)
+    _send(code, friend, photo=PHOTO, now=later)
+    got = team_service.chat_messages(code, host["memberId"], host["token"], 0, later)
+    assert got["ended"] is True
+    assert [m["text"] for m in got["messages"]] == ["잘 들어가!", "사진 올려 줄게", ""] and got["messages"][2]["photo"]
+    # 1년이 지나도 기록이 그대로 남아 있음 (자동 삭제 없음)
+    year_later = ends + timedelta(days=365)
+    kept = team_service.chat_messages(code, friend["memberId"], friend["token"], 0, year_later)
+    assert len(kept["messages"]) == 3 and kept["messages"][2]["photo"]
 
 
 def test_host_deleting_group_deletes_chat(room):
