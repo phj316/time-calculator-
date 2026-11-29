@@ -50,3 +50,9 @@ def test_target_status_judged_separately():
 def test_bad_target_format_rejected(bad):
     with pytest.raises((ValidationError, HTTPException)):
         _calc(arriveBy=bad)
+
+
+def test_status_is_now_until_last_train_departs():
+    # 더미: 일어날 시각 22:56, 막차 23:08 출발 (AC-4)
+    assert _calc(now="23:00")["status"] == "NOW"
+    assert _calc(now="23:08")["status"] == "MISSED"

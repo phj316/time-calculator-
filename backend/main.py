@@ -191,7 +191,8 @@ def recommend_departure(req: RecommendRequest):
             "wakeUpTime": to_hhmm(result.wake_up_minutes),
             "wakeUpMinutes": result.wake_up_minutes,
             "lastTrain": segments[0]["depart"],
-            "status": judge_status(result.wake_up_minutes, now),
+            "status": judge_status(result.wake_up_minutes, now,
+                                   train_departure_minutes=to_minutes(segments[0]["depart"])),
         })
     ok = [c for c in candidates if "wakeUpMinutes" in c]
     recommended = max(ok, key=lambda c: c["wakeUpMinutes"]) if ok else (candidates[0] if candidates else None)
@@ -280,7 +281,9 @@ def _result_for(route: dict, req: CalcRequest, now: int) -> dict:
     """열차 조합 하나로 일어날 시각·상태·소요 시간을 계산한다."""
     result = reverse_calc(route["segments"], req.walkMinutes, req.bufferMinutes)
     return {
-        "status": judge_status(result.wake_up_minutes, now),
+        # 막차(이 조합의 첫 열차)가 떠난 뒤에만 MISSED, 일어날 시각만 지났으면 NOW (AC-4)
+        "status": judge_status(result.wake_up_minutes, now,
+                               train_departure_minutes=to_minutes(route["segments"][0]["depart"])),
         "wakeUpTime": to_hhmm(result.wake_up_minutes),
         "wakeUpMinutes": result.wake_up_minutes,
         "totalMinutes": result.total_minutes,

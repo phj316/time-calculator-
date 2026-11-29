@@ -16,7 +16,7 @@ from logic.geo import walk_minutes
 from logic.reverse_calc import reverse_calc
 from logic.status_judge import judge_status
 from logic.team_sort import first_wake, sort_members
-from logic.time_utils import service_day_end, to_hhmm
+from logic.time_utils import service_day_end, to_hhmm, to_minutes
 
 TRANSFER_BUFFER_MINUTES = 2   # 단독 화면과 같은 환승 여유
 FALLBACK_WALK_MINUTES = 7     # 역 좌표가 없을 때
@@ -182,7 +182,9 @@ def _member_result(m: dict, room: dict, routes: dict, now_minutes: int) -> dict:
         **base,
         "wakeUpTime": to_hhmm(result.wake_up_minutes),
         "wakeUpMinutes": result.wake_up_minutes,
-        "status": judge_status(result.wake_up_minutes, now_minutes),
+        # 막차가 떠난 뒤에만 MISSED (그 전에는 NOW: 홈 '막차를 놓쳤어!'·택시 카드가 너무 일찍 뜨지 않게)
+        "status": judge_status(result.wake_up_minutes, now_minutes,
+                               train_departure_minutes=to_minutes(segments[0]["depart"])),
         "lastTrain": segments[0]["depart"],
         "arrive": segments[-1]["arrive"],
         "totalMinutes": result.total_minutes,
