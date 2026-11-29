@@ -39,3 +39,23 @@ def test_custom_soon_minutes():
 def test_negative_soon_minutes_raises():
     with pytest.raises(ValueError):
         judge_status(1394, 1390, soon_minutes=-1)
+
+
+# AC-4: 막차 출발 시각을 주면 막차가 떠난 뒤에만 MISSED (일어날 시각만 지났으면 NOW: 바로 나가면 탈 수 있음)
+@pytest.mark.parametrize("now, expected", [
+    ("22:50", SOON),     # 일어날 시각 22:56까지 6분
+    ("22:56", NOW),      # 딱 일어날 시각
+    ("23:00", NOW),      # 일어날 시각은 지났지만 23:08 막차는 아직
+    ("23:07", NOW),
+    ("23:08", MISSED),   # 막차 출발 = 떠남 (결과 화면과 같은 기준)
+    ("00:30", MISSED),
+])
+def test_missed_only_after_last_train_departs(now, expected):
+    assert judge_status(to_minutes("22:56"), to_minutes(now), train_departure_minutes=to_minutes("23:08")) == expected
+
+
+def test_last_train_after_midnight():
+    # 일어날 시각 23:50, 막차 00:04 → 00:00은 아직 NOW, 00:04부터 MISSED
+    wake, train = to_minutes("23:50"), to_minutes("00:04")
+    assert judge_status(wake, to_minutes("00:00"), train_departure_minutes=train) == NOW
+    assert judge_status(wake, to_minutes("00:04"), train_departure_minutes=train) == MISSED
