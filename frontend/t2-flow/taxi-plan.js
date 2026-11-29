@@ -5,12 +5,14 @@
 //       C안 택시 같이 타기 (아래 카드에 내가 들어 있을 때)
 //       추천 = 내가 낼 택시비가 가장 적은 방법 (열차로 끝까지 가면 0원)
 //   🚕 택시 같이 타기: 내릴 곳이 역 1~2개 차이인 사람끼리 (GET /api/rooms/{code}/taxi-share)
+//       이것도 내가 막차를 놓쳤을 때만 (막차가 남아 있는데 택시를 권하지 않게, 카카오 호출도 그때만)
 // 홈은 20초마다 새로 그리므로, 같은 조건이면 TAXI_REFRESH_MS 동안 받아 둔 결과를 다시 쓴다
 
 const TAXI_REFRESH_MS = 120000;
 const taxiCache = { key: null, at: 0, data: null, loading: null };
 const shareCache = { key: null, at: 0, data: null, loading: null };
 let taxiMine = null;   // 지금 홈에 그린 내 멤버 정보
+let taxiMissed = false;   // 내가 막차를 놓쳤는지 (두 카드 모두 이때만 보인다)
 
 const taxiWon = PlanBView.won;
 const plainWon = n => Number(n).toLocaleString('ko-KR') + '원';
@@ -34,6 +36,7 @@ function renderTaxiPlan(room, mine, demoNow) {
   taxiMine = mine;
   taxiPlace = room.placeLabel || '술자리';
   const missed = !!mine && mine.status === 'MISSED' && !mine.departed && !mine.left;
+  taxiMissed = missed;
   $('taxi-card').hidden = !missed;
   if (missed) {
     const key = [room.code, mine.departure, mine.arrival, room.dayType, demoNow || ''].join('|');
@@ -44,10 +47,12 @@ function renderTaxiPlan(room, mine, demoNow) {
       ...(demoNow ? { now: demoNow } : {}),
     } }));
   }
-  // 같이 타기는 그룹 전원 대상 (먼저 감·출발·도착을 누른 사람이 바뀌면 다시 계산)
-  const people = room.members.map(m => m.id + (m.left || m.departed || m.arrived ? '-' : '+')).join(',');
-  fetchCached(shareCache, [room.code, demoNow || '', people].join('|'), () =>
-    api('/api/rooms/' + encodeURIComponent(room.code) + '/taxi-share' + (demoNow ? '?now=' + demoNow : ''), { timeoutMs: 40000 }));
+  // 같이 타기는 그룹 전원 대상 (먼저 감·출발·도착을 누른 사람이 바뀌면 다시 계산). 내가 놓쳤을 때만 받는다
+  if (missed) {
+    const people = room.members.map(m => m.id + (m.left || m.departed || m.arrived ? '-' : '+')).join(',');
+    fetchCached(shareCache, [room.code, demoNow || '', people].join('|'), () =>
+      api('/api/rooms/' + encodeURIComponent(room.code) + '/taxi-share' + (demoNow ? '?now=' + demoNow : ''), { timeoutMs: 40000 }));
+  }
   drawTaxi();
 }
 
@@ -131,7 +136,7 @@ function myShareRide() {
 function drawShare() {
   const data = shareCache.data;
   const groups = (data && data.groups) || [];
-  $('share-card').hidden = !groups.length;
+  $('share-card').hidden = !taxiMissed || !groups.length;
   const mineIn = groups.flatMap(g => g.riders).find(r => taxiMine && r.id === taxiMine.id);
   $('share-sum').textContent = mineIn ? '나 ' + taxiWon(mineIn.share) : '';
   const list = $('share-groups');
