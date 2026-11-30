@@ -1,0 +1,146 @@
+{
+  "result": {
+    "globalStartName": "홍대입구",
+    "globalEndName": "선부",
+    "globalTravelTime": 62,
+    "globalDistance": 44.0,
+    "globalStationCount": 14,
+    "fare": 2050,
+    "cashFare": 2150,
+    "driveInfoSet": {
+      "driveInfo": [
+        {
+          "laneID": "101",
+          "laneName": "공항철도",
+          "startName": "홍대입구",
+          "stationCount": 3,
+          "wayCode": 2,
+          "wayName": "인천공항2터미널"
+        },
+        {
+          "laneID": "114",
+          "laneName": "서해선(대곡-원시)",
+          "startName": "김포공항",
+          "stationCount": 11,
+          "wayCode": 2,
+          "wayName": "원시"
+        }
+      ]
+    },
+    "exChangeInfoSet": {
+      "exChangeInfo": [
+        {
+          "laneName": "공항철도",
+          "startName": "홍대입구",
+          "exName": "김포공항",
+          "exSID": 11418,
+          "fastTrain": 6,
+          "fastDoor": 4,
+          "exWalkTime": 480
+        }
+      ]
+    },
+    "stationSet": {
+      "stations": [
+        {
+          "startID": 4003,
+          "startName": "홍대입구",
+          "endSID": 4004,
+          "endName": "디지털미디어시티",
+          "travelTime": 3
+        },
+        {
+          "startID": 4004,
+          "startName": "디지털미디어시티",
+          "endSID": 4020,
+          "endName": "마곡나루",
+          "travelTime": 10
+        },
+        {
+          "startID": 4020,
+          "startName": "마곡나루",
+          "endSID": 4005,
+          "endName": "김포공항",
+          "travelTime": 14
+        },
+        {
+          "startID": 11418,
+          "startName": "김포공항",
+          "endSID": 11419,
+          "endName": "원종",
+          "travelTime": 27
+        },
+        {
+          "startID": 11419,
+          "startName": "원종",
+          "endSID": 11420,
+          "endName": "부천종합운동장",
+          "travelTime": 30
+        },
+        {
+          "startID": 11420,
+          "startName": "부천종합운동장",
+          "endSID": 11421,
+          "endName": "소사",
+          "travelTime": 34
+        },
+        {
+          "startID": 11421,
+          "startName": "소사",
+          "endSID": 11422,
+          "endName": "소새울",
+          "travelTime": 37
+        },
+        {
+          "startID": 11422,
+          "startName": "소새울",
+          "endSID": 11423,
+          "endName": "시흥대야",
+          "travelTime": 40
+        },
+        {
+          "startID": 11423,
+          "startName": "시흥대야",
+          "endSID": 11424,
+          "endName": "신천",
+          "travelTime": 43
+        },
+        {
+          "startID": 11424,
+          "startName": "신천",
+          "endSID": 11425,
+          "endName": "신현",
+          "travelTime": 47
+        },
+        {
+          "startID": 11425,
+          "startName": "신현",
+          "endSID": 11427,
+          "endName": "시흥시청",
+          "travelTime": 53
+        },
+        {
+          "startID": 11427,
+          "startName": "시흥시청",
+          "endSID": 11428,
+          "endName": "시흥능곡",
+          "travelTime": 55
+        },
+        {
+          "startID": 11428,
+          "startName": "시흥능곡",
+          "endSID": 11429,
+          "endName": "달미",
+          "travelTime": 59
+        },
+        {
+          "startID": 11429,
+          "startName": "달미",
+          "endSID": 11430,
+          "endName": "선부",
+          "travelTime": 62
+        }
+      ]
+    }
+  }
+}
