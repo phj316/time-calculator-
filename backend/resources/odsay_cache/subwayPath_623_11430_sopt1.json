@@ -1,0 +1,222 @@
+{
+  "result": {
+    "globalStartName": "상수",
+    "globalEndName": "선부",
+    "globalTravelTime": 64,
+    "globalDistance": 32.9,
+    "globalStationCount": 20,
+    "fare": 2050,
+    "cashFare": 2150,
+    "driveInfoSet": {
+      "driveInfo": [
+        {
+          "laneID": "6",
+          "laneName": "6호선",
+          "startName": "상수",
+          "stationCount": 1,
+          "wayCode": 1,
+          "wayName": "응암"
+        },
+        {
+          "laneID": "2",
+          "laneName": "2호선",
+          "startName": "합정",
+          "stationCount": 4,
+          "wayCode": 1,
+          "wayName": "외선순환"
+        },
+        {
+          "laneID": "1",
+          "laneName": "1호선",
+          "startName": "신도림",
+          "stationCount": 7,
+          "wayCode": 2,
+          "wayName": "인천"
+        },
+        {
+          "laneID": "114",
+          "laneName": "서해선(대곡-원시)",
+          "startName": "소사",
+          "stationCount": 8,
+          "wayCode": 2,
+          "wayName": "원시"
+        }
+      ]
+    },
+    "exChangeInfoSet": {
+      "exChangeInfo": [
+        {
+          "laneName": "6호선",
+          "startName": "상수",
+          "exName": "합정",
+          "exSID": 238,
+          "fastTrain": 3,
+          "fastDoor": 3,
+          "exWalkTime": 120
+        },
+        {
+          "laneName": "2호선",
+          "startName": "합정",
+          "exName": "신도림",
+          "exSID": 140,
+          "fastTrain": 7,
+          "fastDoor": 2,
+          "exWalkTime": 120
+        },
+        {
+          "laneName": "1호선",
+          "startName": "신도림",
+          "exName": "소사",
+          "exSID": 11421,
+          "fastTrain": 5,
+          "fastDoor": 3,
+          "exWalkTime": 240
+        }
+      ]
+    },
+    "stationSet": {
+      "stations": [
+        {
+          "startID": 623,
+          "startName": "상수",
+          "endSID": 622,
+          "endName": "합정",
+          "travelTime": 2
+        },
+        {
+          "startID": 238,
+          "startName": "합정",
+          "endSID": 237,
+          "endName": "당산",
+          "travelTime": 8
+        },
+        {
+          "startID": 237,
+          "startName": "당산",
+          "endSID": 236,
+          "endName": "영등포구청",
+          "travelTime": 10
+        },
+        {
+          "startID": 236,
+          "startName": "영등포구청",
+          "endSID": 235,
+          "endName": "문래",
+          "travelTime": 12
+        },
+        {
+          "startID": 235,
+          "startName": "문래",
+          "endSID": 234,
+          "endName": "신도림",
+          "travelTime": 14
+        },
+        {
+          "startID": 140,
+          "startName": "신도림",
+          "endSID": 141,
+          "endName": "구로",
+          "travelTime": 17
+        },
+        {
+          "startID": 141,
+          "startName": "구로",
+          "endSID": 142,
+          "endName": "구일",
+          "travelTime": 19
+        },
+        {
+          "startID": 142,
+          "startName": "구일",
+          "endSID": 143,
+          "endName": "개봉",
+          "travelTime": 22
+        },
+        {
+          "startID": 143,
+          "startName": "개봉",
+          "endSID": 144,
+          "endName": "오류동",
+          "travelTime": 24
+        },
+        {
+          "startID": 144,
+          "startName": "오류동",
+          "endSID": 145,
+          "endName": "온수",
+          "travelTime": 27
+        },
+        {
+          "startID": 145,
+          "startName": "온수",
+          "endSID": 146,
+          "endName": "역곡",
+          "travelTime": 29
+        },
+        {
+          "startID": 146,
+          "startName": "역곡",
+          "endSID": 147,
+          "endName": "소사",
+          "travelTime": 32
+        },
+        {
+          "startID": 11421,
+          "startName": "소사",
+          "endSID": 11422,
+          "endName": "소새울",
+          "travelTime": 40
+        },
+        {
+          "startID": 11422,
+          "startName": "소새울",
+          "endSID": 11423,
+          "endName": "시흥대야",
+          "travelTime": 43
+        },
+        {
+          "startID": 11423,
+          "startName": "시흥대야",
+          "endSID": 11424,
+          "endName": "신천",
+          "travelTime": 45
+        },
+        {
+          "startID": 11424,
+          "startName": "신천",
+          "endSID": 11425,
+          "endName": "신현",
+          "travelTime": 50
+        },
+        {
+          "startID": 11425,
+          "startName": "신현",
+          "endSID": 11427,
+          "endName": "시흥시청",
+          "travelTime": 55
+        },
+        {
+          "startID": 11427,
+          "startName": "시흥시청",
+          "endSID": 11428,
+          "endName": "시흥능곡",
+          "travelTime": 58
+        },
+        {
+          "startID": 11428,
+          "startName": "시흥능곡",
+          "endSID": 11429,
+          "endName": "달미",
+          "travelTime": 61
+        },
+        {
+          "startID": 11429,
+          "startName": "달미",
+          "endSID": 11430,
+          "endName": "선부",
+          "travelTime": 64
+        }
+      ]
+    }
+  }
+}
