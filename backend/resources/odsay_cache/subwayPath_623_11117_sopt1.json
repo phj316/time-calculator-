@@ -1,0 +1,251 @@
+{
+  "result": {
+    "globalStartName": "상수",
+    "globalEndName": "초지",
+    "globalTravelTime": 72,
+    "globalDistance": 46.2,
+    "globalStationCount": 29,
+    "fare": 2050,
+    "cashFare": 2150,
+    "driveInfoSet": {
+      "driveInfo": [
+        {
+          "laneID": "6",
+          "laneName": "6호선",
+          "startName": "상수",
+          "stationCount": 5,
+          "wayCode": 2,
+          "wayName": "신내"
+        },
+        {
+          "laneID": "4",
+          "laneName": "4호선",
+          "startName": "삼각지",
+          "stationCount": 24,
+          "wayCode": 2,
+          "wayName": "오이도"
+        }
+      ]
+    },
+    "exChangeInfoSet": {
+      "exChangeInfo": [
+        {
+          "laneName": "6호선",
+          "startName": "상수",
+          "exName": "삼각지",
+          "exSID": 428,
+          "fastTrain": 6,
+          "fastDoor": 4,
+          "exWalkTime": 120
+        }
+      ]
+    },
+    "stationSet": {
+      "stations": [
+        {
+          "startID": 623,
+          "startName": "상수",
+          "endSID": 624,
+          "endName": "광흥창",
+          "travelTime": 2
+        },
+        {
+          "startID": 624,
+          "startName": "광흥창",
+          "endSID": 625,
+          "endName": "대흥",
+          "travelTime": 4
+        },
+        {
+          "startID": 625,
+          "startName": "대흥",
+          "endSID": 626,
+          "endName": "공덕",
+          "travelTime": 6
+        },
+        {
+          "startID": 626,
+          "startName": "공덕",
+          "endSID": 627,
+          "endName": "효창공원앞",
+          "travelTime": 8
+        },
+        {
+          "startID": 627,
+          "startName": "효창공원앞",
+          "endSID": 628,
+          "endName": "삼각지",
+          "travelTime": 10
+        },
+        {
+          "startID": 428,
+          "startName": "삼각지",
+          "endSID": 429,
+          "endName": "신용산",
+          "travelTime": 13
+        },
+        {
+          "startID": 429,
+          "startName": "신용산",
+          "endSID": 430,
+          "endName": "이촌",
+          "travelTime": 15
+        },
+        {
+          "startID": 430,
+          "startName": "이촌",
+          "endSID": 431,
+          "endName": "동작",
+          "travelTime": 19
+        },
+        {
+          "startID": 431,
+          "startName": "동작",
+          "endSID": 432,
+          "endName": "총신대입구(이수)",
+          "travelTime": 22
+        },
+        {
+          "startID": 432,
+          "startName": "총신대입구(이수)",
+          "endSID": 433,
+          "endName": "사당",
+          "travelTime": 24
+        },
+        {
+          "startID": 433,
+          "startName": "사당",
+          "endSID": 434,
+          "endName": "남태령",
+          "travelTime": 25
+        },
+        {
+          "startID": 434,
+          "startName": "남태령",
+          "endSID": 435,
+          "endName": "선바위",
+          "travelTime": 28
+        },
+        {
+          "startID": 435,
+          "startName": "선바위",
+          "endSID": 436,
+          "endName": "경마공원",
+          "travelTime": 31
+        },
+        {
+          "startID": 436,
+          "startName": "경마공원",
+          "endSID": 437,
+          "endName": "대공원",
+          "travelTime": 33
+        },
+        {
+          "startID": 437,
+          "startName": "대공원",
+          "endSID": 438,
+          "endName": "과천",
+          "travelTime": 35
+        },
+        {
+          "startID": 438,
+          "startName": "과천",
+          "endSID": 439,
+          "endName": "정부과천청사",
+          "travelTime": 37
+        },
+        {
+          "startID": 439,
+          "startName": "정부과천청사",
+          "endSID": 440,
+          "endName": "인덕원",
+          "travelTime": 40
+        },
+        {
+          "startID": 440,
+          "startName": "인덕원",
+          "endSID": 441,
+          "endName": "평촌",
+          "travelTime": 42
+        },
+        {
+          "startID": 441,
+          "startName": "평촌",
+          "endSID": 442,
+          "endName": "범계",
+          "travelTime": 44
+        },
+        {
+          "startID": 442,
+          "startName": "범계",
+          "endSID": 443,
+          "endName": "금정",
+          "travelTime": 47
+        },
+        {
+          "startID": 443,
+          "startName": "금정",
+          "endSID": 444,
+          "endName": "산본",
+          "travelTime": 51
+        },
+        {
+          "startID": 444,
+          "startName": "산본",
+          "endSID": 445,
+          "endName": "수리산",
+          "travelTime": 53
+        },
+        {
+          "startID": 445,
+          "startName": "수리산",
+          "endSID": 446,
+          "endName": "대야미",
+          "travelTime": 56
+        },
+        {
+          "startID": 446,
+          "startName": "대야미",
+          "endSID": 447,
+          "endName": "반월",
+          "travelTime": 59
+        },
+        {
+          "startID": 447,
+          "startName": "반월",
+          "endSID": 448,
+          "endName": "상록수",
+          "travelTime": 63
+        },
+        {
+          "startID": 448,
+          "startName": "상록수",
+          "endSID": 449,
+          "endName": "한대앞",
+          "travelTime": 65
+        },
+        {
+          "startID": 449,
+          "startName": "한대앞",
+          "endSID": 450,
+          "endName": "중앙",
+          "travelTime": 67
+        },
+        {
+          "startID": 450,
+          "startName": "중앙",
+          "endSID": 451,
+          "endName": "고잔",
+          "travelTime": 69
+        },
+        {
+          "startID": 451,
+          "startName": "고잔",
+          "endSID": 452,
+          "endName": "초지",
+          "travelTime": 72
+        }
+      ]
+    }
+  }
+}
