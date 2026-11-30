@@ -50,12 +50,12 @@
           </label>
         </div>
         <div id="my-avatar-panel" hidden></div>
-        <!-- 내 출발역: 역 이름으로 검색해서 고름 (근처 역 버튼은 없음) -->
-        <div class="field station-field">
-          <label for="departure">출발역</label>
-          <input id="departure" type="text" placeholder="예: 홍대입구">
-          <ul class="suggest" id="departure-list" hidden></ul>
-          <p class="hint" id="departure-hint" aria-live="polite"></p>
+        <!-- 내 출발역: 술자리 근처 역 버튼 중에서 고름 (방 화면의 '출발역 바꾸기'와 같은 목록)
+             먼 역은 못 고름: 걷는 시간을 술자리 → 출발역 거리로 계산하므로 먼 역이면 일어날 시각이 엉뚱해짐 -->
+        <div class="field"><span id="departure-label">출발역</span></div>
+        <div class="dep-panel" role="radiogroup" aria-labelledby="departure-label">
+          <p class="hint">술자리 근처 역 중에 골라 줘. 걷는 시간은 술자리에서부터 계산해.</p>
+          <ul class="dep-chips" id="dep-chips"></ul>
         </div>
         <div class="field station-field">
           <label for="arrival">목적지</label>
@@ -87,12 +87,42 @@
     $('to-room').href = 'index.html#home';
 
     let room = null, mine = null, prep = 5, groupPic = null, myPic = null;
-    const departure = stationField($('departure'), $('departure-list'), $('departure-hint'), update);
+    let departure = null;   // 고른 출발역 이름 (술자리 근처 역 중 하나)
     const arrival = stationField($('arrival'), $('arrival-list'), $('arrival-hint'), update);
     favoriteChips(arrival, $('arrival'));   // 집 근처 역 + 즐겨찾기 역 버튼
 
     function fail(text) { $('status').textContent = text; $('form').hidden = true; }
-    function update() { $('save').disabled = !(departure.selected && arrival.selected && $('nickname').value.trim()); }
+    function update() { $('save').disabled = !(departure && arrival.selected && $('nickname').value.trim()); }
+
+    // 술자리 근처 역 버튼 (기본 출발역에는 '(기본)' 표시). 누르면 그 역이 골라짐
+    function renderDepChips() {
+      const ul = $('dep-chips');
+      ul.innerHTML = '';
+      room.nearbyStations.forEach(st => {
+        const li = document.createElement('li');
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'cand' + (st.name === departure ? ' selected' : '');
+        b.setAttribute('role', 'radio');
+        b.setAttribute('aria-checked', String(st.name === departure));
+        const main = document.createElement('span');
+        main.className = 'cand-main';
+        const n = document.createElement('b');
+        n.textContent = st.name + (st.name === room.defaultDeparture ? ' (기본)' : '');
+        const l = document.createElement('small');
+        l.textContent = st.lines.join(' · ');
+        main.append(n, l);
+        const w = document.createElement('span');
+        w.className = 'cand-time';
+        const wb = document.createElement('small');
+        wb.textContent = '걸어서 ' + st.walkMinutes + '분';
+        w.appendChild(wb);
+        b.append(main, w);
+        b.addEventListener('click', () => { departure = st.name; renderDepChips(); update(); });
+        li.appendChild(b);
+        ul.appendChild(li);
+      });
+    }
     $('nickname').addEventListener('input', () => { update(); if (myPic) myPic.refresh(); });
     document.querySelectorAll('.step').forEach(b => b.addEventListener('click', () => {
       prep = Math.min(20, Math.max(0, prep + Number(b.dataset.delta)));
@@ -124,9 +154,12 @@
       prep = mine.prepMinutes;
       $('prep-val').textContent = prep + '분';
       // 지금 출발역·목적지를 골라 둔 상태로 시작 (노선 표시를 위해 역 목록에서 찾음)
-      const [dep, arr] = await Promise.all([lookupStation(mine.departure), lookupStation(mine.arrival)]);
-      departure.set(dep);
-      arrival.set(arr);
+      // 지금 출발역이 근처 역 목록에 없으면(예전에 먼 역을 골라 둔 경우) 기본 출발역으로 골라 둠
+      const nearby = room.nearbyStations.map(s => s.name);
+      departure = nearby.includes(mine.departure) ? mine.departure
+                : nearby.includes(room.defaultDeparture) ? room.defaultDeparture : null;
+      renderDepChips();
+      arrival.set(await lookupStation(mine.arrival));
 
       $('status').textContent = '';
       $('form').hidden = false;
@@ -146,7 +179,7 @@
         if (nickname !== mine.nickname) body.nickname = nickname;
         if (arrival.selected.name !== mine.arrival) body.arrival = arrival.selected.name;
         // 출발역: 방 기본 출발역을 고르면 '기본값으로 되돌리기', 다른 역이면 그 역으로
-        const dep = departure.selected.name;
+        const dep = departure;
         if (dep === room.defaultDeparture) { if (!mine.departureIsDefault) body.useDefaultDeparture = true; }
         else if (dep !== mine.departure) body.departure = dep;
         if (prep !== mine.prepMinutes) body.prepMinutes = prep;
