@@ -1,0 +1,146 @@
+{
+  "result": {
+    "globalStartName": "합정",
+    "globalEndName": "건대입구",
+    "globalTravelTime": 32,
+    "globalDistance": 15.8,
+    "globalStationCount": 17,
+    "fare": 1750,
+    "cashFare": 1850,
+    "driveInfoSet": {
+      "driveInfo": [
+        {
+          "laneID": "2",
+          "laneName": "2호선",
+          "startName": "합정",
+          "stationCount": 17,
+          "wayCode": 2,
+          "wayName": "내선순환"
+        }
+      ]
+    },
+    "stationSet": {
+      "stations": [
+        {
+          "startID": 238,
+          "startName": "합정",
+          "endSID": 239,
+          "endName": "홍대입구",
+          "travelTime": 2
+        },
+        {
+          "startID": 239,
+          "startName": "홍대입구",
+          "endSID": 240,
+          "endName": "신촌",
+          "travelTime": 4
+        },
+        {
+          "startID": 240,
+          "startName": "신촌",
+          "endSID": 241,
+          "endName": "이대",
+          "travelTime": 6
+        },
+        {
+          "startID": 241,
+          "startName": "이대",
+          "endSID": 242,
+          "endName": "아현",
+          "travelTime": 8
+        },
+        {
+          "startID": 242,
+          "startName": "아현",
+          "endSID": 243,
+          "endName": "충정로",
+          "travelTime": 10
+        },
+        {
+          "startID": 243,
+          "startName": "충정로",
+          "endSID": 201,
+          "endName": "시청",
+          "travelTime": 13
+        },
+        {
+          "startID": 201,
+          "startName": "시청",
+          "endSID": 202,
+          "endName": "을지로입구",
+          "travelTime": 15
+        },
+        {
+          "startID": 202,
+          "startName": "을지로입구",
+          "endSID": 203,
+          "endName": "을지로3가",
+          "travelTime": 17
+        },
+        {
+          "startID": 203,
+          "startName": "을지로3가",
+          "endSID": 204,
+          "endName": "을지로4가",
+          "travelTime": 18
+        },
+        {
+          "startID": 204,
+          "startName": "을지로4가",
+          "endSID": 205,
+          "endName": "동대문역사문화공원",
+          "travelTime": 20
+        },
+        {
+          "startID": 205,
+          "startName": "동대문역사문화공원",
+          "endSID": 206,
+          "endName": "신당",
+          "travelTime": 22
+        },
+        {
+          "startID": 206,
+          "startName": "신당",
+          "endSID": 207,
+          "endName": "상왕십리",
+          "travelTime": 24
+        },
+        {
+          "startID": 207,
+          "startName": "상왕십리",
+          "endSID": 208,
+          "endName": "왕십리",
+          "travelTime": 25
+        },
+        {
+          "startID": 208,
+          "startName": "왕십리",
+          "endSID": 209,
+          "endName": "한양대",
+          "travelTime": 27
+        },
+        {
+          "startID": 209,
+          "startName": "한양대",
+          "endSID": 210,
+          "endName": "뚝섬",
+          "travelTime": 29
+        },
+        {
+          "startID": 210,
+          "startName": "뚝섬",
+          "endSID": 211,
+          "endName": "성수",
+          "travelTime": 30
+        },
+        {
+          "startID": 211,
+          "startName": "성수",
+          "endSID": 212,
+          "endName": "건대입구",
+          "travelTime": 32
+        }
+      ]
+    }
+  }
+}
