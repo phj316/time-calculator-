@@ -958,7 +958,8 @@ body.has-tabbar .wrap { padding-bottom: calc(112px + env(safe-area-inset-bottom)
 .map-hub { fill: var(--card); stroke: var(--ink); stroke-width: 3; }
 .map-hub-name, .map-station-name { fill: var(--ink); font-size: 12px; font-weight: 700; }
 .map-station-time { fill: var(--sub); font-size: 11px; font-variant-numeric: tabular-nums; }
-.map-empty { margin: 40px 0 0; text-align: center; color: var(--sub); font-size: 14px; }
+/* 그룹이 없을 때 안내 글씨: 화면 위쪽에 붙지 않게 가운데쯤으로 내림 */
+.map-empty { margin: 32vh 0 0; text-align: center; color: var(--sub); font-size: 14px; }
 
 /* 프로필 핀: 선 위에 세움 (위: 이름, 아래: 프로필) */
 .map-pin {
@@ -1023,6 +1024,11 @@ body.has-tabbar .wrap { padding-bottom: calc(112px + env(safe-area-inset-bottom)
 
 /* 스크롤바 자리를 늘 비워 둔다: 내용이 긴 탭(홈)과 짧은 탭(그룹)을 오갈 때 화면 너비가 같아서 아래 툴바·화면이 좌우로 움직이지 않음 */
 html { scrollbar-gutter: stable; }
+/* 폰(좁은 화면)에서는 스크롤바를 숨겨서 자리를 안 차지하게 → 좌우 여백이 똑같아짐 (스크롤은 그대로 됨) */
+@media (max-width: 600px) {
+  html { scrollbar-gutter: auto; scrollbar-width: none; }
+  html::-webkit-scrollbar { display: none; }
+}
 
 /* ===== 💬 그룹 채팅 (index.html + chat.js) ===== */
 .chat {
