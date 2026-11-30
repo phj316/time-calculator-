@@ -20,6 +20,7 @@ from logic.time_utils import service_day_end, to_hhmm, to_minutes
 
 TRANSFER_BUFFER_MINUTES = 2   # 단독 화면과 같은 환승 여유
 FALLBACK_WALK_MINUTES = 7     # 역 좌표가 없을 때
+NEARBY_DEPARTURE_LIMIT = 5    # 출발역으로 고를 수 있는 술자리 근처 역 개수
 NICKNAME_MAX = 12
 GROUP_NAME_MAX = 20
 ROOM_END_EXTRA_HOURS = 2   # 그룹은 운행일이 끝나는 새벽 4시에서 2시간 뒤, 다음 날 아침 6시에 끝난다 (모두 도착해도 6시까지는 그대로)
@@ -72,6 +73,8 @@ def update_member(code: str, member_id: str, token: str, changes: dict, now: dat
     for key in ("arrival", "departure"):
         if changes.get(key) is not None:
             check_station(changes[key])
+    if changes.get("departure") is not None:
+        check_nearby_departure(team_repo.get_room(code, now), changes["departure"])
     if "avatar" in changes:
         changes["avatar"] = check_picture(changes["avatar"], "BAD_AVATAR", "쓸 수 없는 프로필 사진입니다",
                                           allow_empty=True)
@@ -146,8 +149,22 @@ def room_view(code: str, now: datetime, now_minutes: int) -> dict:
         "members": ordered,
         "firstWake": {"memberId": first["id"], "nickname": first["nickname"], "wakeUpTime": first["wakeUpTime"]}
                      if first else None,
-        "nearbyStations": station_repo.nearest_stations(room["lat"], room["lng"], limit=5),
+        "nearbyStations": nearby_departures(room),
     }
+
+
+def nearby_departures(room: dict) -> list[dict]:
+    """술자리 근처 역(골라도 되는 출발역 후보). 1.5km 안 최대 5개, 근처에 역이 없으면 가장 가까운 역 하나."""
+    return station_repo.nearest_stations(room["lat"], room["lng"], limit=NEARBY_DEPARTURE_LIMIT)
+
+
+def check_nearby_departure(room: dict, departure: str) -> None:
+    """출발역은 술자리 근처 역이나 방 기본 출발역만 고를 수 있다.
+    걷는 시간을 술자리 → 출발역 거리로 계산하므로, 먼 역(예: 홍대 술자리에서 건대입구)을 고르면
+    걷는 시간이 몇 시간이 되어 일어날 시각이 엉뚱하게 나온다."""
+    allowed = {s["name"] for s in nearby_departures(room)} | {room["defaultDeparture"]}
+    if departure not in allowed:
+        raise InvalidInput("DEPARTURE_TOO_FAR", "출발역은 술자리 근처 역 중에서만 고를 수 있어요")
 
 
 def room_end(now: datetime) -> datetime:

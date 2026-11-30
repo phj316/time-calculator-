@@ -154,6 +154,28 @@ def test_change_own_departure(fake_routes):
     assert get_room(room["code"], now="22:00")["members"][0]["departure"] == "홍대입구"
 
 
+def test_far_departure_rejected(fake_routes):
+    # 홍대 술자리에서 건대입구(약 12km)를 출발역으로 고르면 걷는 시간이 몇 시간이 되므로 막는다
+    room = _create()
+    with pytest.raises(HTTPException) as e:
+        update_member(room["code"], room["memberId"], MemberUpdateRequest(departure="건대입구"),
+                      x_member_token=room["token"])
+    assert e.value.status_code == 422 and e.value.detail["code"] == "DEPARTURE_TOO_FAR"
+    me = get_room(room["code"], now="22:00")["members"][0]
+    assert me["departure"] == "홍대입구" and me["departureIsDefault"]   # 그대로
+
+
+def test_nearby_departures_all_allowed(fake_routes):
+    # 방 화면에 보여 주는 근처 역(nearbyStations)은 모두 고를 수 있다
+    room = _create()
+    nearby = get_room(room["code"], now="22:00")["nearbyStations"]
+    assert nearby and all(s["distanceM"] <= 1500 for s in nearby)
+    for s in nearby:
+        update_member(room["code"], room["memberId"], MemberUpdateRequest(departure=s["name"]),
+                      x_member_token=room["token"])
+        assert get_room(room["code"], now="22:00")["members"][0]["departure"] == s["name"]
+
+
 def test_cannot_change_others(fake_routes):
     room = _create()
     friend = join_room(room["code"], RoomJoinRequest(nickname="지훈", arrival="수원"))

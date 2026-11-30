@@ -102,16 +102,11 @@
       <div class="mine-leave">
         <button type="button" class="btn line" id="toggle-left">🏃 나 먼저 갈게</button>
       </div>
-      <!-- 출발역 바꾸기: 술자리 근처 역 / 다른 역 검색 / 기본값으로 -->
+      <!-- 출발역 바꾸기: 술자리 근처 역 / 기본값으로
+           (먼 역은 못 고름: 걷는 시간을 술자리 → 출발역 거리로 계산하므로 먼 역이면 일어날 시각이 엉뚱해짐) -->
       <div class="dep-panel" id="dep-panel" hidden>
         <p class="hint" id="dep-hint">술자리 근처 역 중에 골라 줘. 걷는 시간은 술자리에서부터 계산해.</p>
         <ul class="dep-chips" id="dep-chips"></ul>
-        <div class="field station-field">
-          <label for="dep-search">다른 역 검색</label>
-          <input id="dep-search" type="text" placeholder="역 이름">
-          <ul class="suggest" id="dep-search-list" hidden></ul>
-          <p class="hint" id="dep-search-hint" aria-live="polite"></p>
-        </div>
         <button type="button" class="btn line dep-reset" id="dep-reset">방 기본 출발역으로</button>
       </div>
     </section>
@@ -403,9 +398,6 @@
       });
       $('dep-reset').disabled = mine.departureIsDefault;
     }
-    const depSearch = stationField($('dep-search'), $('dep-search-list'), $('dep-search-hint'), st => {
-      if (st) changeDeparture({ departure: st.name });
-    });
     $('dep-reset').addEventListener('click', () => changeDeparture({ useDefaultDeparture: true }));
 
     // ---------- 나 먼저 갈게 / 다시 있을래 ----------
@@ -429,8 +421,6 @@
       $('dep-hint').textContent = '바꾸는 중…';
       try {
         await api('/api/rooms/' + code + '/members/' + me.memberId, { method: 'PATCH', body, token: me.token });
-        $('dep-search').value = '';
-        $('dep-search-hint').textContent = '';
         $('dep-panel').hidden = true;
         $('toggle-dep').setAttribute('aria-expanded', 'false');
         await refresh();
