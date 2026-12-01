@@ -68,6 +68,8 @@ git clone https://github.com/phj316/time-calculator-.git
 cd time-calculator-
 ```
 
+> 아래 명령은 Windows(PowerShell) 기준입니다. **macOS는 각 단계의 `macOS` 블록**을 따라 하세요.
+
 ### 2. 가상환경 만들고 패키지 설치
 
 ```powershell
@@ -75,12 +77,34 @@ python -m venv .venv
 .venv\Scripts\python -m pip install -r backend\requirements.txt
 ```
 
+macOS (터미널):
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate          # 줄 앞에 (.venv)가 붙으면 켜진 것
+python -m pip install -r backend/requirements.txt
+```
+
+> ⚠️ **macOS에서 python.org 설치판 Python을 쓰면** API 호출이 `CERTIFICATE_VERIFY_FAILED`(SSL 인증서 오류)로 실패할 수 있습니다.
+> 증상: 서버는 켜지지만 시간표(TAGO)·공휴일을 못 받아 "시간표를 불러오지 못했어"가 뜸.
+> 해결: 아래 명령을 한 번 실행한 뒤 서버를 다시 켜세요 (`3.14` 자리는 설치한 버전으로).
+>
+> ```bash
+> sudo "/Applications/Python 3.14/Install Certificates.command"
+> ```
+
 ### 3. API 키 넣기
 
 `backend\.env.example`을 복사해 `backend\.env`를 만들고 키를 채웁니다. **`.env`는 커밋하지 마세요.**
 
 ```powershell
 copy backend\.env.example backend\.env
+```
+
+macOS:
+
+```bash
+cp backend/.env.example backend/.env
 ```
 
 | 키 | 용도 | 발급 |
@@ -137,6 +161,14 @@ copy backend\.env.example backend\.env
 .venv\Scripts\python -m uvicorn main:app --app-dir backend --reload
 ```
 
+macOS (가상환경을 켠 상태에서):
+
+```bash
+python -m uvicorn main:app --app-dir backend --reload
+```
+
+키 없이 저장된 경로로만 실행하려면 macOS는 `ODSAY_CACHE_ONLY=1 python -m uvicorn main:app --app-dir backend --reload`, Windows는 `backend\.env`에 `ODSAY_CACHE_ONLY=1`을 넣으세요.
+
 처음 켤 때 시간표 파일을 읽느라 5초쯤 걸립니다. `Application startup complete.`가 뜨면 준비된 것입니다.
 
 > 백엔드(.py) 파일을 고친 뒤 반영이 안 되면 서버를 껐다(Ctrl+C) 다시 켜세요.
@@ -176,7 +208,14 @@ copy backend\.env.example backend\.env
 .venv\Scripts\python -m uvicorn main:app --app-dir backend --host 0.0.0.0 --port 8000
 ```
 
+macOS:
+
+```bash
+python -m uvicorn main:app --app-dir backend --host 0.0.0.0 --port 8000
+```
+
 - 폰 브라우저에서 `http://<서버 PC의 내부 IP>:8000` (내부 IP는 PC에서 `ipconfig`의 IPv4 주소)
+- macOS 내부 IP: 시스템 설정 → Wi-Fi → 연결된 네트워크의 [세부사항], 또는 터미널에서 `ipconfig getifaddr en0`
 - Windows 방화벽이 물어보면 허용해 주세요
 - http 주소라서 폰에서는 **현재 위치를 쓸 수 없습니다.** 술자리 장소 이름으로 검색해 주세요
 
@@ -194,6 +233,12 @@ copy backend\.env.example backend\.env
 
 ```powershell
 .venv\Scripts\python -m pytest backend\tests -q
+```
+
+macOS:
+
+```bash
+python -m pytest backend/tests -q
 ```
 
 ## 역 목록 갱신
