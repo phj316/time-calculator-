@@ -10,6 +10,10 @@
 일어날 시각 = 막차 출발 시각 − 역까지 이동 시간 − 나갈 준비 시간
 ```
 
+## 🎬 시연 영상
+
+▶️ [시연 영상 보기 (Google Drive)](https://drive.google.com/drive/folders/117aqkyu2xwIIcRpYLBl-djR8W-VzM4Rx?usp=share_link)
+
 ## 주요 기능
 
 ### 막차 계산
